@@ -125,6 +125,9 @@ if (isset($_SESSION['codigo'])) {
                                 <button type="button" class="btn btn-secondary btn-sm float-end m-1" data-bs-toggle="modal" data-bs-target="#exampleModalAsignar">
                                     Asignar operador
                                 </button>
+                                <button type="button" class="btn btn-success btn-sm float-end m-1" data-bs-toggle="modal" data-bs-target="#exampleModalPlano">
+                                    Enlazar plano
+                                </button>
                                 <a href="maquinadosfinalizados.php" class="btn btn-primary btn-sm" id="floatingButton">
                                 Maquinados<br>finalizados
                             </a>';
@@ -567,6 +570,53 @@ if (isset($_SESSION['codigo'])) {
                         <div class="modal-footer">
                             <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cerrar</button>
                             <button type="submit" class="btn btn-primary" name="plano">Guardar</button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal Enlazar planos -->
+    <div class="modal fade" id="exampleModalPlano" tabindex="-1" aria-labelledby="exampleModalLabel" aria-hidden="true">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h1 class="modal-title fs-5" id="exampleModalLabel">ENLAZAR PLANO</h1>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body">
+                    <form id="miFormulario" action="codemaquinados.php" method="POST" class="row" enctype="multipart/form-data">
+                        <div class="form-floating col-12 mb-3">
+                            <select class="form-select" name="idplano" id="idplano">
+                                <option disabled selected>Selecciona un maquinado</option>
+                                <?php
+                                // Filtramos por estatus 1 y columnas medio/actividad vacías o nulas
+                                $query = "SELECT * FROM plano WHERE estatusplano = 1 AND (medio IS NULL OR medio = '') AND (actividad IS NULL OR actividad = '')";
+                                $result = mysqli_query($con, $query);
+
+                                if ($result && mysqli_num_rows($result) > 0) {
+                                    while ($plano = mysqli_fetch_assoc($result)) {
+                                        $opcion = $plano['nombreplano'];
+                                        $idPlano = $plano['id'];
+
+                                        // Se imprime directamente la opción sin la muletilla de asignación
+                                        echo "<option value='$idPlano'>" . htmlspecialchars($opcion) . "</option>";
+                                    }
+                                }
+                                ?>
+                            </select>
+                            <label for="idplano">Maquinado a enlazar</label>
+                        </div>
+
+                        <div class="col-12 mb-3">
+                            <label for="medio" class="form-label">Plano</label>
+                            <input type="file" class="form-control" name="medio" id="medio" accept=".pdf, application/pdf" required>
+                        </div>
+
+                        <div class="modal-footer">
+                            <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cerrar</button>
+                            <button type="submit" class="btn btn-primary" name="enlazar">Guardar</button>
                         </div>
                     </form>
                 </div>

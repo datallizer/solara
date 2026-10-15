@@ -277,3 +277,38 @@ if (isset($_POST['savemulti'])) {
     header("Location: maquinados.php");
     exit(0);
 }
+
+if (isset($_POST['enlazar'])) {
+    $id = mysqli_real_escape_string($con, $_POST['idplano']);
+
+    // Verifica si se ha subido un archivo y si no hay errores en la subida
+    if (isset($_FILES['medio']) && $_FILES['medio']['error'] == UPLOAD_ERR_OK) {
+
+        $file_tmp = $_FILES['medio']['tmp_name'];
+        $file_name = $id . '.pdf'; // El nombre del archivo será el ID
+        $file_dest = 'planos/' . $file_name;
+
+        // Sube el archivo nuevo a la carpeta 'planos'
+        if (move_uploaded_file($file_tmp, $file_dest)) {
+
+            // Archivo subido, procedemos con la actualización en la BD
+            $query = "UPDATE `plano` SET `medio` = './planos/$file_name' WHERE `id` = '$id'";
+            $query_run = mysqli_query($con, $query);
+
+            if ($query_run) {
+                $_SESSION['message'] = "Plano enlazado exitosamente";
+            } else {
+                $_SESSION['message'] = "Error de base de datos, contacte a soporte: " . mysqli_error($con);
+            }
+        } else {
+            $_SESSION['message'] = "Error al mover el archivo. Intente de nuevo y verifique los permisos de la carpeta.";
+        }
+    } else {
+        // Manejo por si no se envió el archivo o hubo un error de peso/servidor
+        $_SESSION['message'] = "Por favor, seleccione un archivo PDF válido.";
+    }
+
+    // Redirección final centralizada
+    header("Location: maquinados.php");
+    exit(0);
+}
