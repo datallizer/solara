@@ -1,33 +1,10 @@
 <?php
 require_once __DIR__ . '/dbcon.php';
-
-if (isset($_POST['save'])) {
-    $mensaje = mysqli_real_escape_string($con, $_POST['mensaje']);
-    $codigosOperadores = isset($_POST['codigooperador']) ? $_POST['codigooperador'] : [];
-
-    $emisor = $_SESSION['codigo'];
-    $fecha = date("Y-m-d");
-    $hora = date("H:i");
-    $estatus = '1';
-
-    $query = "INSERT INTO mensajes (mensaje, idcodigo, emisor, fecha, hora, estatus) VALUES (?, ?, ?, ?, ?, ?)";
-    $stmt = mysqli_prepare($con, $query);
-
-    if ($stmt) {
-        foreach ($codigosOperadores as $idcodigo) {
-            mysqli_stmt_bind_param($stmt, "ssssss", $mensaje, $idcodigo, $emisor, $fecha, $hora, $estatus);
-            mysqli_stmt_execute($stmt);
-        }
-        mysqli_stmt_close($stmt);
-        $_SESSION['message'] = "Mensajes enviados exitosamente";
-    } else {
-        $_SESSION['message'] = "Error al enviar los mensajes, contacte a soporte";
-    }
-}
 ?>
 
 <link rel="stylesheet" href="css/sidenav.css">
 <link rel="stylesheet" href="css/notificaciones.css?v=1">
+<link rel="stylesheet" href="css/mensajes_chat.css?v=1">
 
 <body class="sb-nav-fixed">
     <nav class="sb-topnav navbar navbar-expand navbar-dark bg-dark" style="min-height: 80px;">
@@ -84,8 +61,9 @@ if (isset($_POST['save'])) {
             </li>
 
             <li class="m-1">
-                <button type="button" style="color:#fff;padding:6px 7px;border-radius:5px;max-height:30px;" class="btn nav-link btn-primary" name="save" data-bs-toggle="modal" data-bs-target="#exampleModalMensaje">
-                    <i style="max-height:30px;" class="bi bi-chat-left-dots-fill"></i>
+                <button type="button" class="btn nav-link btn-primary sm-nav-btn" data-bs-toggle="modal" data-bs-target="#exampleModalMensaje" title="Centro de mensajería interna">
+                    <i class="bi bi-chat-left-dots-fill"></i>
+                    <span class="sm-nav-badge" id="smNavBadge" style="display:none;">0</span>
                 </button>
             </li>
             <li class="m-1">
@@ -293,77 +271,103 @@ if (isset($_POST['save'])) {
     </div>
 </body>
 
-<!-- Modal Mensajes -->
-<div class="modal fade" id="exampleModalMensaje" tabindex="-1" aria-labelledby="exampleModalLabel" aria-hidden="true">
-    <div class="modal-dialog modal-xl">
+<!-- Modal Centro de Mensajería Interna (carga dinámica vía AJAX) -->
+<div class="modal fade sm-modal" id="exampleModalMensaje" tabindex="-1" aria-labelledby="smModalTitle" aria-hidden="true">
+    <div class="modal-dialog modal-xl modal-dialog-centered">
         <div class="modal-content">
-            <div class="modal-header">
-                <h1 class="modal-title fs-5" id="exampleModalLabel">ENVIAR MENSAJE</h1>
-                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
-            </div>
-
-            <form action="" method="POST" class="row">
-                <div class="modal-body">
-                    <div class="row justify-content-center">
-                        <div class="col-5">
-                            <div class="form-floating col-12">
-                                <textarea type="text" class="form-control" placeholder="Mensaje" id="actividad" name="mensaje" style="min-height: 100px"></textarea>
-                                <label for="actividad">Mensaje</label>
-                            </div>
-
-                            <div class="form-check col-12 mt-3 m-3" id="usuariosContainer">
-                                <?php
-                                $codigoSidenav = mysqli_real_escape_string($con, (string)($_SESSION['codigo'] ?? ''));
-                                $query = "SELECT usuarios.codigo, usuarios.rol, usuarios.estatus, usuarios.nombre, usuarios.apellidop, usuarios.apellidom FROM usuarios WHERE codigo <> '$codigoSidenav' AND rol <> 12 AND estatus = 1";
-                                $result = mysqli_query($con, $query);
-
-                                if ($result && mysqli_num_rows($result) > 0) {
-                                    while ($usuario = mysqli_fetch_assoc($result)) {
-                                        $nombreCompleto = e($usuario['nombre'] . " " . $usuario['apellidop'] . " " . $usuario['apellidom']);
-                                        $idUsuario = e($usuario['codigo']);
-
-                                        echo "<input class='form-check-input' type='checkbox' id='codigooperador_$idUsuario' name='codigooperador[]' value='$idUsuario'>";
-                                        echo "<label class='form-check-label' for='codigooperador_$idUsuario'>$nombreCompleto</label><br>";
-                                    }
-                                }
-                                ?>
-
-                            </div>
-                        </div>
-                        <div class="col-6" style="max-height: 500px;overflow-y:scroll;">
-                            <?php
-                            $query = "SELECT m.mensaje, m.fecha, m.hora, u.nombre, u.apellidop 
-                             FROM mensajes m
-                             INNER JOIN usuarios u ON m.idcodigo = u.codigo
-                             WHERE m.emisor = '$codigoSidenav'
-                             ORDER BY m.fecha DESC, m.hora DESC LIMIT 20";
-
-                            $query_run = mysqli_query($con, $query);
-
-                            if ($query_run && mysqli_num_rows($query_run) > 0) {
-                                while ($row = mysqli_fetch_assoc($query_run)) {
-                                    $mensaje = e($row['mensaje']);
-                                    $nombre_receptor = e($row['nombre']);
-                                    $apellido_receptor = e($row['apellidop']);
-                                    $fecha = e($row['fecha']);
-                                    $hora = e($row['hora']);
-
-                                    echo "<p><strong>Enviado a:</strong> $nombre_receptor $apellido_receptor <br><strong>Mensaje:</strong> $mensaje <br><strong>Fecha:</strong> $fecha <br><strong>Hora:</strong> $hora</p><hr>";
-                                }
-                            } else {
-                                echo "<p>No tienes mensajes.</p>";
-                            }
-                            ?>
-
-                        </div>
-                    </div>
-
-                    <div class="modal-footer mt-3">
-                        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cerrar</button>
-                        <button type="submit" class="btn btn-primary" name="save">Guardar</button>
+            <div class="modal-header sm-modal-header">
+                <div class="d-flex align-items-center gap-2">
+                    <i class="bi bi-chat-left-dots-fill text-primary fs-5"></i>
+                    <div>
+                        <h5 class="modal-title fw-bold mb-0" id="smModalTitle">MENSAJERÍA INTERNA</h5>
+                        <div class="small text-white-50">Envía avisos rápidos y consulta tus mensajes recientes y relevantes</div>
                     </div>
                 </div>
-            </form>
+                <div class="d-flex align-items-center gap-2">
+                    <button type="button" class="btn btn-sm btn-outline-light" id="smRefreshBtn" title="Actualizar mensajes">
+                        <i class="bi bi-arrow-clockwise"></i>
+                    </button>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Cerrar"></button>
+                </div>
+            </div>
+
+            <div class="modal-body p-0">
+                <div class="sm-layout">
+                    <!-- Panel Izquierdo: Redactar y seleccionar destinatarios -->
+                    <div class="sm-compose-pane">
+                        <div class="sm-inline-alert" id="smInlineAlert"></div>
+
+                        <div class="sm-reply-banner" id="smReplyBanner"></div>
+
+                        <div>
+                            <div class="sm-section-label">
+                                <span><i class="bi bi-pencil-fill me-1"></i>Nuevo mensaje</span>
+                                <span class="sm-char-counter" id="smCharCounter">0 / 200</span>
+                            </div>
+                            <textarea class="form-control sm-textarea" id="smMessageInput" rows="3" maxlength="200" placeholder="Escribe tu mensaje aquí... (Ctrl + Enter para enviar)"></textarea>
+                            <div class="sm-templates mt-2" id="smTemplates"></div>
+                        </div>
+
+                        <div class="flex-grow-1 d-flex flex-column min-h-0">
+                            <div class="sm-section-label">
+                                <span><i class="bi bi-people-fill me-1"></i>Destinatarios</span>
+                                <span class="text-primary fw-bold" id="smSelectedCount">Ninguno seleccionado</span>
+                            </div>
+
+                            <input type="search" class="form-control form-control-sm mb-2" id="smRecipientSearch" placeholder="Buscar por nombre, puesto o módulo...">
+
+                            <div class="sm-group-pills">
+                                <button type="button" class="sm-group-btn" data-sm-group="todos">Todos</button>
+                                <button type="button" class="sm-group-btn" data-sm-group="direccion">Dirección</button>
+                                <button type="button" class="sm-group-btn" data-sm-group="ingenieria">Ingeniería</button>
+                                <button type="button" class="sm-group-btn" data-sm-group="taller">Taller</button>
+                                <button type="button" class="sm-group-btn" data-sm-group="compras">Compras/Alm.</button>
+                                <button type="button" class="sm-group-btn text-danger" data-sm-group="limpiar">Limpiar</button>
+                            </div>
+
+                            <div class="sm-recipients-list" id="smRecipientsList">
+                                <div class="sm-empty py-3">Cargando destinatarios...</div>
+                            </div>
+                        </div>
+
+                        <div class="d-grid pt-1">
+                            <button type="button" class="btn btn-primary fw-semibold" id="smSendBtn" disabled>
+                                <i class="bi bi-send-fill me-1"></i>Enviar mensaje
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Panel Derecho: Mensajes recientes y relevantes -->
+                    <div class="sm-feed-pane">
+                        <div class="sm-feed-toolbar">
+                            <div class="sm-feed-tabs">
+                                <div class="sm-tab-group">
+                                    <button type="button" class="sm-tab-btn active" data-sm-tab="relevantes">
+                                        <i class="bi bi-stars text-warning"></i> Relevantes
+                                        <span class="sm-tab-pill unread" id="smTabUnreadCount" style="display:none;">0</span>
+                                    </button>
+                                    <button type="button" class="sm-tab-btn" data-sm-tab="recibidos">
+                                        Recibidos <span class="sm-tab-pill" id="smTabRecCount">0</span>
+                                    </button>
+                                    <button type="button" class="sm-tab-btn" data-sm-tab="enviados">
+                                        Enviados <span class="sm-tab-pill" id="smTabEnvCount">0</span>
+                                    </button>
+                                </div>
+
+                                <button type="button" class="btn btn-sm btn-outline-primary py-0 px-2" id="smMarkAllReadBtn" style="display:none;font-size:0.75rem;">
+                                    <i class="bi bi-check2-all me-1"></i>Marcar todos leídos
+                                </button>
+                            </div>
+
+                            <input type="search" class="form-control form-control-sm" id="smFeedSearch" placeholder="Buscar en mensajes recientes por texto o remitente...">
+                        </div>
+
+                        <div class="sm-feed-list" id="smFeedList">
+                            <div class="sm-empty">Cargando mensajes recientes...</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
         </div>
     </div>
 </div>
@@ -371,3 +375,4 @@ if (isset($_POST['save'])) {
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jquery/3.7.1/jquery.min.js"></script>
 <script src="js/sidenav.js"></script>
 <script src="js/notificaciones.js?v=1"></script>
+<script src="js/mensajes_chat.js?v=1"></script>
