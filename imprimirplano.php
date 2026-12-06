@@ -1,23 +1,25 @@
 <?php
-if (session_status() === PHP_SESSION_NONE) {
-    session_start();
-}
-require 'dbcon.php';
+require_once __DIR__ . '/includes/auth.php';
 
 // Verificar si se recibe un parámetro "id" a través de la URL
 if (isset($_GET['id'])) {
-    $plano_id = $_GET['id'];
+    $plano_id = (int)$_GET['id'];
 
-    // Consulta para obtener la ruta del PDF
-    $query = "SELECT medio FROM plano WHERE id = $plano_id";
-    $result = mysqli_query($con, $query);
+    // Consulta preparada para obtener la ruta del PDF
+    $stmt = mysqli_prepare($con, "SELECT medio FROM plano WHERE id = ? LIMIT 1");
+    mysqli_stmt_bind_param($stmt, "i", $plano_id);
+    mysqli_stmt_execute($stmt);
+    $result = mysqli_stmt_get_result($stmt);
 
     if ($result && mysqli_num_rows($result) > 0) {
         $plano = mysqli_fetch_assoc($result);
-        $pdf_path = $plano['medio']; // Suponiendo que 'medio' tiene la ruta del PDF en el servidor
+        mysqli_stmt_close($stmt);
+        $pdf_path = (string)$plano['medio'];
+        $baseDir  = realpath(__DIR__);
+        $realPdf  = realpath($pdf_path);
 
-        // Comprobamos si el archivo realmente existe
-        if (file_exists($pdf_path)) {
+        // Comprobamos que el archivo exista y permanezca dentro del proyecto
+        if ($realPdf !== false && $baseDir !== false && strpos($realPdf, $baseDir) === 0 && is_file($realPdf)) {
 ?>
 <!DOCTYPE html>
 <html lang="es">
@@ -26,12 +28,12 @@ if (isset($_GET['id'])) {
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta http-equiv="X-UA-Compatible" content="ie=edge">
     <title>Ver plano | Solara</title>
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.2.0-beta1/dist/css/bootstrap.min.css" rel="stylesheet">
-    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.5.0/font/bootstrap-icons.css">
-    <link rel="stylesheet" type="text/css" href="https://cdn.datatables.net/1.10.25/css/jquery.dataTables.css">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.9/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.13.2/font/bootstrap-icons.min.css">
+    <link rel="stylesheet" href="https://cdn.datatables.net/2.3.2/css/dataTables.bootstrap5.min.css">
     <link rel="shortcut icon" type="image/x-icon" href="images/ics.png" />
     <link rel="stylesheet" href="css/styles.css">
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/2.16.105/pdf.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
 </head>
 <style>
@@ -103,8 +105,9 @@ if (isset($_GET['id'])) {
             }, 1000);
         });
     </script>
-    <script src='https://cdn.jsdelivr.net/npm/bootstrap@5.2.0-beta1/dist/js/bootstrap.bundle.min.js'></script>
-    <script src='https://code.jquery.com/jquery-3.6.4.min.js'></script>
+    <script src='https://cdn.jsdelivr.net/npm/bootstrap@5.3.9/dist/js/bootstrap.bundle.min.js'></script>
+    <script src='https://code.jquery.com/jquery-3.7.1.min.js'></script>
+    <?php include 'includes/alerts.php'; ?>
 </body>
 </html>
 <?php

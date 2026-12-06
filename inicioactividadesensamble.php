@@ -1,88 +1,41 @@
 <?php
-if (session_status() === PHP_SESSION_NONE) {
-    session_start();
-}
-require 'dbcon.php';
-$message = isset($_SESSION['message']) ? $_SESSION['message'] : ''; // Obtener el mensaje de la sesión
+require_once __DIR__ . '/includes/auth.php';
 
-if (!empty($message)) {
-    // HTML y JavaScript para mostrar la alerta...
-    echo "<script>
-            document.addEventListener('DOMContentLoaded', function() {
-                const message = " . json_encode($message) . ";
-                Swal.fire({
-                    title: 'NOTIFICACIÓN',
-                    text: message,
-                    icon: 'info',
-                    confirmButtonText: 'OK'
-                }).then((result) => {
-                    if (result.isConfirmed) {
-                        
-                    }
-                });
-            });
-        </script>";
-}
+$idcodigo = (string)$_SESSION['codigo'];
+$nombre = $_SESSION['nombre'];
+$apellidop = $_SESSION['apellidop'];
+$id_plano = (int)($_GET['id'] ?? 0);
 
-// Verificar si existe una sesión activa y los valores de usuario y contraseña están establecidos
-if (isset($_SESSION['codigo'])) {
-    $idcodigo = $_SESSION['codigo'];
-    $nombre = $_SESSION['nombre'];
-    $apellidop = $_SESSION['apellidop'];
-    $id_plano = $_GET['id'];
+// Consultar el estatus del plano en la base de datos
+$queryEstatus = "SELECT estatusplano FROM plano WHERE id = $id_plano";
+$resultEstatus = mysqli_query($con, $queryEstatus);
 
-    // Consultar el estatus del plano en la base de datos
-    $queryEstatus = "SELECT estatusplano FROM plano WHERE id = $id_plano";
-    $resultEstatus = mysqli_query($con, $queryEstatus);
+if ($resultEstatus) {
+    if (mysqli_num_rows($resultEstatus) > 0) {
+        $rowEstatus = mysqli_fetch_assoc($resultEstatus);
+        $estatusPlano = $rowEstatus['estatusplano'];
 
-    if ($resultEstatus) {
-        if (mysqli_num_rows($resultEstatus) > 0) {
-            $rowEstatus = mysqli_fetch_assoc($resultEstatus);
-            $estatusPlano = $rowEstatus['estatusplano'];
+        // Verificar que el estatus sea 1
+        if ($estatusPlano == 1) {
+            // El estatus del plano es 1, puedes proceder con la acción
+            $query = "SELECT nombreplano FROM diagrama WHERE id = $id_plano";
+            $result = mysqli_query($con, $query);
+            $fecha_actual = date("Y-m-d"); // Obtener fecha actual en formato Año-Mes-Día
+            $hora_actual = date("H:i"); // Obtener hora actual en formato Hora:Minutos:Segundos
 
-            // Verificar que el estatus sea 1
-            if ($estatusPlano == 1) {
-                // El estatus del plano es 1, puedes proceder con la acción
-                $query = "SELECT nombreplano FROM diagrama WHERE id = $id_plano";
-                $result = mysqli_query($con, $query);
-                $fecha_actual = date("Y-m-d"); // Obtener fecha actual en formato Año-Mes-Día
-                $hora_actual = date("H:i"); // Obtener hora actual en formato Hora:Minutos:Segundos
+            if ($result) {
+                if (mysqli_num_rows($result) > 0) {
+                    // Obtener el nombreplano si se encontró un registro
+                    $row = mysqli_fetch_assoc($result);
+                    $nombreplano = $row['nombreplano'];
 
-                if ($result) {
-                    if (mysqli_num_rows($result) > 0) {
-                        // Obtener el nombreplano si se encontró un registro
-                        $row = mysqli_fetch_assoc($result);
-                        $nombreplano = $row['nombreplano'];
-
-                        $querydos = "INSERT INTO historial SET idcodigo='$idcodigo', detalles='Inicio actividades en el plano $nombreplano', hora='$hora_actual', fecha='$fecha_actual'";
-                        $query_rundos = mysqli_query($con, $querydos);
-                        $message = "Se inicio la asignación exitosamente a las $hora_actual";
-                        echo "<script>
-                                document.addEventListener('DOMContentLoaded', function() {
-                                    const message = " . json_encode($message) . ";
-                                    Swal.fire({
-                                        title: 'NOTIFICACIÓN',
-                                        text: message,
-                                        icon: 'info',
-                                        confirmButtonText: 'OK'
-                                    }).then((result) => {
-                                        if (result.isConfirmed) {
-                                            // Hacer algo si se confirma la alerta
-                                        }
-                                    });
-                                });
-                            </script>";
-                        unset($_SESSION['message']);
-                    }
+                    $querydos = "INSERT INTO historial SET idcodigo='$idcodigo', detalles='Inicio actividades en el plano $nombreplano', hora='$hora_actual', fecha='$fecha_actual'";
+                    $query_rundos = mysqli_query($con, $querydos);
+                    $_SESSION['message'] = "Se inicio la asignación exitosamente a las $hora_actual";
                 }
-            } else {
             }
         }
     }
-} else {
-    // No hay sesión activa, redirigir a la página de inicio de sesión
-    header('Location: login.php');
-    exit();
 }
 ?>
 <!DOCTYPE html>
@@ -93,8 +46,8 @@ if (isset($_SESSION['codigo'])) {
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta http-equiv="X-UA-Compatible" content="ie=edge">
     <title>Actividad en progreso | Solara</title>
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.2.0-beta1/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-0evHe/X+R7YkIZDRvuzKMRqM+OrBnVFBL6DOitfPri4tjfHxaWutUpFmBp4vmVor" crossorigin="anonymous">
-    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.5.0/font/bootstrap-icons.css">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.9/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-yEPZ7jP9S0QKiUQ0m3jjsO4ProIW7wvR9gXkI7JOGa2XVsw53Yke2bsdkBbjmmiX" crossorigin="anonymous">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.13.2/font/bootstrap-icons.min.css">
     <link rel="shortcut icon" type="image/x-icon" href="images/ics.png" />
     <link rel="stylesheet" href="css/admin.css">
     <link rel="stylesheet" href="css/styles.css">
@@ -132,7 +85,7 @@ if (isset($_SESSION['codigo'])) {
                 <?php
 
                 if (isset($_GET['id'])) {
-                    $registro_id = mysqli_real_escape_string($con, $_GET['id']);
+                    $registro_id = (int)$_GET['id'];
                     $query = "SELECT proyecto.*, diagrama.*
                     FROM diagrama 
                     JOIN proyecto ON diagrama.idproyecto = proyecto.id 
@@ -159,32 +112,32 @@ if (isset($_SESSION['codigo'])) {
                                     </div>
                                     <div class="card-body" style="min-height: 90vh;">
                                         <?php include 'message.php'; ?>
-                                        <form action="codeactividad.php" method="POST">
-                                            <input type="hidden" name="id" value="<?= $registro['id']; ?>">
+                                        <form action="services/codeactividad.php" method="POST">
+                                            <input type="hidden" name="id" value="<?= e($registro['id']); ?>">
 
                                             <div class="row justify-content-between mt-1 p-2">
                                                 <div class="col-12 text-center p-3" style="background-color: #e7e7e7;border-radius:10px;">
                                                     <h5 style="margin-bottom: 0px;">Proyecto</h5>
-                                                    <p style="font-size: 40px;"><?= $registro['nombre']; ?></p>
+                                                    <p style="font-size: 40px;"><?= e($registro['nombre']); ?></p>
                                                 </div>
 
                                                 <div class="col-12 text-center p-3 mt-3" style="background-color: #e7e7e7;border-radius:10px;">
                                                     <h5 style="margin-bottom: 0px;">Diagrama</h5>
-                                                    <p style="font-size: 40px;"><?= $registro['nombreplano']; ?></p>
+                                                    <p style="font-size: 40px;"><?= e($registro['nombreplano']); ?></p>
                                                 </div>
 
                                                 <div class="col-2 text-center p-3 mt-3 d-flex align-items-center justify-content-center" style="background-color: #e7e7e7;border-radius:10px;">
                                                     <div>
 
                                                         <h5 style="margin-bottom: 0px;">Nivel</h5>
-                                                        <p style="font-size: 40px;"><?= $registro['nivel']; ?></p>
+                                                        <p style="font-size: 40px;"><?= e($registro['nivel']); ?></p>
                                                     </div>
                                                 </div>
 
                                                 <div class="col-3 text-center p-3 mt-3 d-flex align-items-center justify-content-center" style="background-color: #e7e7e7;border-radius:10px;">
                                                     <div>
                                                         <h5 style="margin-bottom: 0px;">Número de piezas</h5>
-                                                        <p style="font-size: 40px;"><?= $registro['piezas']; ?></p>
+                                                        <p style="font-size: 40px;"><?= e($registro['piezas']); ?></p>
                                                     </div>
                                                 </div>
 
@@ -212,16 +165,16 @@ if (isset($_SESSION['codigo'])) {
                                                     <?php
                                                     if (empty($registro['medio'])) {
                                                     ?>
-                                                        <button type="button" class="btn btn-primary m-3" data-bs-toggle="modal" data-bs-target="#pdfModal<?= $registro['id']; ?>" style="font-size:21px;">Actividad</button>
-                                                        <div class="modal fade" id="pdfModal<?= $registro['id']; ?>" tabindex="-1" aria-labelledby="pdfModalLabel" aria-hidden="true">
+                                                        <button type="button" class="btn btn-primary m-3" data-bs-toggle="modal" data-bs-target="#pdfModal<?= e($registro['id']); ?>" style="font-size:21px;">Actividad</button>
+                                                        <div class="modal fade" id="pdfModal<?= e($registro['id']); ?>" tabindex="-1" aria-labelledby="pdfModalLabel" aria-hidden="true">
                                                             <div class="modal-dialog modal-lg">
                                                                 <div class="modal-content">
                                                                     <div class="modal-header">
-                                                                        <h1 style="font-size: 40px;" class="modal-title" id="pdfModalLabel">Actividad <?= $registro['nombreplano']; ?></h1>
+                                                                        <h1 style="font-size: 40px;" class="modal-title" id="pdfModalLabel">Actividad <?= e($registro['nombreplano']); ?></h1>
                                                                         <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
                                                                     </div>
                                                                     <div class="modal-body">
-                                                                        <p style="font-size: 35px;"><?= $registro['actividad']; ?></p>
+                                                                        <p style="font-size: 35px;"><?= e($registro['actividad']); ?></p>
                                                                     </div>
                                                                 </div>
                                                             </div>
@@ -230,16 +183,16 @@ if (isset($_SESSION['codigo'])) {
 
                                                     } else {
                                                     ?>
-                                                        <button type="button" class="btn btn-primary m-3" data-bs-toggle="modal" data-bs-target="#pdfModal<?= $registro['id']; ?>" style="font-size:21px;">Diagrama</button>
-                                                        <div class="modal fade" id="pdfModal<?= $registro['id']; ?>" tabindex="-1" aria-labelledby="pdfModalLabel" aria-hidden="true">
+                                                        <button type="button" class="btn btn-primary m-3" data-bs-toggle="modal" data-bs-target="#pdfModal<?= e($registro['id']); ?>" style="font-size:21px;">Diagrama</button>
+                                                        <div class="modal fade" id="pdfModal<?= e($registro['id']); ?>" tabindex="-1" aria-labelledby="pdfModalLabel" aria-hidden="true">
                                                             <div class="modal-dialog modal-lg">
                                                                 <div class="modal-content">
                                                                     <div class="modal-header">
-                                                                        <h5 class="modal-title" id="pdfModalLabel">Diagrama <?= $registro['nombreplano']; ?></h5>
+                                                                        <h5 class="modal-title" id="pdfModalLabel">Diagrama <?= e($registro['nombreplano']); ?></h5>
                                                                         <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
                                                                     </div>
                                                                     <div class="modal-body">
-                                                                        <iframe src="<?= $registro['medio']; ?>" width="100%" height="600px"></iframe>
+                                                                        <iframe src="<?= e($registro['medio']); ?>" width="100%" height="600px"></iframe>
                                                                     </div>
                                                                 </div>
                                                             </div>
@@ -335,9 +288,9 @@ if (isset($_SESSION['codigo'])) {
         </div>
     </div>
 
-    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.2.0-beta1/dist/js/bootstrap.bundle.min.js" integrity="sha384-pprn3073KE6tl6bjs2QrFaJGz5/SUsLqktiwsUTF55Jfv3qYSDhgCecCxMW52nD2" crossorigin="anonymous"></script>
-    <script src="https://cdn.jsdelivr.net/npm/jquery@3.6.0/dist/jquery.min.js"></script>
-    <script src='https://cdn.jsdelivr.net/npm/sweetalert2@10'></script>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.9/dist/js/bootstrap.bundle.min.js" integrity="sha384-WyOxWvTyr1QaMPfiPJSv76iReVthorl5uWlFtZPyK0IEB0hGzo9y5Bp9mYanr8Bu" crossorigin="anonymous"></script>
+    <script src="https://cdn.jsdelivr.net/npm/jquery@3.7.1/dist/jquery.min.js"></script>
+    <script src='https://cdn.jsdelivr.net/npm/sweetalert2@11'></script>
     <script>
         document.addEventListener('DOMContentLoaded', function() {
             Swal.fire({
@@ -428,7 +381,7 @@ if (isset($_SESSION['codigo'])) {
 
             // function verificarNuevasActividades() {
             //     $.ajax({
-            //         url: 'verificar_actividadesensamble.php', // Ruta del archivo PHP
+            //         url: 'ajax/verificar_actividadesensamble.php', // Ruta del archivo PHP
             //         method: 'GET',
             //         dataType: 'json',
             //         success: function(response) {
@@ -460,6 +413,7 @@ if (isset($_SESSION['codigo'])) {
     </script>
 
 
+    <?php include 'includes/alerts.php'; ?>
 </body>
 
 </html>

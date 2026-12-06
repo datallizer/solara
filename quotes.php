@@ -1,43 +1,8 @@
 <?php
-if (session_status() === PHP_SESSION_NONE) {
-    session_start();
-}
-require 'dbcon.php';
 header('Content-Type: text/html; charset=UTF-8');
-$message = isset($_SESSION['message']) ? $_SESSION['message'] : ''; // Obtener el mensaje de la sesión
-if (!empty($message)) {
-    echo "<script>
-            document.addEventListener('DOMContentLoaded', function() {
-                const message = " . json_encode($message) . ";
-                Swal.fire({
-                    title: 'NOTIFICACIÓN',
-                    text: message,
-                    icon: 'info',
-                    confirmButtonText: 'OK'
-                }).then((result) => {
-                    if (result.isConfirmed) {
-                        // Hacer algo si se confirma la alerta
-                    }
-                });
-            });
-        </script>";
-    unset($_SESSION['message']);
-}
-if (isset($_SESSION['codigo'])) {
-    $codigo = $_SESSION['codigo'];
-    $query = "SELECT usuarios.codigo, usuarios.estatus FROM usuarios WHERE codigo = '$codigo' AND estatus = 1";
-    $result = mysqli_query($con, $query);
-    if (mysqli_num_rows($result) > 0) {
-        $queryubicacion = "UPDATE `usuarios` SET `ubicacion` = 'Quotes' WHERE `usuarios`.`codigo` = '$codigo'";
-        $queryubicacion_run = mysqli_query($con, $queryubicacion);
-    } else {
-        header('Location: login.php');
-        exit();
-    }
-} else {
-    header('Location: login.php');
-    exit();
-}
+$ubicacion_pagina = 'Quotes';
+$allowed_roles = [1, 2, 4, 5, 6, 7, 9, 13];
+require_once __DIR__ . '/includes/auth.php';
 ?>
 <!DOCTYPE html>
 <html lang="en">
@@ -47,9 +12,9 @@ if (isset($_SESSION['codigo'])) {
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta http-equiv="X-UA-Compatible" content="ie=edge">
     <title>Quotes | Solara</title>
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.2.0-beta1/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-0evHe/X+R7YkIZDRvuzKMRqM+OrBnVFBL6DOitfPri4tjfHxaWutUpFmBp4vmVor" crossorigin="anonymous">
-    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.5.0/font/bootstrap-icons.css">
-    <link rel="stylesheet" type="text/css" href="https://cdn.datatables.net/1.10.25/css/jquery.dataTables.css">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.9/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-yEPZ7jP9S0QKiUQ0m3jjsO4ProIW7wvR9gXkI7JOGa2XVsw53Yke2bsdkBbjmmiX" crossorigin="anonymous">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.13.2/font/bootstrap-icons.min.css">
+    <link rel="stylesheet" href="https://cdn.datatables.net/2.3.2/css/dataTables.bootstrap5.min.css">
     <link rel="shortcut icon" type="image/x-icon" href="images/ics.png" />
     <link rel="stylesheet" href="css/styles.css">
 </head>
@@ -75,7 +40,7 @@ if (isset($_SESSION['codigo'])) {
                                 </h4>
                             </div>
                             <div class="card-body" style="overflow-y:scroll;">
-                                <table id="miTabla" class="table table-bordered table-striped" style="width: 100%;">
+                                <table id="miTabla" data-dt-order='[[0,"asc"]]' class="table table-bordered table-striped" style="width: 100%;">
                                     <thead>
                                         <tr>
                                             <th>Id</th>
@@ -101,8 +66,8 @@ if (isset($_SESSION['codigo'])) {
                                             foreach ($query_run as $registro) {
                                         ?>
                                                 <tr>
-                                                    <td><?= $registro['id_quote']; ?></td>
-                                                    <td><?= $registro['solicitante']; ?></td>
+                                                    <td><?= e($registro['id_quote']); ?></td>
+                                                    <td><?= e($registro['solicitante']); ?></td>
                                                     <td>
                                                         <?php
                                                         if ($registro['rol'] === '1') {
@@ -128,32 +93,32 @@ if (isset($_SESSION['codigo'])) {
                                                         }
                                                         ?>
                                                     </td>
-                                                    <td><?= $registro['nombre']; ?></td>
+                                                    <td><?= e($registro['nombre']); ?></td>
                                                     <td>
-                                                        <button type="button" class="btn btn-outline-dark btn-sm" data-bs-toggle="modal" data-bs-target="#pdfModal<?= $registro['id_quote']; ?>">Cotizacion <?= $registro['cotizacion']; ?></button>
-                                                        <div class="modal fade" id="pdfModal<?= $registro['id_quote']; ?>" tabindex="-1" aria-labelledby="pdfModalLabel" aria-hidden="true">
+                                                        <button type="button" class="btn btn-outline-dark btn-sm" data-bs-toggle="modal" data-bs-target="#pdfModal<?= e($registro['id_quote']); ?>">Cotizacion <?= e($registro['cotizacion']); ?></button>
+                                                        <div class="modal fade" id="pdfModal<?= e($registro['id_quote']); ?>" tabindex="-1" aria-labelledby="pdfModalLabel" aria-hidden="true">
                                                             <div class="modal-dialog modal-lg">
                                                                 <div class="modal-content">
                                                                     <div class="modal-header">
-                                                                        <h5 class="modal-title" id="pdfModalLabel">Cotización <?= $registro['cotizacion']; ?></h5>
+                                                                        <h5 class="modal-title" id="pdfModalLabel">Cotización <?= e($registro['cotizacion']); ?></h5>
                                                                         <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
                                                                     </div>
                                                                     <div class="modal-body">
-                                                                        <iframe src="<?= $registro['medio']; ?>" width="100%" height="600px"></iframe>
+                                                                        <iframe src="<?= e($registro['medio']); ?>" width="100%" height="600px"></iframe>
                                                                     </div>
                                                                 </div>
                                                             </div>
                                                         </div>
                                                     </td>
-                                                    <td><?= $registro['notas']; ?></td>
+                                                    <td><?= e($registro['notas']); ?></td>
                                                     <td>
-                                                        <form action="codequotes.php" method="POST" class="d-inline">
+                                                        <form action="services/codequotes.php" method="POST" class="d-inline">
                                                             <?php
                                                             if (isset($_SESSION['rol']) && in_array($_SESSION['rol'], [1, 2, 3, 4, 5, 6, 7, 8, 9, 13])) {
                                                                 echo '<button type="submit" name="delete" value="' . $registro['id_quote'] . '" class="btn btn-danger btn-sm m-1 deletebtn"><i class="bi bi-trash-fill"></i></button>';
                                                             }
                                                             ?>
-                                                            <a href="editarquote.php?id=<?= $registro['id_quote']; ?>" class="btn btn-warning btn-sm m-1"><i class="bi bi-pencil-square"></i></a>
+                                                            <a href="editarquote.php?id=<?= e($registro['id_quote']); ?>" class="btn btn-warning btn-sm m-1"><i class="bi bi-pencil-square"></i></a>
                                                             <?php
                                                             if (isset($_SESSION['rol']) && in_array($_SESSION['rol'], [1, 2])) {
                                                                 echo '<button type="submit" name="aprobar" value="' . $registro['id_quote'] . '" class="btn btn-success btn-sm m-1"><i class="bi bi-check-lg"> Aprobar</i></button>';
@@ -186,7 +151,7 @@ if (isset($_SESSION['codigo'])) {
                     <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
                 </div>
                 <div class="modal-body">
-                    <form action="codequotes.php" method="POST" class="row" enctype="multipart/form-data">
+                    <form action="services/codequotes.php" method="POST" class="row" enctype="multipart/form-data">
                         <div class="form-floating col-12 mb-3">
                             <select class="form-select" name="proyecto" id="proyecto">
                                 <option disabled selected>Seleccione un proyecto</option>
@@ -239,20 +204,15 @@ if (isset($_SESSION['codigo'])) {
         </div>
     </div>
 
-    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.2.0-beta1/dist/js/bootstrap.bundle.min.js" integrity="sha384-pprn3073KE6tl6bjs2QrFaJGz5/SUsLqktiwsUTF55Jfv3qYSDhgCecCxMW52nD2" crossorigin="anonymous"></script>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.9/dist/js/bootstrap.bundle.min.js" integrity="sha384-WyOxWvTyr1QaMPfiPJSv76iReVthorl5uWlFtZPyK0IEB0hGzo9y5Bp9mYanr8Bu" crossorigin="anonymous"></script>
     <!-- Incluir los archivos de PDF.js -->
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/2.11.338/pdf.min.js"></script>
-    <script src="https://code.jquery.com/jquery-3.6.4.min.js"></script>
-    <script type="text/javascript" charset="utf8" src="https://cdn.datatables.net/1.10.25/js/jquery.dataTables.js"></script>
-    <script src='https://cdn.jsdelivr.net/npm/sweetalert2@10'></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+    <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+    <script src="https://cdn.datatables.net/2.3.2/js/dataTables.min.js"></script>
+    <script src="https://cdn.datatables.net/2.3.2/js/dataTables.bootstrap5.min.js"></script>
+    <script src="js/datatables.js"></script>
+    <script src='https://cdn.jsdelivr.net/npm/sweetalert2@11'></script>
     <script>
-        $(document).ready(function() {
-            $('#miTabla, #miTablaDos').DataTable({
-                "order": [
-                    [0, "asc"]
-                ] // Ordenar la primera columna (índice 0) en orden descendente
-            });
-        });
         // Función para cargar y mostrar el PDF en el iframe
         function showPDF(pdfUrl, iframeId) {
             const loadingTask = pdfjsLib.getDocument(pdfUrl);
@@ -329,7 +289,7 @@ if (isset($_SESSION['codigo'])) {
         //                 const formData = new FormData();
         //                 formData.append('delete', id);
 
-        //                 fetch('codequotes.php', {
+        //                 fetch('services/codequotes.php', {
         //                         method: 'POST',
         //                         body: formData
         //                     })
@@ -347,6 +307,7 @@ if (isset($_SESSION['codigo'])) {
         //     });
         // });
     </script>
+    <?php include 'includes/alerts.php'; ?>
 </body>
 
 </html>

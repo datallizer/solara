@@ -24,8 +24,8 @@ if (mysqli_num_rows($result) > 0) {
     // Calcular la diferencia entre la hora de entrada y salida
     $duracion_jornada = $entrada_dt->diff($salida_dt)->format('%H:%I'); // Formato horas:minutos
 ?>
-    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.0/js/bootstrap.bundle.min.js"></script>
+    <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.9/js/bootstrap.bundle.min.js"></script>
     <script>
         $(document).ready(function() {
             $('#revision').modal('show');
@@ -57,8 +57,8 @@ if (mysqli_num_rows($resultagenda) > 0) {
     // Si no existe un registro con estatus = 1, mostramos el modal
     if (mysqli_num_rows($resultcheck) == 0) {
     ?>
-        <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
-        <script src="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.0/js/bootstrap.bundle.min.js"></script>
+        <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+        <script src="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.9/js/bootstrap.bundle.min.js"></script>
         <script>
             $(document).ready(function() {
                 $('#agendaproyecto').modal('show');
@@ -94,8 +94,8 @@ if (mysqli_num_rows($resultminuta) > 0) {
     $idproyectoagenda = $registro['idproyecto'];
 
     ?>
-    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.0/js/bootstrap.bundle.min.js"></script>
+    <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.9/js/bootstrap.bundle.min.js"></script>
     <script>
         $(document).ready(function() {
             $('#minuta').modal('show');
@@ -137,8 +137,8 @@ if (mysqli_num_rows($resultdocumento) > 0) {
     }
 
 ?>
-    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.0/js/bootstrap.bundle.min.js"></script>
+    <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.9/js/bootstrap.bundle.min.js"></script>
     <script>
         $(document).ready(function() {
             $('#documentos').modal('show');
@@ -181,8 +181,8 @@ if (mysqli_num_rows($resultdocumento) > 0) {
     }
 
 ?>
-    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.0/js/bootstrap.bundle.min.js"></script>
+    <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.9/js/bootstrap.bundle.min.js"></script>
     <script>
         $(document).ready(function() {
             $('#boms').modal('show');
@@ -224,7 +224,7 @@ if (mysqli_num_rows($resultdocumento) > 0) {
                 <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
             </div>
             <div class="modal-body">
-                <form action="codeasistencia.php" method="POST" class="row">
+                <form action="services/codeasistencia.php" method="POST" class="row">
                     <input type="hidden" id="id" name="id" value="<?= $idregistro; ?>">
                     <input type="hidden" id="codigo" name="codigo" value="<?= $idcodigo; ?>">
                     <div class="col-12">
@@ -266,7 +266,7 @@ if (mysqli_num_rows($resultdocumento) > 0) {
                 <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
             </div>
             <div class="modal-body">
-                <form action="codeproyecto.php" method="POST" class="row">
+                <form action="services/codeproyecto.php" method="POST" class="row">
                     <input type="hidden" name="idproyecto" value="<?= $idregistroproyecto; ?>">
                     <input type="hidden" name="etapa" value="<?= $etapa; ?>">
                     <div class="col-12">
@@ -302,7 +302,7 @@ if (mysqli_num_rows($resultdocumento) > 0) {
                 <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
             </div>
             <div class="modal-body">
-                <form action="codeproyecto.php" method="POST" class="row">
+                <form action="services/codeproyecto.php" method="POST" class="row">
                     <input type="hidden" name="idproyectoagenda" value="<?= $idproyectoagenda; ?>">
                     <input type="hidden" id="idregistroagenda" name="idregistroagenda" value="<?= $idregistroagenda; ?>">
                     <input type="hidden" id="idcodigoagenda" name="idcodigoagenda" value="<?= $idcodigoagenda; ?>">
@@ -338,7 +338,7 @@ if (mysqli_num_rows($resultdocumento) > 0) {
                 <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
             </div>
             <div class="modal-body">
-                <form action="codeproyecto.php" method="POST" class="row" enctype="multipart/form-data">
+                <form action="services/codeproyecto.php" method="POST" class="row" enctype="multipart/form-data">
                     <input type="hidden" name="idproyecto" value="<?= $idregistrodocumento; ?>">
                     <input type="hidden" name="etapa" value="<?= $etapadocumento; ?>">
                     <div class="col-12">
@@ -376,7 +376,7 @@ if (mysqli_num_rows($resultdocumento) > 0) {
                 <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
             </div>
             <div class="modal-body">
-                <form action="codeproyecto.php" method="POST" class="row" enctype="multipart/form-data">
+                <form action="services/codeproyecto.php" method="POST" class="row" enctype="multipart/form-data">
                     <input type="hidden" name="idproyecto" value="<?= $idregistrodocumento; ?>">
                     <input type="hidden" name="etapa" value="<?= $etapadocumento; ?>">
                     <div class="col-12">

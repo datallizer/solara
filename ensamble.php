@@ -1,43 +1,8 @@
 <?php
-if (session_status() === PHP_SESSION_NONE) {
-    session_start();
-}
-require 'dbcon.php';
 header('Content-Type: text/html; charset=UTF-8');
-$message = isset($_SESSION['message']) ? $_SESSION['message'] : ''; // Obtener el mensaje de la sesión
-$codigo = $_SESSION['codigo'];
-if (!empty($message)) {
-    echo "<script>
-            document.addEventListener('DOMContentLoaded', function() {
-                const message = " . json_encode($message) . ";
-                Swal.fire({
-                    title: 'NOTIFICACIÓN',
-                    text: message,
-                    icon: 'info',
-                    confirmButtonText: 'OK'
-                }).then((result) => {
-                    if (result.isConfirmed) {
-                        // Hacer algo si se confirma la alerta
-                    }
-                });
-            });
-        </script>";
-    unset($_SESSION['message']);
-}
-if (isset($_SESSION['codigo'])) {
-    $query = "SELECT usuarios.codigo, usuarios.estatus FROM usuarios WHERE codigo = '$codigo' AND estatus = 1";
-    $result = mysqli_query($con, $query);
-    if (mysqli_num_rows($result) > 0) {
-        $queryubicacion = "UPDATE `usuarios` SET `ubicacion` = 'Ensambles' WHERE `usuarios`.`codigo` = '$codigo'";
-        $queryubicacion_run = mysqli_query($con, $queryubicacion);
-    } else {
-        header('Location: login.php');
-        exit();
-    }
-} else {
-    header('Location: login.php');
-    exit();
-}
+$ubicacion_pagina = 'Ensambles';
+$allowed_roles = [1, 2, 4, 5, 9, 13];
+require_once __DIR__ . '/includes/auth.php';
 
 $sql = "SELECT * FROM asistencia WHERE estatus = 1 AND idcodigo = '$codigo' LIMIT 1";
 $result = mysqli_query($con, $sql);
@@ -56,8 +21,8 @@ if (mysqli_num_rows($result) > 0) {
     // Calcular la diferencia entre la hora de entrada y salida
     $duracion_jornada = $entrada_dt->diff($salida_dt)->format('%H:%I'); // Formato horas:minutos
 ?>
-    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.0/js/bootstrap.bundle.min.js"></script>
+    <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.9/js/bootstrap.bundle.min.js"></script>
     <script>
         $(document).ready(function() {
             $('#revision').modal('show');
@@ -76,9 +41,9 @@ if (mysqli_num_rows($result) > 0) {
                 <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
             </div>
             <div class="modal-body">
-                <form action="codeasistencia.php" method="POST" class="row">
-                    <input type="hidden" id="id" name="id" value="<?= $registro['id']; ?>">
-                    <input type="hidden" id="codigo" name="codigo" value="<?= $registro['idcodigo']; ?>">
+                <form action="services/codeasistencia.php" method="POST" class="row">
+                    <input type="hidden" id="id" name="id" value="<?= e($registro['id']); ?>">
+                    <input type="hidden" id="codigo" name="codigo" value="<?= e($registro['idcodigo']); ?>">
                     <div class="col-12">
                         <p class="small">Recibiste una solicitud de revisión sobre tu <b>hora de salida</b>, verifica que los datos sean correctos y si estas de acuerdo aprueba la solicitud.</p>
                     </div>
@@ -98,7 +63,7 @@ if (mysqli_num_rows($result) > 0) {
                         <p>Tu jornada fue de: <b><?= $duracion_jornada; ?></b> <span class="small">hrs</span></p>
                     </div>
                     <div class="modal-footer">
-                        <p class="small">Tu jornada total de trabajo se calcula con el número de entradas y salidas que registres en un día, si deseas conocer el total de horas trabajadas para este día puedes consultarlo en <a href="asistenciapersonal.php?id=<?= $registro['idcodigo']; ?>">asistencia</a>.</p>
+                        <p class="small">Tu jornada total de trabajo se calcula con el número de entradas y salidas que registres en un día, si deseas conocer el total de horas trabajadas para este día puedes consultarlo en <a href="asistenciapersonal.php?id=<?= e($registro['idcodigo']); ?>">asistencia</a>.</p>
                         <button type="submit" class="btn btn-danger" name="rechazar">Rechazar</button>
                         <button type="submit" class="btn btn-success" name="aprobar">Aprobar</button>
                     </div>
@@ -117,9 +82,9 @@ if (mysqli_num_rows($result) > 0) {
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta http-equiv="X-UA-Compatible" content="ie=edge">
     <title>Ensambles | Solara</title>
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.2.0-beta1/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-0evHe/X+R7YkIZDRvuzKMRqM+OrBnVFBL6DOitfPri4tjfHxaWutUpFmBp4vmVor" crossorigin="anonymous">
-    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.5.0/font/bootstrap-icons.css">
-    <link rel="stylesheet" type="text/css" href="https://cdn.datatables.net/1.10.25/css/jquery.dataTables.css">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.9/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-yEPZ7jP9S0QKiUQ0m3jjsO4ProIW7wvR9gXkI7JOGa2XVsw53Yke2bsdkBbjmmiX" crossorigin="anonymous">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.13.2/font/bootstrap-icons.min.css">
+    <link rel="stylesheet" href="https://cdn.datatables.net/2.3.2/css/dataTables.bootstrap5.min.css">
     <link rel="shortcut icon" type="image/x-icon" href="images/ics.png" />
     <link rel="stylesheet" href="css/styles.css">
 </head>
@@ -156,7 +121,7 @@ if (mysqli_num_rows($result) > 0) {
                                 </h4>
                             </div>
                             <div class="card-body" style="overflow-y:scroll;">
-                                <table id="miTabla" class="table table-bordered table-striped" style="width: 100%;">
+                                <table id="miTabla" data-dt-order='[[4,"asc"],[5,"asc"]]' data-dt-length="25" class="table table-bordered table-striped" style="width: 100%;">
                                     <thead>
                                         <tr>
                                             <th>Proyecto</th>
@@ -203,25 +168,25 @@ if (mysqli_num_rows($result) > 0) {
                                             foreach ($query_run as $registro) {
                                         ?>
                                                 <tr>
-                                                    <td><?= $registro['nombre']; ?></td>
+                                                    <td><?= e($registro['nombre']); ?></td>
                                                     <td>
                                                         <?php
                                                         if (empty($registro['medio'])) {
                                                         ?>
-                                                            <p><b><?= $registro['nombreplano']; ?>:</b> <?= $registro['actividad']; ?></p>
+                                                            <p><b><?= e($registro['nombreplano']); ?>:</b> <?= e($registro['actividad']); ?></p>
                                                         <?php
                                                         } else {
                                                         ?>
-                                                            <button style="width: 100%;" type="button" class="btn btn-outline-dark btn-sm" data-bs-toggle="modal" data-bs-target="#pdfModal<?= $registro['id']; ?>"><i class="bi bi-file-pdf"></i> Diagrama <?= $registro['nombreplano']; ?></button>
-                                                            <div style="95vh" class="modal fade" id="pdfModal<?= $registro['id']; ?>" tabindex="-1" aria-labelledby="pdfModalLabel" aria-hidden="true">
+                                                            <button style="width: 100%;" type="button" class="btn btn-outline-dark btn-sm" data-bs-toggle="modal" data-bs-target="#pdfModal<?= e($registro['id']); ?>"><i class="bi bi-file-pdf"></i> Diagrama <?= e($registro['nombreplano']); ?></button>
+                                                            <div style="95vh" class="modal fade" id="pdfModal<?= e($registro['id']); ?>" tabindex="-1" aria-labelledby="pdfModalLabel" aria-hidden="true">
                                                                 <div class="modal-dialog modal-lg">
                                                                     <div class="modal-content">
                                                                         <div class="modal-header">
-                                                                            <h5 class="modal-title" id="pdfModalLabel"><?= $registro['nombreplano']; ?></h5>
+                                                                            <h5 class="modal-title" id="pdfModalLabel"><?= e($registro['nombreplano']); ?></h5>
                                                                             <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
                                                                         </div>
                                                                         <div class="modal-body">
-                                                                            <iframe src="<?= $registro['medio']; ?>" width="100%" height="480px"></iframe>
+                                                                            <iframe src="<?= e($registro['medio']); ?>" width="100%" height="480px"></iframe>
                                                                         </div>
                                                                     </div>
                                                                 </div>
@@ -246,7 +211,7 @@ if (mysqli_num_rows($result) > 0) {
 
                                                                         if ($registro['estatusplano'] === '1') {
                                                             ?>
-                                                                            <form class="deleteForm" action="codencargados.php" method="post">
+                                                                            <form class="deleteForm" action="services/codencargados.php" method="post">
                                                                                 <div style="display: flex; align-items: center;">
                                                                                     <p style="margin: 0;"><?= $asignacion['nombre']; ?> <?= $asignacion['apellidop']; ?> <?= $asignacion['apellidom']; ?></p>
                                                                                     <button type="button" class="deleteButton" name="deletecontrol" style="border: none;" class="btn btn-sm" data-id="<?= $asignacion['id_encargado']; ?>">
@@ -274,8 +239,8 @@ if (mysqli_num_rows($result) > 0) {
                                                     <?php
                                                     }
                                                     ?>
-                                                    <td class="text-center"><?= $registro['piezas']; ?></td>
-                                                    <td class="text-center"><?= $registro['prioridad']; ?></td>
+                                                    <td class="text-center"><?= e($registro['piezas']); ?></td>
+                                                    <td class="text-center"><?= e($registro['prioridad']); ?></td>
                                                     <?php
                                                     if ($registro['nivel'] === '1') {
                                                         echo "<td style='background-color:#e50000 !important;color:#fff;'>Nivel 1</td>";
@@ -299,7 +264,7 @@ if (mysqli_num_rows($result) > 0) {
                                                             echo "<td style='background-color:#e5da00 !important'>En progreso</td>";
                                                         } else {
                                                     ?>
-                                                            <td class="text-center"><?= $registro['estatusplano']; ?></td>
+                                                            <td class="text-center"><?= e($registro['estatusplano']); ?></td>
                                                     <?php
                                                         }
                                                     }
@@ -324,7 +289,7 @@ if (mysqli_num_rows($result) > 0) {
                                                             $id = $registro['id'];
                                                             if ($planosConEstatus3 >= 1) {
                                                                 if ($registro['estatusplano'] === '3') {
-                                                                    echo '<form action="codeactividad.php" method="post">
+                                                                    echo '<form action="services/codeactividad.php" method="post">
                     <input type="hidden" value="' . $id . '" name="id">
                     <button style="min-width:105px;" type="submit" name="restartensamble" class="btn btn-sm btn-danger"><i class="bi bi-arrow-clockwise"></i> Reiniciar</button>
                   </form>';
@@ -351,13 +316,13 @@ if (mysqli_num_rows($result) > 0) {
                                                                     if ($botonEstado === 'disabled') {
                                                                         echo '<button id="btn-' . $id . '" style="min-width: 105px;" class="btn btn-sm ' . $botonClase . '" onclick="handleNonPriorityClick(\'' . $id . '\')">' . $botonTexto . '</button>';
                                                                     } else {
-                                                                        echo '<form action="codeactividad.php" method="post">
+                                                                        echo '<form action="services/codeactividad.php" method="post">
                         <input type="hidden" value="' . $registro['id'] . '" name="id">
                         <button style="min-width: 105px;" type="submit" name="startensamble" class="btn btn-sm ' . $botonClase . '">' . $botonTexto . '</button>
                       </form>';
                                                                     }
                                                                 } else if ($registro['estatusplano'] === '2') {
-                                                                    echo '<form action="codeactividad.php" method="post">
+                                                                    echo '<form action="services/codeactividad.php" method="post">
                     <input type="hidden" value="' . $id . '" name="id">
                     <button style="min-width:105px;" type="submit" name="restartensamble" class="btn btn-sm btn-primary"><i class="bi bi-arrow-clockwise"></i> Reiniciar</button>
                   </form>';
@@ -366,7 +331,7 @@ if (mysqli_num_rows($result) > 0) {
                                                         } elseif (isset($_SESSION['rol']) && in_array($_SESSION['rol'], [1, 2, 5, 9,13])) {
                                                             $id = $registro['id'];
                                                             echo '<a href="editardiagrama.php?id=' . $id . '" class="btn btn-success btn-sm m-1"><i class="bi bi-pencil-square"></i></a>
-          <form action="codediagramas.php" method="POST" class="d-inline">
+          <form action="services/codediagramas.php" method="POST" class="d-inline">
               <button type="submit" name="deleteensamble" value="' . $id . '" class="btn btn-danger btn-sm m-1 deletebtn"><i class="bi bi-trash-fill"></i></button>
           </form>';
                                                         }
@@ -400,7 +365,7 @@ if (mysqli_num_rows($result) > 0) {
                     <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
                 </div>
                 <div class="modal-body">
-                    <form action="codediagramas.php" method="POST" class="row" enctype="multipart/form-data">
+                    <form action="services/codediagramas.php" method="POST" class="row" enctype="multipart/form-data">
                         <div class="form-floating col-8 mb-3">
                             <select class="form-select" name="idproyecto" id="idproyecto">
                                 <option disabled selected>Seleccione un proyecto</option>
@@ -505,7 +470,7 @@ if (mysqli_num_rows($result) > 0) {
                     <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
                 </div>
                 <div class="modal-body">
-                    <form id="miFormulario" action="codetecnicos.php" method="POST" class="row">
+                    <form id="miFormulario" action="services/codetecnicos.php" method="POST" class="row">
                         <div class="form-floating col-12 mb-3">
                             <select class="form-select" name="idplano" id="idplano">
                                 <option disabled selected>Seleccione un plano / actividad</option>
@@ -566,12 +531,14 @@ if (mysqli_num_rows($result) > 0) {
         </div>
     </div>
 
-    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.2.0-beta1/dist/js/bootstrap.bundle.min.js" integrity="sha384-pprn3073KE6tl6bjs2QrFaJGz5/SUsLqktiwsUTF55Jfv3qYSDhgCecCxMW52nD2" crossorigin="anonymous"></script>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.9/dist/js/bootstrap.bundle.min.js" integrity="sha384-WyOxWvTyr1QaMPfiPJSv76iReVthorl5uWlFtZPyK0IEB0hGzo9y5Bp9mYanr8Bu" crossorigin="anonymous"></script>
     <!-- Incluir los archivos de PDF.js -->
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/2.11.338/pdf.min.js"></script>
-    <script src="https://code.jquery.com/jquery-3.6.4.min.js"></script>
-    <script type="text/javascript" charset="utf8" src="https://cdn.datatables.net/1.10.25/js/jquery.dataTables.js"></script>
-    <script src='https://cdn.jsdelivr.net/npm/sweetalert2@10'></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+    <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+    <script src="https://cdn.datatables.net/2.3.2/js/dataTables.min.js"></script>
+    <script src="https://cdn.datatables.net/2.3.2/js/dataTables.bootstrap5.min.js"></script>
+    <script src="js/datatables.js"></script>
+    <script src='https://cdn.jsdelivr.net/npm/sweetalert2@11'></script>
     <script>
         function toggleElements() {
             var switchElement = document.getElementById('flexSwitchCheckDefault');
@@ -633,13 +600,7 @@ if (mysqli_num_rows($result) > 0) {
         }
 
         $(document).ready(function() {
-            $('#miTabla, #miTablaDos').DataTable({
-                "order": [
-                    [4, "asc"],
-                    [5, "asc"]
-                ],
-                "pageLength": 25
-            });
+            
 
             // Cambiar a usar clase en lugar de ID
             $('.deleteButton').on('click', function(event) {
@@ -726,7 +687,7 @@ if (mysqli_num_rows($result) > 0) {
                         const formData = new FormData();
                         formData.append('delete', id);
 
-                        fetch('codediagramas.php', {
+                        fetch('services/codediagramas.php', {
                                 method: 'POST',
                                 body: formData
                             })
@@ -770,7 +731,7 @@ if (mysqli_num_rows($result) > 0) {
                 if (result.isConfirmed) {
                     const form = document.createElement('form');
                     form.method = 'POST';
-                    form.action = 'codeactividad.php';
+                    form.action = 'services/codeactividad.php';
 
                     const inputId = document.createElement('input');
                     inputId.type = 'hidden';
@@ -797,6 +758,7 @@ if (mysqli_num_rows($result) > 0) {
 
         }
     </script>
+    <?php include 'includes/alerts.php'; ?>
 </body>
 
 </html>

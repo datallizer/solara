@@ -1,53 +1,7 @@
 <?php
-if (session_status() === PHP_SESSION_NONE) {
-    session_start();
-}
-require 'dbcon.php';
-$message = isset($_SESSION['message']) ? $_SESSION['message'] : ''; // Obtener el mensaje de la sesión
-
-if (!empty($message)) {
-    // HTML y JavaScript para mostrar la alerta...
-    echo "<script>
-            document.addEventListener('DOMContentLoaded', function() {
-                const message = " . json_encode($message) . ";
-                Swal.fire({
-                    title: 'NOTIFICACIÓN',
-                    text: message,
-                    icon: 'info',
-                    confirmButtonText: 'OK'
-                }).then((result) => {
-                    if (result.isConfirmed) {
-                        // Hacer algo si se confirma la alerta
-                    }
-                });
-            });
-        </script>";
-    unset($_SESSION['message']); // Limpiar el mensaje de la sesión
-}
-
-// Verificar si existe una sesión activa y los valores de usuario y contraseña están establecidos
-if (isset($_SESSION['codigo'])) {
-    $codigo = $_SESSION['codigo'];
-
-    // Consultar la base de datos para verificar si los valores coinciden con algún registro en la tabla de usuarios
-    $query = "SELECT usuarios.codigo, usuarios.estatus FROM usuarios WHERE codigo = '$codigo' AND estatus = 1";
-    $result = mysqli_query($con, $query);
-
-    // Si se encuentra un registro coincidente, el usuario está autorizado
-    if (mysqli_num_rows($result) > 0) {
-        // El usuario está autorizado, se puede acceder al contenido
-        $queryubicacion = "UPDATE `usuarios` SET `ubicacion` = 'Estadísticas' WHERE `usuarios`.`codigo` = '$codigo'";
-        $queryubicacion_run = mysqli_query($con, $queryubicacion);
-    } else {
-        // Redirigir al usuario a una página de inicio de sesión
-        header('Location: login.php');
-        exit(); // Finalizar el script después de la redirección
-    }
-} else {
-    // Redirigir al usuario a una página de inicio de sesión si no hay una sesión activa
-    header('Location: login.php');
-    exit(); // Finalizar el script después de la redirección
-}
+$ubicacion_pagina = 'Estadísticas';
+$allowed_roles = [1, 2, 5, 9, 10, 13];
+require_once __DIR__ . '/includes/auth.php';
 ?>
 <!DOCTYPE html>
 <html lang="en">
@@ -56,9 +10,9 @@ if (isset($_SESSION['codigo'])) {
     <meta charset="UTF-8">
     <meta http-equiv="X-UA-Compatible" content="IE=edge">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.2.0-beta1/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-0evHe/X+R7YkIZDRvuzKMRqM+OrBnVFBL6DOitfPri4tjfHxaWutUpFmBp4vmVor" crossorigin="anonymous">
-    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.5.0/font/bootstrap-icons.css">
-    <link rel="stylesheet" type="text/css" href="https://cdn.datatables.net/1.10.25/css/jquery.dataTables.css">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.9/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-yEPZ7jP9S0QKiUQ0m3jjsO4ProIW7wvR9gXkI7JOGa2XVsw53Yke2bsdkBbjmmiX" crossorigin="anonymous">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.13.2/font/bootstrap-icons.min.css">
+    <link rel="stylesheet" href="https://cdn.datatables.net/2.3.2/css/dataTables.bootstrap5.min.css">
     <link rel="stylesheet" type="text/css" href="//cdn.jsdelivr.net/npm/slick-carousel@1.8.1/slick/slick.css" />
     <link rel="stylesheet" href="css/slickslider.css">
     <link rel="stylesheet" href="css/styles.css">
@@ -221,7 +175,7 @@ if (isset($_SESSION['codigo'])) {
                             <h2>PROYECTOS</h2>
                         </div>
                         <div class="card-body">
-                            <table id="miTabla" class="table table-bordered table-striped" style="width: 100%;">
+                            <table id="miTabla" data-dt-length="25" class="table table-bordered table-striped" style="width: 100%;">
                                 <thead>
                                     <tr>
                                         <th>#</th>
@@ -242,10 +196,10 @@ if (isset($_SESSION['codigo'])) {
                                     ?>
                                             <tr class="text-center">
                                                 <td style="width: 10px;">
-                                                    <p class="text-center"><?= $registro['id']; ?></p>
+                                                    <p class="text-center"><?= e($registro['id']); ?></p>
                                                 </td>
                                                 <td>
-                                                    <p class="text-center"><?= $registro['nombre']; ?></p>
+                                                    <p class="text-center"><?= e($registro['nombre']); ?></p>
                                                 </td>
                                                 <?php
                                                 // Color de la prioridad
@@ -525,9 +479,9 @@ if (isset($_SESSION['codigo'])) {
                                             $usuariosEnsambles[] = $registro['nombre'] . ' ' . $registro['apellidop'] . ' ' . $registro['apellidom'];
                                     ?>
                                             <tr>
-                                                <td><?= $registro['nombre']; ?> <?= $registro['apellidop']; ?> <?= $registro['apellidom']; ?></td>
-                                                <td class="text-center"><?= $registro['ensambles_finalizados']; ?></td>
-                                                <td class="text-center"><?= $registro['ensambles_pendientes']; ?></td>
+                                                <td><?= e($registro['nombre']); ?> <?= e($registro['apellidop']); ?> <?= e($registro['apellidom']); ?></td>
+                                                <td class="text-center"><?= e($registro['ensambles_finalizados']); ?></td>
+                                                <td class="text-center"><?= e($registro['ensambles_pendientes']); ?></td>
                                             </tr>
                                     <?php
                                         }
@@ -554,10 +508,10 @@ if (isset($_SESSION['codigo'])) {
                         ?>
                                 <div class="slickc">
                                     <div class="card" style="width: 100%;border:none;">
-                                        <img class="card-img-top" style="object-fit:cover;height:350px;width: 100%;border-radius:5px;" src="<?= $registro['medio']; ?>" alt="Foto perfil">
+                                        <img class="card-img-top" style="object-fit:cover;height:350px;width: 100%;border-radius:5px;" src="<?= e($registro['medio']); ?>" alt="Foto perfil">
                                         <div class="card-body">
                                             <div style="min-height: 50px;">
-                                                <h5 class="card-title"><?= $registro['nombre']; ?> <?= $registro['apellidop']; ?> <?= $registro['apellidom']; ?></h5>
+                                                <h5 class="card-title"><?= e($registro['nombre']); ?> <?= e($registro['apellidop']); ?> <?= e($registro['apellidom']); ?></h5>
                                             </div>
                                             <p style="color: #000;margin-left:0px;" class="card-text">
                                                 <?php
@@ -572,10 +526,10 @@ if (isset($_SESSION['codigo'])) {
                                             </p>
                                             <?php
                                             if ($registro['rol'] === '4') {
-                                            ?><a href="estadisticacontrol.php?id=<?= $registro['id']; ?>" class="btn btn-secondary">Ver analítica</a><?php
+                                            ?><a href="estadisticacontrol.php?id=<?= e($registro['id']); ?>" class="btn btn-secondary">Ver analítica</a><?php
                                                                                                                                                     } else if ($registro['rol'] === '8') {
                                                                                                                                                         ?>
-                                                <a href="estadisticaoperadores.php?id=<?= $registro['id']; ?>" class="btn btn-dark">Ver analítica</a><?php
+                                                <a href="estadisticaoperadores.php?id=<?= e($registro['id']); ?>" class="btn btn-dark">Ver analítica</a><?php
                                                                                                                                                     } else {
                                                                                                                                                         echo "Error, contacte a soporte";
                                                                                                                                                     }
@@ -595,21 +549,18 @@ if (isset($_SESSION['codigo'])) {
         </div>
     </div>
 
-    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.2.0-beta1/dist/js/bootstrap.bundle.min.js" integrity="sha384-pprn3073KE6tl6bjs2QrFaJGz5/SUsLqktiwsUTF55Jfv3qYSDhgCecCxMW52nD2" crossorigin="anonymous"></script>
-    <script src='https://cdn.jsdelivr.net/npm/sweetalert2@10'></script>
-    <script src="https://code.jquery.com/jquery-3.6.4.min.js"></script>
-    <script type="text/javascript" charset="utf8" src="https://cdn.datatables.net/1.10.25/js/jquery.dataTables.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.9/dist/js/bootstrap.bundle.min.js" integrity="sha384-WyOxWvTyr1QaMPfiPJSv76iReVthorl5uWlFtZPyK0IEB0hGzo9y5Bp9mYanr8Bu" crossorigin="anonymous"></script>
+    <script src='https://cdn.jsdelivr.net/npm/sweetalert2@11'></script>
+    <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+    <script src="https://cdn.datatables.net/2.3.2/js/dataTables.min.js"></script>
+    <script src="https://cdn.datatables.net/2.3.2/js/dataTables.bootstrap5.min.js"></script>
+    <script src="js/datatables.js"></script>
     <script type="text/javascript" src="//cdn.jsdelivr.net/npm/slick-carousel@1.8.1/slick/slick.min.js"></script>
     <script src="js/slickslider.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
     <script>
         $(document).ready(function() {
-            $('#miTabla').DataTable({
-                "order": [
-                    [0, "desc"]
-                ],
-                "pageLength": 25
-            });
+            
             // Itera sobre cada fila de la tabla
             $('#miTabla tbody tr').each(function() {
                 // Obtiene los valores de las columnas "piezas terminadas" y "piezas totales" en la fila actual
@@ -721,6 +672,7 @@ if (isset($_SESSION['codigo'])) {
             }
         });
     </script>
+    <?php include 'includes/alerts.php'; ?>
 </body>
 
 </html>

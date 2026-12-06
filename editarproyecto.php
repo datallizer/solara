@@ -1,53 +1,7 @@
 <?php
-if (session_status() === PHP_SESSION_NONE) {
-    session_start();
-}
-require 'dbcon.php';
-$message = isset($_SESSION['message']) ? $_SESSION['message'] : ''; // Obtener el mensaje de la sesión
-
-if (!empty($message)) {
-    // HTML y JavaScript para mostrar la alerta...
-    echo "<script>
-            document.addEventListener('DOMContentLoaded', function() {
-                const message = " . json_encode($message) . ";
-                Swal.fire({
-                    title: 'NOTIFICACIÓN',
-                    text: message,
-                    icon: 'info',
-                    confirmButtonText: 'OK'
-                }).then((result) => {
-                    if (result.isConfirmed) {
-                        // Hacer algo si se confirma la alerta
-                    }
-                });
-            });
-        </script>";
-    unset($_SESSION['message']); // Limpiar el mensaje de la sesión
-}
-
-// Verificar si existe una sesión activa y los valores de usuario y contraseña están establecidos
-if (isset($_SESSION['codigo'])) {
-    $codigo = $_SESSION['codigo'];
-
-    // Consultar la base de datos para verificar si los valores coinciden con algún registro en la tabla de usuarios
-    $query = "SELECT usuarios.codigo, usuarios.estatus FROM usuarios WHERE codigo = '$codigo' AND estatus = 1";
-    $result = mysqli_query($con, $query);
-
-    // Si se encuentra un registro coincidente, el usuario está autorizado
-    if (mysqli_num_rows($result) > 0) {
-        // El usuario está autorizado, se puede acceder al contenido
-        $queryubicacion = "UPDATE `usuarios` SET `ubicacion` = 'Editando registro de proyectos' WHERE `usuarios`.`codigo` = '$codigo'";
-        $queryubicacion_run = mysqli_query($con, $queryubicacion);
-    } else {
-        // Redirigir al usuario a una página de inicio de sesión
-        header('Location: login.php');
-        exit(); // Finalizar el script después de la redirección
-    }
-} else {
-    // Redirigir al usuario a una página de inicio de sesión si no hay una sesión activa
-    header('Location: login.php');
-    exit(); // Finalizar el script después de la redirección
-}
+$ubicacion_pagina = 'Editando registro de proyectos';
+$allowed_roles = [1, 2, 5, 9, 13];
+require_once __DIR__ . '/includes/auth.php';
 ?>
 <!DOCTYPE html>
 <html lang="en">
@@ -57,8 +11,8 @@ if (isset($_SESSION['codigo'])) {
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta http-equiv="X-UA-Compatible" content="ie=edge">
     <title>Editar proyecto | Solara</title>
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.2.0-beta1/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-0evHe/X+R7YkIZDRvuzKMRqM+OrBnVFBL6DOitfPri4tjfHxaWutUpFmBp4vmVor" crossorigin="anonymous">
-    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.5.0/font/bootstrap-icons.css">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.9/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-yEPZ7jP9S0QKiUQ0m3jjsO4ProIW7wvR9gXkI7JOGa2XVsw53Yke2bsdkBbjmmiX" crossorigin="anonymous">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.13.2/font/bootstrap-icons.min.css">
     <link rel="shortcut icon" type="image/x-icon" href="images/ics.png" />
     <link rel="stylesheet" href="css/styles.css">
 </head>
@@ -77,7 +31,7 @@ if (isset($_SESSION['codigo'])) {
                         <?php
 
                         if (isset($_GET['id'])) {
-                            $registro_id = mysqli_real_escape_string($con, $_GET['id']);
+                            $registro_id = (int)$_GET['id'];
                             $query = "SELECT * FROM proyecto WHERE id='$registro_id' ";
                             $query_run = mysqli_query($con, $query);
 
@@ -94,7 +48,7 @@ if (isset($_SESSION['codigo'])) {
                         ?>
                                 <div class="card">
                                     <div class="card-header">
-                                        <h4 style="text-transform: uppercase;">EDITAR PROYECTO <?= $registro['nombre']; ?>
+                                        <h4 style="text-transform: uppercase;">EDITAR PROYECTO <?= e($registro['nombre']); ?>
                                             <?php
                                             if ($registro['estatus'] == 1) {
                                             ?>
@@ -111,21 +65,21 @@ if (isset($_SESSION['codigo'])) {
                                     </div>
                                     <div class="card-body">
 
-                                        <form action="codeproyecto.php" method="POST">
-                                            <input type="hidden" name="id" value="<?= $registro['id']; ?>">
+                                        <form action="services/codeproyecto.php" method="POST">
+                                            <input type="hidden" name="id" value="<?= e($registro['id']); ?>">
 
                                             <div class="row mt-1">
                                                 <div class="form-floating col-12">
                                                     <?php
                                                     $readonly = (isset($_SESSION['rol']) && !in_array($_SESSION['rol'], [1, 2])) ? 'readonly' : '';
                                                     ?>
-                                                    <input type="text" class="form-control" name="nombre" id="nombre" value="<?= $registro['nombre']; ?>" <?= $readonly ?>>
+                                                    <input type="text" class="form-control" name="nombre" id="nombre" value="<?= e($registro['nombre']); ?>" <?= $readonly ?>>
                                                     <label for="nombre">Nombre del proyecto</label>
                                                 </div>
 
 
                                                 <div class="form-floating col-12 col-md-6 mt-3">
-                                                    <input type="text" class="form-control" name="cliente" id="cliente" value="<?= $registro['cliente']; ?>">
+                                                    <input type="text" class="form-control" name="cliente" id="cliente" value="<?= e($registro['cliente']); ?>">
                                                     <label for="cliente">Cliente</label>
                                                 </div>
 
@@ -229,7 +183,7 @@ if (isset($_SESSION['codigo'])) {
                                                 if ($registro['estatus'] == 1  || $registro['estatus'] == 2  || $registro['estatus'] == 0) {
                                                 ?>
                                                     <div class="form-floating col-12 mt-3">
-                                                        <textarea type="text" class="form-control" name="detalles" id="detalles" style="min-height:150px;"><?= $registro['detalles']; ?></textarea>
+                                                        <textarea type="text" class="form-control" name="detalles" id="detalles" style="min-height:150px;"><?= e($registro['detalles']); ?></textarea>
                                                         <label for="detalles">Detalles</label>
                                                     </div>
                                                 <?php
@@ -262,7 +216,9 @@ if (isset($_SESSION['codigo'])) {
         </div>
     </div>
 
-    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.2.0-beta1/dist/js/bootstrap.bundle.min.js" integrity="sha384-pprn3073KE6tl6bjs2QrFaJGz5/SUsLqktiwsUTF55Jfv3qYSDhgCecCxMW52nD2" crossorigin="anonymous"></script>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.9/dist/js/bootstrap.bundle.min.js" integrity="sha384-WyOxWvTyr1QaMPfiPJSv76iReVthorl5uWlFtZPyK0IEB0hGzo9y5Bp9mYanr8Bu" crossorigin="anonymous"></script>
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    <?php include 'includes/alerts.php'; ?>
 </body>
 
 </html>

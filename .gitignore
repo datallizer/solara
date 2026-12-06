@@ -1,0 +1,14 @@
+# Archivos locales sensibles (no subir a Git)
+includes/config.local.php
+.env
+*.log
+
+# Carpetas de archivos subidos por usuarios
+usuarios/
+planos/
+quotes/
+diagramaBloques/
+diagramas/
+disenoBloques/
+bomDiseño/
+bomControl/

@@ -1,52 +1,7 @@
 <?php
-if (session_status() === PHP_SESSION_NONE) {
-    session_start();
-}
-require 'dbcon.php';
-$message = isset($_SESSION['message']) ? $_SESSION['message'] : ''; // Obtener el mensaje de la sesión
-
-if (!empty($message)) {
-    // HTML y JavaScript para mostrar la alerta...
-    echo "<script>
-            document.addEventListener('DOMContentLoaded', function() {
-                const message = " . json_encode($message) . ";
-                Swal.fire({
-                    title: 'NOTIFICACIÓN',
-                    text: message,
-                    icon: 'info',
-                    confirmButtonText: 'OK'
-                }).then((result) => {
-                    if (result.isConfirmed) {
-                        // Hacer algo si se confirma la alerta
-                    }
-                });
-            });
-        </script>";
-    unset($_SESSION['message']); // Limpiar el mensaje de la sesión
-}
-
-//Verificar si existe una sesión activa y los valores de usuario y contraseña están establecidos
-if (isset($_SESSION['codigo'])) {
-    $codigo = $_SESSION['codigo'];
-
-    // Consultar la base de datos para verificar si los valores coinciden con algún registro en la tabla de usuarios
-    $query = "SELECT usuarios.codigo, usuarios.estatus FROM usuarios WHERE codigo = '$codigo' AND estatus = 1";
-    $result = mysqli_query($con, $query);
-
-    // Si se encuentra un registro coincidente, el usuario está autorizado
-    if (mysqli_num_rows($result) > 0) {
-        $queryubicacion = "UPDATE `usuarios` SET `ubicacion` = 'BOM' WHERE `usuarios`.`codigo` = '$codigo'";
-        $queryubicacion_run = mysqli_query($con, $queryubicacion);
-    } else {
-        // Redirigir al usuario a una página de inicio de sesión
-        header('Location: login.php');
-        exit(); // Finalizar el script después de la redirección
-    }
-} else {
-    // Redirigir al usuario a una página de inicio de sesión si no hay una sesión activa
-    header('Location: login.php');
-    exit(); // Finalizar el script después de la redirección
-}
+$ubicacion_pagina = 'BOM';
+$allowed_roles = [1, 2, 5, 9, 13];
+require_once __DIR__ . '/includes/auth.php';
 ?>
 <!DOCTYPE html>
 <html lang="en">
@@ -56,9 +11,9 @@ if (isset($_SESSION['codigo'])) {
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta http-equiv="X-UA-Compatible" content="ie=edge">
     <title>BOM | Solara</title>
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.2.0-beta1/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-0evHe/X+R7YkIZDRvuzKMRqM+OrBnVFBL6DOitfPri4tjfHxaWutUpFmBp4vmVor" crossorigin="anonymous">
-    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.5.0/font/bootstrap-icons.css">
-    <link rel="stylesheet" type="text/css" href="https://cdn.datatables.net/1.10.25/css/jquery.dataTables.css">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.9/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-yEPZ7jP9S0QKiUQ0m3jjsO4ProIW7wvR9gXkI7JOGa2XVsw53Yke2bsdkBbjmmiX" crossorigin="anonymous">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.13.2/font/bootstrap-icons.min.css">
+    <link rel="stylesheet" href="https://cdn.datatables.net/2.3.2/css/dataTables.bootstrap5.min.css">
     <link rel="shortcut icon" type="image/x-icon" href="images/ics.png" />
     <link rel="stylesheet" href="css/styles.css">
 </head>
@@ -91,7 +46,7 @@ if (isset($_SESSION['codigo'])) {
                             </div>
 
                             <div class="card-body" style="overflow-y:scroll;">
-                                <table id="miTabla" class="table table-bordered table-striped" style="width: 100%;">
+                                <table id="miTabla" data-dt-order='[[1,"asc"]]' class="table table-bordered table-striped" style="width: 100%;">
                                     <thead>
                                         <tr>
                                             <th></th>
@@ -115,18 +70,18 @@ if (isset($_SESSION['codigo'])) {
                                             foreach ($query_run as $registro) {
                                         ?>
                                                 <tr>
-                                                    <td><input type="checkbox" name="seleccionados[]" value="<?= $registro['id']; ?>"></td>
-                                                    <td><?= $registro['id']; ?></td>
-                                                    <td><?= $registro['nombre']; ?></td>
-                                                    <td><input type="text" class="form-control piezas-container" name="piezas[]" id="piezasSeleccionadas_<?= $registro['id']; ?>" placeholder="Cantidad" autocomplete="off"></td>
-                                                    <td><?= $registro['proveedor']; ?></td>
-                                                    <td><?= $registro['descripcion']; ?></td>
-                                                    <td><?= $registro['marca']; ?></td>
-                                                    <td><?= $registro['condicion']; ?></td>
-                                                    <td>$<?= $registro['costo']; ?></td>
-                                                    <td><input type="text" class="form-control costoTotal" name="costoTotal[]" id="costoTotal_<?= $registro['id']; ?>" readonly></td>
+                                                    <td><input type="checkbox" name="seleccionados[]" value="<?= e($registro['id']); ?>"></td>
+                                                    <td><?= e($registro['id']); ?></td>
+                                                    <td><?= e($registro['nombre']); ?></td>
+                                                    <td><input type="text" class="form-control piezas-container" name="piezas[]" id="piezasSeleccionadas_<?= e($registro['id']); ?>" placeholder="Cantidad" autocomplete="off"></td>
+                                                    <td><?= e($registro['proveedor']); ?></td>
+                                                    <td><?= e($registro['descripcion']); ?></td>
+                                                    <td><?= e($registro['marca']); ?></td>
+                                                    <td><?= e($registro['condicion']); ?></td>
+                                                    <td>$<?= e($registro['costo']); ?></td>
+                                                    <td><input type="text" class="form-control costoTotal" name="costoTotal[]" id="costoTotal_<?= e($registro['id']); ?>" readonly></td>
                                                     <td>
-                                                        <button type="submit" name="delete" value="<?= $registro['id']; ?>" class="btn btn-danger btn-sm m-1 deletebtn"><i class="bi bi-trash-fill"></i></button>
+                                                        <button type="submit" name="delete" value="<?= e($registro['id']); ?>" class="btn btn-danger btn-sm m-1 deletebtn"><i class="bi bi-trash-fill"></i></button>
                                                     </td>
                                                 </tr>
                                         <?php
@@ -154,7 +109,7 @@ if (isset($_SESSION['codigo'])) {
                     <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
                 </div>
                 <div class="modal-body">
-                    <form action="codebom.php" method="POST" class="row">
+                    <form action="services/codebom.php" method="POST" class="row">
                         <div class="form-floating col-12 mt-1">
                             <input type="text" class="form-control" name="nombre" id="nombre" placeholder="Nombre" autocomplete="off" required>
                             <label for="nombre">Nombre</label>
@@ -199,10 +154,12 @@ if (isset($_SESSION['codigo'])) {
         </div>
     </div>
 
-    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.2.0-beta1/dist/js/bootstrap.bundle.min.js" integrity="sha384-pprn3073KE6tl6bjs2QrFaJGz5/SUsLqktiwsUTF55Jfv3qYSDhgCecCxMW52nD2" crossorigin="anonymous"></script>
-    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
-    <script type="text/javascript" charset="utf8" src="https://cdn.datatables.net/1.10.25/js/jquery.dataTables.js"></script>
-    <script src='https://cdn.jsdelivr.net/npm/sweetalert2@10'></script>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.9/dist/js/bootstrap.bundle.min.js" integrity="sha384-WyOxWvTyr1QaMPfiPJSv76iReVthorl5uWlFtZPyK0IEB0hGzo9y5Bp9mYanr8Bu" crossorigin="anonymous"></script>
+    <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+    <script src="https://cdn.datatables.net/2.3.2/js/dataTables.min.js"></script>
+    <script src="https://cdn.datatables.net/2.3.2/js/dataTables.bootstrap5.min.js"></script>
+    <script src="js/datatables.js"></script>
+    <script src='https://cdn.jsdelivr.net/npm/sweetalert2@11'></script>
     <script>
         $(document).ready(function() {
             // Ocultar inicialmente los campos de piezas y costoTotal
@@ -274,14 +231,6 @@ if (isset($_SESSION['codigo'])) {
         }
 
 
-        $(document).ready(function() {
-            $('#miTabla, #miTablaDos').DataTable({
-                "order": [
-                    [1, "asc"]
-                ]
-            });
-        });
-
         const deleteButtons = document.querySelectorAll('.deletebtn');
 
         deleteButtons.forEach(button => {
@@ -303,7 +252,7 @@ if (isset($_SESSION['codigo'])) {
                     if (result.isConfirmed) {
                         const formData = new FormData();
                         formData.append('delete', id);
-                        fetch('codebom.php', {
+                        fetch('services/codebom.php', {
                                 method: 'POST',
                                 body: formData
                             })
@@ -321,6 +270,7 @@ if (isset($_SESSION['codigo'])) {
             });
         });
     </script>
+    <?php include 'includes/alerts.php'; ?>
 </body>
 
 </html>

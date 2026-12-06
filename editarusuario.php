@@ -1,53 +1,7 @@
 <?php
-if (session_status() === PHP_SESSION_NONE) {
-    session_start();
-}
-require 'dbcon.php';
-$message = isset($_SESSION['message']) ? $_SESSION['message'] : ''; // Obtener el mensaje de la sesión
-
-if (!empty($message)) {
-    // HTML y JavaScript para mostrar la alerta...
-    echo "<script>
-            document.addEventListener('DOMContentLoaded', function() {
-                const message = " . json_encode($message) . ";
-                Swal.fire({
-                    title: 'NOTIFICACIÓN',
-                    text: message,
-                    icon: 'info',
-                    confirmButtonText: 'OK'
-                }).then((result) => {
-                    if (result.isConfirmed) {
-                        // Hacer algo si se confirma la alerta
-                    }
-                });
-            });
-        </script>";
-    unset($_SESSION['message']); // Limpiar el mensaje de la sesión
-}
-
-// Verificar si existe una sesión activa y los valores de usuario y contraseña están establecidos
-if (isset($_SESSION['codigo'])) {
-    $codigo = $_SESSION['codigo'];
-
-    // Consultar la base de datos para verificar si los valores coinciden con algún registro en la tabla de usuarios
-    $query = "SELECT usuarios.codigo, usuarios.estatus FROM usuarios WHERE codigo = '$codigo' AND estatus = 1";
-    $result = mysqli_query($con, $query);
-
-    // Si se encuentra un registro coincidente, el usuario está autorizado
-    if (mysqli_num_rows($result) > 0) {
-        // El usuario está autorizado, se puede acceder al contenido
-        $queryubicacion = "UPDATE `usuarios` SET `ubicacion` = 'Editando usuario' WHERE `usuarios`.`codigo` = '$codigo'";
-        $queryubicacion_run = mysqli_query($con, $queryubicacion);
-    } else {
-        // Redirigir al usuario a una página de inicio de sesión
-        header('Location: login.php');
-        exit(); // Finalizar el script después de la redirección
-    }
-} else {
-    // Redirigir al usuario a una página de inicio de sesión si no hay una sesión activa
-    header('Location: login.php');
-    exit(); // Finalizar el script después de la redirección
-}
+$ubicacion_pagina = 'Editando usuario';
+$allowed_roles = [1, 2];
+require_once __DIR__ . '/includes/auth.php';
 ?>
 <!DOCTYPE html>
 <html lang="en">
@@ -57,8 +11,8 @@ if (isset($_SESSION['codigo'])) {
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta http-equiv="X-UA-Compatible" content="ie=edge">
     <title>Editar usuarios | Solara</title>
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.2.0-beta1/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-0evHe/X+R7YkIZDRvuzKMRqM+OrBnVFBL6DOitfPri4tjfHxaWutUpFmBp4vmVor" crossorigin="anonymous">
-    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.5.0/font/bootstrap-icons.css">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.9/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-yEPZ7jP9S0QKiUQ0m3jjsO4ProIW7wvR9gXkI7JOGa2XVsw53Yke2bsdkBbjmmiX" crossorigin="anonymous">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.13.2/font/bootstrap-icons.min.css">
     <link rel="shortcut icon" type="image/x-icon" href="images/ics.png" />
     <link rel="stylesheet" href="css/styles.css">
 </head>
@@ -83,7 +37,7 @@ if (isset($_SESSION['codigo'])) {
                                 <?php
 
                                 if (isset($_GET['id'])) {
-                                    $registro_id = mysqli_real_escape_string($con, $_GET['id']);
+                                    $registro_id = (int)$_GET['id'];
                                     $query = "SELECT * FROM usuarios WHERE id='$registro_id' ";
                                     $query_run = mysqli_query($con, $query);
 
@@ -94,8 +48,8 @@ if (isset($_SESSION['codigo'])) {
 
                                 ?>
 
-                                        <form action="codeusuarios.php" method="POST" enctype="multipart/form-data">
-                                            <input type="hidden" name="id" value="<?= $registro['id']; ?>">
+                                        <form action="services/codeusuarios.php" method="POST" enctype="multipart/form-data">
+                                            <input type="hidden" name="id" value="<?= e($registro['id']); ?>">
 
                                             <div class="row mt-1">
                                                 <div class="form-group mt-3 col-11 mb-3">
@@ -114,22 +68,22 @@ if (isset($_SESSION['codigo'])) {
                                                 </div>
 
                                                 <div class="form-floating col-12">
-                                                    <input type="text" class="form-control" name="nombre" id="nombre" value="<?= $registro['nombre']; ?>">
+                                                    <input type="text" class="form-control" name="nombre" id="nombre" value="<?= e($registro['nombre']); ?>">
                                                     <label for="nombre">Nombre</label>
                                                 </div>
 
                                                 <div class="form-floating col-12 col-md-6 mt-3">
-                                                    <input type="text" class="form-control" name="apellidop" id="apellidop" value="<?= $registro['apellidop']; ?>">
+                                                    <input type="text" class="form-control" name="apellidop" id="apellidop" value="<?= e($registro['apellidop']); ?>">
                                                     <label for="apellidop">Apellido Paterno</label>
                                                 </div>
 
                                                 <div class="form-floating col-12 col-md-6 mt-3">
-                                                    <input type="text" class="form-control" name="apellidom" id="apellidom" value="<?= $registro['apellidom']; ?>">
+                                                    <input type="text" class="form-control" name="apellidom" id="apellidom" value="<?= e($registro['apellidom']); ?>">
                                                     <label for="apellidom">Apellido materno</label>
                                                 </div>
 
                                                 <div class="form-floating col-12 mt-3">
-                                                    <input type="text" class="form-control" name="codigo" id="codigo" value="<?= $registro['codigo']; ?>" readonly>
+                                                    <input type="text" class="form-control" name="codigo" id="codigo" value="<?= e($registro['codigo']); ?>" readonly>
                                                     <label for="codigo">Codigo de acceso</label>
                                                 </div>
 
@@ -159,6 +113,49 @@ if (isset($_SESSION['codigo'])) {
                                                     <label for="rol">Rol</label>
                                                 </div>
 
+                                                <div class="col-12 mt-4">
+                                                    <?php
+                                                    $tieneHuella = !empty($registro['huella']);
+                                                    $nombreCompletoEdit = htmlspecialchars(
+                                                        trim($registro['nombre'] . ' ' . $registro['apellidop'] . ' ' . $registro['apellidom']),
+                                                        ENT_QUOTES,
+                                                        'UTF-8'
+                                                    );
+                                                    ?>
+                                                    <div class="card border-secondary">
+                                                        <div class="card-body d-flex flex-wrap align-items-center justify-content-between gap-3">
+                                                            <div class="d-flex align-items-center gap-3">
+                                                                <?php if (!empty($registro['huella3'])) { ?>
+                                                                    <img src="data:image/bmp;base64,<?= base64_encode($registro['huella3']); ?>" alt="Huella registrada" class="border rounded bg-white p-1" style="width: 68px; height: 78px; object-fit: contain;">
+                                                                <?php } else { ?>
+                                                                    <div class="border rounded bg-light d-flex align-items-center justify-content-center text-muted" style="width: 68px; height: 78px;">
+                                                                        <i class="bi bi-fingerprint" style="font-size: 2rem;"></i>
+                                                                    </div>
+                                                                <?php } ?>
+                                                                <div>
+                                                                    <h6 class="mb-1">Huella dactilar (ZKTeco)</h6>
+                                                                    <?php if ($tieneHuella) { ?>
+                                                                        <span class="badge bg-success"><i class="bi bi-check-circle me-1"></i>Huella registrada</span>
+                                                                    <?php } else { ?>
+                                                                        <span class="badge bg-secondary">Sin huella registrada</span>
+                                                                    <?php } ?>
+                                                                    <div class="small text-muted mt-1">Se utiliza para registrar automáticamente entrada y salida en Asistencia.</div>
+                                                                </div>
+                                                            </div>
+                                                            <div class="d-flex gap-2">
+                                                                <button type="button" class="btn btn-info text-white" onclick="SolaraBiometrico.enrollExistingUser(<?= (int)$registro['id']; ?>, '<?= $nombreCompletoEdit; ?>')">
+                                                                    <i class="bi bi-fingerprint me-1"></i><?= $tieneHuella ? 'Actualizar huella' : 'Registrar huella'; ?>
+                                                                </button>
+                                                                <?php if ($tieneHuella) { ?>
+                                                                    <button type="button" class="btn btn-outline-danger" onclick="SolaraBiometrico.deleteFingerprint(<?= (int)$registro['id']; ?>, '<?= $nombreCompletoEdit; ?>')">
+                                                                        <i class="bi bi-trash"></i> Eliminar huella
+                                                                    </button>
+                                                                <?php } ?>
+                                                            </div>
+                                                        </div>
+                                                    </div>
+                                                </div>
+
                                                 <div class="col-12 text-center mt-3">
                                                     <button type="submit" name="update" class="btn btn-primary">
                                                         Actualizar usuario
@@ -183,7 +180,12 @@ if (isset($_SESSION['codigo'])) {
         </div>
     </div>
 
-    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.2.0-beta1/dist/js/bootstrap.bundle.min.js" integrity="sha384-pprn3073KE6tl6bjs2QrFaJGz5/SUsLqktiwsUTF55Jfv3qYSDhgCecCxMW52nD2" crossorigin="anonymous"></script>
+    <?php include 'modal_huella.php'; ?>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.9/dist/js/bootstrap.bundle.min.js" integrity="sha384-WyOxWvTyr1QaMPfiPJSv76iReVthorl5uWlFtZPyK0IEB0hGzo9y5Bp9mYanr8Bu" crossorigin="anonymous"></script>
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    <script src="js/biometrico.js?v=5"></script>
+    <?php include 'includes/alerts.php'; ?>
 </body>
 
 </html>

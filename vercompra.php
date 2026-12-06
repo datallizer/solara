@@ -1,32 +1,6 @@
 <?php
-if (session_status() === PHP_SESSION_NONE) {
-    session_start();
-}
-require 'dbcon.php';
-
-// Verificar si existe una sesión activa y los valores de usuario y contraseña están establecidos
-if (isset($_SESSION['codigo'])) {
-    $codigo = $_SESSION['codigo'];
-
-    // Consultar la base de datos para verificar si los valores coinciden con algún registro en la tabla de usuarios
-    $query = "SELECT usuarios.codigo, usuarios.estatus FROM usuarios WHERE codigo = '$codigo' AND estatus = 1";
-    $result = mysqli_query($con, $query);
-
-    // Si se encuentra un registro coincidente, el usuario está autorizado
-    if (mysqli_num_rows($result) > 0) {
-        // El usuario está autorizado, se puede acceder al contenido
-        $queryubicacion = "UPDATE `usuarios` SET `ubicacion` = 'Visualizador de compras' WHERE `usuarios`.`codigo` = '$codigo'";
-        $queryubicacion_run = mysqli_query($con, $queryubicacion);
-    } else {
-        // Redirigir al usuario a una página de inicio de sesión
-        header('Location: login.php');
-        exit(); // Finalizar el script después de la redirección
-    }
-} else {
-    // Redirigir al usuario a una página de inicio de sesión si no hay una sesión activa
-    header('Location: login.php');
-    exit(); // Finalizar el script después de la redirección
-}
+$ubicacion_pagina = 'Visualizador de compras';
+require_once __DIR__ . '/includes/auth.php';
 
 // Verificar si se recibe un parámetro "id" a través de la URL
 if (isset($_GET['id'])) {
@@ -52,9 +26,9 @@ if (isset($_GET['id'])) {
                 <meta name="viewport" content="width=device-width, initial-scale=1.0">
                 <meta http-equiv="X-UA-Compatible" content="ie=edge">
                 <title>Ver compra | Solara</title>
-                <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.2.0-beta1/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-0evHe/X+R7YkIZDRvuzKMRqM+OrBnVFBL6DOitfPri4tjfHxaWutUpFmBp4vmVor" crossorigin="anonymous">
-                <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.5.0/font/bootstrap-icons.css">
-                <link rel="stylesheet" type="text/css" href="https://cdn.datatables.net/1.10.25/css/jquery.dataTables.css">
+                <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.9/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-yEPZ7jP9S0QKiUQ0m3jjsO4ProIW7wvR9gXkI7JOGa2XVsw53Yke2bsdkBbjmmiX" crossorigin="anonymous">
+                <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.13.2/font/bootstrap-icons.min.css">
+                <link rel="stylesheet" href="https://cdn.datatables.net/2.3.2/css/dataTables.bootstrap5.min.css">
                 <link rel="shortcut icon" type="image/x-icon" href="images/ics.png" />
                 <link rel="stylesheet" href="css/styles.css">
             </head>
@@ -73,8 +47,8 @@ if (isset($_GET['id'])) {
 
                                 <div class="col-5">
                                     <a class="btn btn-warning btn-sm float-end" href="compras.php">Regresar</a>
-                                    <h2 style="margin-top: 50px;text-transform:uppercase;"><b><?= $plano['cotizacion']; ?></b></h2>
-                                    <p class="mt-4"><b>Solicitante:</b> <?= $plano['solicitante']; ?></p>
+                                    <h2 style="margin-top: 50px;text-transform:uppercase;"><b><?= e($plano['cotizacion']); ?></b></h2>
+                                    <p class="mt-4"><b>Solicitante:</b> <?= e($plano['solicitante']); ?></p>
                                     <p><b>Rol del solicitante:</b>
                                         <?php
                                         if ($plano['rol'] === '1') {
@@ -99,21 +73,21 @@ if (isset($_GET['id'])) {
                                         if ($plano['estatusq'] == 2) {
                                             if (isset($_SESSION['rol']) && in_array($_SESSION['rol'], [1, 2, 6])) {
                                         ?>
-                                                <p><b>Monto:</b> $<?= $plano['monto']; ?></p>
+                                                <p><b>Monto:</b> $<?= e($plano['monto']); ?></p>
                                             <?php
                                             }
                                         }
                                         ?>
                                     </p>
-                                    <p><b>Notas:</b> <?= $plano['notas']; ?></p>
+                                    <p><b>Notas:</b> <?= e($plano['notas']); ?></p>
 
                                     <?php
                                     
                                     if ($plano['estatusq'] <> 2) {
                                         if (isset($_SESSION['rol']) && in_array($_SESSION['rol'], [1, 2, 6])) {
                                         ?>
-                                            <form action="codequotes.php" method="POST" class="text-center mt-5">
-                                                <button type="submit" name="completar" value="<?= $plano['id']; ?>" class="btn btn-success btn-sm m-1"><i class="bi bi-box-fill"></i> Completar</i></button>
+                                            <form action="services/codequotes.php" method="POST" class="text-center mt-5">
+                                                <button type="submit" name="completar" value="<?= e($plano['id']); ?>" class="btn btn-success btn-sm m-1"><i class="bi bi-box-fill"></i> Completar</i></button>
                                             </form>
                                     <?php
                                         }
@@ -125,11 +99,13 @@ if (isset($_GET['id'])) {
                     </div>
                 </div>
 
-                <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.2.0-beta1/dist/js/bootstrap.bundle.min.js" integrity="sha384-pprn3073KE6tl6bjs2QrFaJGz5/SUsLqktiwsUTF55Jfv3qYSDhgCecCxMW52nD2" crossorigin="anonymous"></script>
+                <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.9/dist/js/bootstrap.bundle.min.js" integrity="sha384-WyOxWvTyr1QaMPfiPJSv76iReVthorl5uWlFtZPyK0IEB0hGzo9y5Bp9mYanr8Bu" crossorigin="anonymous"></script>
                 <!-- Incluir los archivos de PDF.js -->
-                <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/2.11.338/pdf.min.js"></script>
-                <script src="https://code.jquery.com/jquery-3.6.4.min.js"></script>
-            </body>
+                <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+                <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+                <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    <?php include 'includes/alerts.php'; ?>
+</body>
 
             </html>
 <?php

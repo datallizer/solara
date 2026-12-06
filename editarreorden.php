@@ -1,47 +1,7 @@
 <?php
-if (session_status() === PHP_SESSION_NONE) {
-    session_start();
-}
-require 'dbcon.php';
-$message = isset($_SESSION['message']) ? $_SESSION['message'] : ''; // Obtener el mensaje de la sesión
-
-if (!empty($message)) {
-    echo "<script>
-            document.addEventListener('DOMContentLoaded', function() {
-                const message = " . json_encode($message) . ";
-                Swal.fire({
-                    title: 'NOTIFICACIÓN',
-                    text: message,
-                    icon: 'info',
-                    confirmButtonText: 'OK'
-                }).then((result) => {
-                    if (result.isConfirmed) {
-                        // Hacer algo si se confirma la alerta
-                    }
-                });
-            });
-        </script>";
-    unset($_SESSION['message']);
-}
-
-if (isset($_SESSION['codigo'])) {
-    $codigo = $_SESSION['codigo'];
-
-    $query = "SELECT usuarios.codigo, usuarios.estatus FROM usuarios WHERE codigo = '$codigo' AND estatus = 1";
-    $result = mysqli_query($con, $query);
-
-    if (mysqli_num_rows($result) > 0) {
-        // Se puede acceder al contenido
-        $queryubicacion = "UPDATE `usuarios` SET `ubicacion` = 'Editando reorden' WHERE `usuarios`.`codigo` = '$codigo'";
-        $queryubicacion_run = mysqli_query($con, $queryubicacion);
-    } else {
-        header('Location: login.php');
-        exit();
-    }
-} else {
-    header('Location: login.php');
-    exit();
-}
+$ubicacion_pagina = 'Editando reorden';
+$allowed_roles = [1, 2, 6, 7];
+require_once __DIR__ . '/includes/auth.php';
 ?>
 <!DOCTYPE html>
 <html lang="en">
@@ -50,8 +10,8 @@ if (isset($_SESSION['codigo'])) {
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta http-equiv="X-UA-Compatible" content="ie=edge">
     <title>Editar reorden | Solara</title>
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.2.0-beta1/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-0evHe/X+R7YkIZDRvuzKMRqM+OrBnVFBL6DOitfPri4tjfHxaWutUpFmBp4vmVor" crossorigin="anonymous">
-    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.5.0/font/bootstrap-icons.css">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.9/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-yEPZ7jP9S0QKiUQ0m3jjsO4ProIW7wvR9gXkI7JOGa2XVsw53Yke2bsdkBbjmmiX" crossorigin="anonymous">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.13.2/font/bootstrap-icons.min.css">
     <link rel="shortcut icon" type="image/x-icon" href="images/ics.png" />
     <link rel="stylesheet" href="css/admin.css">
     <link rel="stylesheet" href="css/styles.css">
@@ -77,7 +37,7 @@ if (isset($_SESSION['codigo'])) {
                                 <?php
                                 
                                 if (isset($_GET['id'])) {
-                                    $registro_id = mysqli_real_escape_string($con, $_GET['id']);
+                                    $registro_id = (int)$_GET['id'];
                                     $query = "SELECT * FROM inventario WHERE id='$registro_id' ";
                                     $query_run = mysqli_query($con, $query);
 
@@ -86,27 +46,27 @@ if (isset($_SESSION['codigo'])) {
 
                                 ?>
                                 
-                                        <form action="codeinventario.php" method="POST" enctype="multipart/form-data">
-                                            <input type="hidden" name="id" value="<?= $registro['id']; ?>">
+                                        <form action="services/codeinventario.php" method="POST" enctype="multipart/form-data">
+                                            <input type="hidden" name="id" value="<?= e($registro['id']); ?>">
 
                                             <div class="row mt-1">
                                                 <div class="form-floating col-12">
-                                                    <input type="text" class="form-control" name="nombre" id="nombre" value="<?= $registro['nombre']; ?>">
+                                                    <input type="text" class="form-control" name="nombre" id="nombre" value="<?= e($registro['nombre']); ?>">
                                                     <label for="nombre">Nombre</label>
                                                 </div>
 
                                                 <div class="form-floating col-2 mt-3">
-                                                    <input type="number" class="form-control" name="cantidad" id="cantidad" value="<?= $registro['cantidad']; ?>" readonly>
+                                                    <input type="number" class="form-control" name="cantidad" id="cantidad" value="<?= e($registro['cantidad']); ?>" readonly>
                                                     <label for="cantidad">Cantidad</label>
                                                 </div>
 
                                                 <div class="form-floating col-3 mt-3">
-                                                    <input type="number" class="form-control" name="maximo" id="maximo" value="<?= $registro['maximo']; ?>">
+                                                    <input type="number" class="form-control" name="maximo" id="maximo" value="<?= e($registro['maximo']); ?>">
                                                     <label for="maximo">Maximo</label>
                                                 </div>
 
                                                 <div class="form-floating col-3 mt-3">
-                                                    <input type="number" class="form-control" name="minimo" id="minimo" value="<?= $registro['minimo']; ?>">
+                                                    <input type="number" class="form-control" name="minimo" id="minimo" value="<?= e($registro['minimo']); ?>">
                                                     <label for="minimo">Minimo</label>
                                                 </div>
 
@@ -134,7 +94,9 @@ if (isset($_SESSION['codigo'])) {
         </div>
     </div>
 
-    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.2.0-beta1/dist/js/bootstrap.bundle.min.js" integrity="sha384-pprn3073KE6tl6bjs2QrFaJGz5/SUsLqktiwsUTF55Jfv3qYSDhgCecCxMW52nD2" crossorigin="anonymous"></script>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.9/dist/js/bootstrap.bundle.min.js" integrity="sha384-WyOxWvTyr1QaMPfiPJSv76iReVthorl5uWlFtZPyK0IEB0hGzo9y5Bp9mYanr8Bu" crossorigin="anonymous"></script>
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    <?php include 'includes/alerts.php'; ?>
 </body>
 
 </html>

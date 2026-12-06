@@ -1,53 +1,7 @@
 <?php
-if (session_status() === PHP_SESSION_NONE) {
-    session_start();
-}
-require 'dbcon.php';
-$message = isset($_SESSION['message']) ? $_SESSION['message'] : ''; // Obtener el mensaje de la sesión
-
-if (!empty($message)) {
-    // HTML y JavaScript para mostrar la alerta...
-    echo "<script>
-            document.addEventListener('DOMContentLoaded', function() {
-                const message = " . json_encode($message) . ";
-                Swal.fire({
-                    title: 'NOTIFICACIÓN',
-                    text: message,
-                    icon: 'info',
-                    confirmButtonText: 'OK'
-                }).then((result) => {
-                    if (result.isConfirmed) {
-                        // Hacer algo si se confirma la alerta
-                    }
-                });
-            });
-        </script>";
-    unset($_SESSION['message']); // Limpiar el mensaje de la sesión
-}
-
-//Verificar si existe una sesión activa y los valores de usuario y contraseña están establecidos
-if (isset($_SESSION['codigo'])) {
-    $codigo = $_SESSION['codigo'];
-
-    // Consultar la base de datos para verificar si los valores coinciden con algún registro en la tabla de usuarios
-    $query = "SELECT usuarios.codigo, usuarios.estatus FROM usuarios WHERE codigo = '$codigo' AND estatus = 1";
-    $result = mysqli_query($con, $query);
-
-    // Si se encuentra un registro coincidente, el usuario está autorizado
-    if (mysqli_num_rows($result) > 0) {
-        // El usuario está autorizado, se puede acceder al contenido
-        $queryubicacion = "UPDATE `usuarios` SET `ubicacion` = 'Inventario' WHERE `usuarios`.`codigo` = '$codigo'";
-        $queryubicacion_run = mysqli_query($con, $queryubicacion);
-    } else {
-        // Redirigir al usuario a una página de inicio de sesión
-        header('Location: login.php');
-        exit(); // Finalizar el script después de la redirección
-    }
-} else {
-    // Redirigir al usuario a una página de inicio de sesión si no hay una sesión activa
-    header('Location: login.php');
-    exit(); // Finalizar el script después de la redirección
-}
+$ubicacion_pagina = 'Inventario';
+$allowed_roles = [1, 2, 4, 5, 6, 7, 8, 9, 13];
+require_once __DIR__ . '/includes/auth.php';
 ?>
 <!DOCTYPE html>
 <html lang="en">
@@ -57,9 +11,9 @@ if (isset($_SESSION['codigo'])) {
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta http-equiv="X-UA-Compatible" content="ie=edge">
     <title>Inventario | Solara</title>
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.2.0-beta1/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-0evHe/X+R7YkIZDRvuzKMRqM+OrBnVFBL6DOitfPri4tjfHxaWutUpFmBp4vmVor" crossorigin="anonymous">
-    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.5.0/font/bootstrap-icons.css">
-    <link rel="stylesheet" type="text/css" href="https://cdn.datatables.net/1.10.25/css/jquery.dataTables.css">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.9/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-yEPZ7jP9S0QKiUQ0m3jjsO4ProIW7wvR9gXkI7JOGa2XVsw53Yke2bsdkBbjmmiX" crossorigin="anonymous">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.13.2/font/bootstrap-icons.min.css">
+    <link rel="stylesheet" href="https://cdn.datatables.net/2.3.2/css/dataTables.bootstrap5.min.css">
     <link rel="shortcut icon" type="image/x-icon" href="images/ics.png" />
     <link rel="stylesheet" href="css/styles.css">
 </head>
@@ -87,7 +41,7 @@ if (isset($_SESSION['codigo'])) {
                                 </h4>
                             </div>
                             <div class="card-body" style="overflow-y:scroll;">
-                            <table id="miTabla" class="table table-bordered table-striped" style="width: 100%;">
+                            <table id="miTabla" data-dt-order='[[0,"asc"]]' data-dt-length="100" class="table table-bordered table-striped" style="width: 100%;">
     <thead>
         <tr>
             <th>#</th>
@@ -135,25 +89,25 @@ if (isset($_SESSION['codigo'])) {
                 }
         ?>
                 <tr>
-                    <td><?= $registro['id']; ?></td>
-                    <td><?= $registro['nombre']; ?></td>
-                    <td><?= $registro['cantidad']; ?></td>
-                    <td><?= $registro['parte']; ?></td>
-                    <td><?= $registro['clasificacion']; ?></td>
-                    <td><?= $registro['tipo']; ?></td>
-                    <td><?= $registro['proveedor']; ?></td>
-                    <td><?= $registro['descripcion']; ?></td>
-                    <td><?= $registro['marca']; ?></td>
-                    <td><?= $registro['condicion']; ?></td>
-                    <td><?= $registro['rack']; ?></td>
-                    <td><?= $registro['bin']; ?></td>
-                    <td><?= $registro['caja']; ?></td>
-                    <td><?= $registro['numero']; ?></td>
-                    <td>$<?= $registro['costo']; ?></td>
+                    <td><?= e($registro['id']); ?></td>
+                    <td><?= e($registro['nombre']); ?></td>
+                    <td><?= e($registro['cantidad']); ?></td>
+                    <td><?= e($registro['parte']); ?></td>
+                    <td><?= e($registro['clasificacion']); ?></td>
+                    <td><?= e($registro['tipo']); ?></td>
+                    <td><?= e($registro['proveedor']); ?></td>
+                    <td><?= e($registro['descripcion']); ?></td>
+                    <td><?= e($registro['marca']); ?></td>
+                    <td><?= e($registro['condicion']); ?></td>
+                    <td><?= e($registro['rack']); ?></td>
+                    <td><?= e($registro['bin']); ?></td>
+                    <td><?= e($registro['caja']); ?></td>
+                    <td><?= e($registro['numero']); ?></td>
+                    <td>$<?= e($registro['costo']); ?></td>
                     <td>
-                        <a href="editarinventario.php?id=<?= $registro['id']; ?>" class="btn btn-success btn-sm m-1"><i class="bi bi-pencil-square"></i></a>
-                        <form action="codeinventario.php" method="POST" class="d-inline">
-                            <button type="submit" name="delete" value="<?= $registro['id']; ?>" class="btn btn-danger btn-sm m-1"><i class="bi bi-trash-fill"></i></button>
+                        <a href="editarinventario.php?id=<?= e($registro['id']); ?>" class="btn btn-success btn-sm m-1"><i class="bi bi-pencil-square"></i></a>
+                        <form action="services/codeinventario.php" method="POST" class="d-inline">
+                            <button type="submit" name="delete" value="<?= e($registro['id']); ?>" class="btn btn-danger btn-sm m-1"><i class="bi bi-trash-fill"></i></button>
                         </form>
                     </td>
                 </tr>
@@ -182,7 +136,7 @@ if (isset($_SESSION['codigo'])) {
                     <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
                 </div>
                 <div class="modal-body">
-                    <form action="codeinventario.php" method="POST" class="row">
+                    <form action="services/codeinventario.php" method="POST" class="row">
                         <div class="form-floating col-9">
                             <input type="text" class="form-control" name="nombre" id="nombre" placeholder="Nombre" autocomplete="off" required>
                             <label for="nombre">Nombre</label>
@@ -296,7 +250,7 @@ if (isset($_SESSION['codigo'])) {
                     <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
                 </div>
                 <div class="modal-body">
-                    <form action="codeinventario.php" method="POST" class="row">
+                    <form action="services/codeinventario.php" method="POST" class="row">
                         <div class="form-floating col-9 mt-3">
                             <select class="form-select" name="id" id="id">
                                 <option disabled selected>Seleccione un material</option>
@@ -346,7 +300,7 @@ if (isset($_SESSION['codigo'])) {
                     <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
                 </div>
                 <div class="modal-body">
-                    <form action="codeinventario.php" method="POST" class="row">
+                    <form action="services/codeinventario.php" method="POST" class="row">
                         <div class="form-floating col-9 mt-3">
                             <select class="form-select" name="id" id="id">
                                 <option disabled selected>Seleccione un material</option>
@@ -387,9 +341,11 @@ if (isset($_SESSION['codigo'])) {
         </div>
     </div>
 
-    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.2.0-beta1/dist/js/bootstrap.bundle.min.js" integrity="sha384-pprn3073KE6tl6bjs2QrFaJGz5/SUsLqktiwsUTF55Jfv3qYSDhgCecCxMW52nD2" crossorigin="anonymous"></script>
-    <script type="text/javascript" charset="utf8" src="https://cdn.datatables.net/1.10.25/js/jquery.dataTables.js"></script>
-    <script src='https://cdn.jsdelivr.net/npm/sweetalert2@10'></script>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.9/dist/js/bootstrap.bundle.min.js" integrity="sha384-WyOxWvTyr1QaMPfiPJSv76iReVthorl5uWlFtZPyK0IEB0hGzo9y5Bp9mYanr8Bu" crossorigin="anonymous"></script>
+    <script src="https://cdn.datatables.net/2.3.2/js/dataTables.min.js"></script>
+    <script src="https://cdn.datatables.net/2.3.2/js/dataTables.bootstrap5.min.js"></script>
+    <script src="js/datatables.js"></script>
+    <script src='https://cdn.jsdelivr.net/npm/sweetalert2@11'></script>
     <script>
         document.addEventListener('DOMContentLoaded', function() {
             const tipoSelect = document.getElementById('tipo');
@@ -408,16 +364,7 @@ if (isset($_SESSION['codigo'])) {
                 }
             });
         });
-        $(document).ready(function() {
-            $('#miTabla, #miTablaDos').DataTable({
-                "order": [
-                    [0, "asc"]
-                ],
-                "pageLength": 100
-            });
-        });
-
-// Definir la variable duplicadosList a partir de los datos PHP
+        // Definir la variable duplicadosList a partir de los datos PHP
 const duplicados = <?php echo json_encode($material_partes); ?>;
 
 // Filtrar solo duplicados (más de una ocurrencia)
@@ -487,13 +434,13 @@ function mostrarDuplicados(index) {
                     // Caso 1: Se seleccionó un ID
                     const selectedId = selectedRadio.value;
                     const idsToDelete = duplicado.filter(item => item.id !== selectedId).map(item => item.id);
-                    const url = `codeinventario.php?updateId=${selectedId}&cantidad=${cantidad}&deleteIds=${idsToDelete.join(',')}`; // Usar updateId
+                    const url = `services/codeinventario.php?updateId=${selectedId}&cantidad=${cantidad}&deleteIds=${idsToDelete.join(',')}`; // Usar updateId
                     window.location.href = url;
                 } else {
                     // Caso 2: No se seleccionó un ID (usar el primer ID)
                     const firstId = duplicado[0].id;
                     const idsToDelete = duplicado.slice(1).map(item => item.id); // Eliminar todos menos el primero
-                    const url = `codeinventario.php?updateId=${firstId}&cantidad=${cantidad}&deleteIds=${idsToDelete.join(',')}`; // Usar updateId
+                    const url = `services/codeinventario.php?updateId=${firstId}&cantidad=${cantidad}&deleteIds=${idsToDelete.join(',')}`; // Usar updateId
                     window.location.href = url;
                 }
             } else {
@@ -518,6 +465,7 @@ if (duplicadosList.length > 0) {
     console.log("No hay duplicados para mostrar.");
 }
     </script>
+    <?php include 'includes/alerts.php'; ?>
 </body>
 
 </html>

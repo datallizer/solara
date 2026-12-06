@@ -1,10 +1,5 @@
 <?php
-if (session_status() === PHP_SESSION_NONE) {
-    session_start();
-}
-require 'dbcon.php';
 header('Content-Type: text/html; charset=UTF-8');
-$codigo = $_SESSION['codigo'];
 $query_check = "SELECT 1 FROM plano 
                 INNER JOIN asignacionplano ON plano.id = asignacionplano.idplano 
                 WHERE asignacionplano.codigooperador = '$codigo' AND plano.estatusplano = 3 
@@ -46,22 +41,9 @@ echo "<script>
             
             " . (!empty($messageWarning) ? "});" : "") . "
         });
-      </script>";
-
-if (isset($_SESSION['codigo'])) {
-    $query = "SELECT usuarios.codigo, usuarios.estatus FROM usuarios WHERE codigo = '$codigo' AND estatus = 1";
-    $result = mysqli_query($con, $query);
-    if (mysqli_num_rows($result) > 0) {
-        $queryubicacion = "UPDATE `usuarios` SET `ubicacion` = 'Maquinados' WHERE `usuarios`.`codigo` = '$codigo'";
-        $queryubicacion_run = mysqli_query($con, $queryubicacion);
-    } else {
-        header('Location: login.php');
-        exit();
-    }
-} else {
-    header('Location: login.php');
-    exit();
-}
+      </script>";$ubicacion_pagina = 'Maquinados';
+$allowed_roles = [1, 2, 5, 9, 13];
+require_once __DIR__ . '/includes/auth.php';
 
 ?>
 <!DOCTYPE html>
@@ -72,8 +54,8 @@ if (isset($_SESSION['codigo'])) {
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta http-equiv="X-UA-Compatible" content="ie=edge">
     <title>Carga múltiple de planos | Solara</title>
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.2.0-beta1/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-0evHe/X+R7YkIZDRvuzKMRqM+OrBnVFBL6DOitfPri4tjfHxaWutUpFmBp4vmVor" crossorigin="anonymous">
-    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.5.0/font/bootstrap-icons.css">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.9/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-yEPZ7jP9S0QKiUQ0m3jjsO4ProIW7wvR9gXkI7JOGa2XVsw53Yke2bsdkBbjmmiX" crossorigin="anonymous">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.13.2/font/bootstrap-icons.min.css">
     <link rel="shortcut icon" type="image/x-icon" href="images/ics.png" />
     <link rel="stylesheet" href="css/styles.css">
 </head>
@@ -119,7 +101,7 @@ if (isset($_SESSION['codigo'])) {
                             accept="application/pdf"
                             multiple>
                     </div>
-                    <form action="codemaquinados.php" method="POST" class="row mb-0" enctype="multipart/form-data">
+                    <form action="services/codemaquinados.php" method="POST" class="row mb-0" enctype="multipart/form-data">
                         <div class="col-12 p-3 mt-3" id="filaPlano" style="background-color: #e6e6e6ff;border-radius:10px;display:none;">
                             <h1 class="modal-title fs-5" id="tituloPlano">NUEVO PLANO</h1>
                             <div class="row mb-0">
@@ -230,8 +212,8 @@ if (isset($_SESSION['codigo'])) {
             </div>
         </div>
     </div>
-    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.2.0-beta1/dist/js/bootstrap.bundle.min.js" integrity="sha384-pprn3073KE6tl6bjs2QrFaJGz5/SUsLqktiwsUTF55Jfv3qYSDhgCecCxMW52nD2" crossorigin="anonymous"></script>
-    <script src="https://code.jquery.com/jquery-3.6.4.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.9/dist/js/bootstrap.bundle.min.js" integrity="sha384-WyOxWvTyr1QaMPfiPJSv76iReVthorl5uWlFtZPyK0IEB0hGzo9y5Bp9mYanr8Bu" crossorigin="anonymous"></script>
+    <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
     <script src='https://cdn.jsdelivr.net/npm/sweetalert2@11'></script>
     <script>
         document.addEventListener("DOMContentLoaded", function() {
@@ -415,6 +397,7 @@ if (isset($_SESSION['codigo'])) {
     </script>
 
 
+    <?php include 'includes/alerts.php'; ?>
 </body>
 
 </html>

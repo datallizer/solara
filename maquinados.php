@@ -1,10 +1,5 @@
 <?php
-if (session_status() === PHP_SESSION_NONE) {
-    session_start();
-}
-require 'dbcon.php';
 header('Content-Type: text/html; charset=UTF-8');
-$codigo = $_SESSION['codigo'];
 $query_check = "SELECT 1 FROM plano 
                 INNER JOIN asignacionplano ON plano.id = asignacionplano.idplano 
                 WHERE asignacionplano.codigooperador = '$codigo' AND plano.estatusplano = 3 
@@ -46,22 +41,9 @@ echo "<script>
             
             " . (!empty($messageWarning) ? "});" : "") . "
         });
-      </script>";
-
-if (isset($_SESSION['codigo'])) {
-    $query = "SELECT usuarios.codigo, usuarios.estatus FROM usuarios WHERE codigo = '$codigo' AND estatus = 1";
-    $result = mysqli_query($con, $query);
-    if (mysqli_num_rows($result) > 0) {
-        $queryubicacion = "UPDATE `usuarios` SET `ubicacion` = 'Maquinados' WHERE `usuarios`.`codigo` = '$codigo'";
-        $queryubicacion_run = mysqli_query($con, $queryubicacion);
-    } else {
-        header('Location: login.php');
-        exit();
-    }
-} else {
-    header('Location: login.php');
-    exit();
-}
+      </script>";$ubicacion_pagina = 'Maquinados';
+$allowed_roles = [1, 2, 5, 8, 9, 13];
+require_once __DIR__ . '/includes/auth.php';
 
 ?>
 <!DOCTYPE html>
@@ -72,9 +54,9 @@ if (isset($_SESSION['codigo'])) {
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta http-equiv="X-UA-Compatible" content="ie=edge">
     <title>Maquinados | Solara</title>
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.2.0-beta1/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-0evHe/X+R7YkIZDRvuzKMRqM+OrBnVFBL6DOitfPri4tjfHxaWutUpFmBp4vmVor" crossorigin="anonymous">
-    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.5.0/font/bootstrap-icons.css">
-    <link rel="stylesheet" type="text/css" href="https://cdn.datatables.net/1.10.25/css/jquery.dataTables.css">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.9/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-yEPZ7jP9S0QKiUQ0m3jjsO4ProIW7wvR9gXkI7JOGa2XVsw53Yke2bsdkBbjmmiX" crossorigin="anonymous">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.13.2/font/bootstrap-icons.min.css">
+    <link rel="stylesheet" href="https://cdn.datatables.net/2.3.2/css/dataTables.bootstrap5.min.css">
     <link rel="shortcut icon" type="image/x-icon" href="images/ics.png" />
     <link rel="stylesheet" href="css/styles.css">
 </head>
@@ -136,7 +118,7 @@ if (isset($_SESSION['codigo'])) {
                                 </h4>
                             </div>
                             <div class="card-body" style="overflow-y:scroll;">
-                                <table id="miTabla" class="table table-bordered table-striped" style="width: 100%;">
+                                <table id="miTabla" data-dt-order='[[4,"asc"],[5,"asc"]]' class="table table-bordered table-striped" style="width: 100%;">
                                     <thead>
                                         <tr>
                                             <th>#</th>
@@ -178,30 +160,30 @@ if (isset($_SESSION['codigo'])) {
                                             foreach ($query_run as $registro) {
                                         ?>
                                                 <tr>
-                                                    <td><?= $registro['id']; ?></td>
-                                                    <td><?= $registro['nombre']; ?></td>
+                                                    <td><?= e($registro['id']); ?></td>
+                                                    <td><?= e($registro['nombre']); ?></td>
                                                     <td>
                                                         <?php
                                                         // Verifica si 'medio' está vacío o no
                                                         if (empty($registro['medio'])) {
                                                         ?>
-                                                            <p><b><?= $registro['nombreplano']; ?>:</b> <?= $registro['actividad']; ?> </p>
+                                                            <p><b><?= e($registro['nombreplano']); ?>:</b> <?= e($registro['actividad']); ?> </p>
                                                         <?php
                                                         } else {
                                                         ?>
-                                                            <button style="min-width: 200px;" type="button" class="btn btn-outline-dark btn-sm" data-bs-toggle="modal" data-bs-target="#pdfModal<?= $registro['id']; ?>"><i class="bi bi-file-pdf"></i> Plano <?= $registro['nombreplano']; ?></button>
-                                                            <div style="max-height: 95vh;" class="modal fade" id="pdfModal<?= $registro['id']; ?>" tabindex="-1" aria-labelledby="pdfModalLabel" aria-hidden="true">
+                                                            <button style="min-width: 200px;" type="button" class="btn btn-outline-dark btn-sm" data-bs-toggle="modal" data-bs-target="#pdfModal<?= e($registro['id']); ?>"><i class="bi bi-file-pdf"></i> Plano <?= e($registro['nombreplano']); ?></button>
+                                                            <div style="max-height: 95vh;" class="modal fade" id="pdfModal<?= e($registro['id']); ?>" tabindex="-1" aria-labelledby="pdfModalLabel" aria-hidden="true">
                                                                 <div class="modal-dialog modal-lg">
                                                                     <div class="modal-content">
                                                                         <div class="modal-header">
-                                                                            <h5 class="modal-title" id="pdfModalLabel"><?= $registro['nombreplano']; ?></h5>
+                                                                            <h5 class="modal-title" id="pdfModalLabel"><?= e($registro['nombreplano']); ?></h5>
                                                                             <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
                                                                         </div>
                                                                         <div class="modal-body">
-                                                                            <iframe src="<?= $registro['medio']; ?>" width="100%" height="400px"></iframe>
+                                                                            <iframe src="<?= e($registro['medio']); ?>" width="100%" height="400px"></iframe>
                                                                         </div>
                                                                         <div class="modal-footer">
-                                                                            <a href="imprimirplano.php?id=<?= $registro['id']; ?>" class="btn btn-primary"><i class="bi bi-file-pdf"></i> Imprmir</a>
+                                                                            <a href="imprimirplano.php?id=<?= e($registro['id']); ?>" class="btn btn-primary"><i class="bi bi-file-pdf"></i> Imprmir</a>
                                                                         </div>
                                                                     </div>
                                                                 </div>
@@ -226,7 +208,7 @@ if (isset($_SESSION['codigo'])) {
 
                                                                         if ($registro['estatusplano'] === '1') {
                                                             ?>
-                                                                            <form class="deleteForm" action="codencargados.php" method="post">
+                                                                            <form class="deleteForm" action="services/codencargados.php" method="post">
                                                                                 <div style="display: flex; align-items: center;">
                                                                                     <p style="margin: 0;"><?= $asignacion['nombre']; ?> <?= $asignacion['apellidop']; ?> <?= $asignacion['apellidom']; ?></p>
                                                                                     <button type="button" class="deleteButton" name="deleteplano" style="border: none;" class="btn btn-sm" data-id="<?= $asignacion['id_encargado']; ?>">
@@ -255,8 +237,8 @@ if (isset($_SESSION['codigo'])) {
                                                     <?php
                                                     }
                                                     ?>
-                                                    <td class="text-center"><?= $registro['piezas']; ?></td>
-                                                    <td class="text-center"><?= $registro['prioridad']; ?></td>
+                                                    <td class="text-center"><?= e($registro['piezas']); ?></td>
+                                                    <td class="text-center"><?= e($registro['prioridad']); ?></td>
                                                     <?php
                                                     if ($registro['nivel'] === '1') {
                                                         echo "<td style='background-color: #e50000 !important;color:#fff;'>Nivel 1</td>";
@@ -324,7 +306,7 @@ if (isset($_SESSION['codigo'])) {
                                                             $id = $registro['id'];
                                                             if ($planosConEstatus3 >= 1) {
                                                                 if ($registro['estatusplano'] === '3') {
-                                                                    echo '<form action="codeactividad.php" method="post">
+                                                                    echo '<form action="services/codeactividad.php" method="post">
                     <input type="hidden" value="' . $id . '" name="id">
                     <button style="min-width:105px;" type="submit" name="restart" class="btn btn-sm btn-danger"><i class="bi bi-arrow-clockwise"></i> Reiniciar</button>
                   </form>';
@@ -351,13 +333,13 @@ if (isset($_SESSION['codigo'])) {
                                                                     if ($botonEstado === 'disabled') {
                                                                         echo '<button id="btn-' . $id . '" style="min-width: 105px;" class="btn btn-sm ' . $botonClase . '" onclick="handleNonPriorityClick(\'' . $id . '\')">' . $botonTexto . '</button>';
                                                                     } else {
-                                                                        echo '<form action="codeactividad.php" method="post">
+                                                                        echo '<form action="services/codeactividad.php" method="post">
                         <input type="hidden" value="' . $registro['id'] . '" name="id">
                         <button style="min-width: 105px;" type="submit" name="start" class="btn btn-sm ' . $botonClase . '">' . $botonTexto . '</button>
                       </form>';
                                                                     }
                                                                 } else if ($registro['estatusplano'] === '2') {
-                                                                    echo '<form action="codeactividad.php" method="post">
+                                                                    echo '<form action="services/codeactividad.php" method="post">
                     <input type="hidden" value="' . $id . '" name="id">
                     <button style="min-width:105px;" type="submit" name="restart" class="btn btn-sm btn-primary"><i class="bi bi-arrow-clockwise"></i>' . $id . ' Reiniciar</button>
                   </form>';
@@ -366,7 +348,7 @@ if (isset($_SESSION['codigo'])) {
                                                         } elseif (isset($_SESSION['rol']) && in_array($_SESSION['rol'], [1, 2, 3, 4, 5, 6, 7, 9, 13])) {
                                                             $id = $registro['id'];
                                                             echo '<a href="editarmaquinado.php?id=' . $id . '" class="btn btn-success btn-sm m-1"><i class="bi bi-pencil-square"></i></a>
-          <form action="codemaquinados.php" method="POST" class="d-inline">
+          <form action="services/codemaquinados.php" method="POST" class="d-inline">
               <button type="submit" name="delete" value="' . $id . '" class="btn btn-danger btn-sm m-1 deletebtn"><i class="bi bi-trash-fill"></i></button>
           </form>';
                                                         }
@@ -400,7 +382,7 @@ if (isset($_SESSION['codigo'])) {
                     <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
                 </div>
                 <div class="modal-body">
-                    <form action="codemaquinados.php" method="POST" class="row mb-0" enctype="multipart/form-data">
+                    <form action="services/codemaquinados.php" method="POST" class="row mb-0" enctype="multipart/form-data">
                         <div class="col-7 mb-3">
                             <div class="row">
                                 <div class="form-floating col-8 mb-3">
@@ -517,7 +499,7 @@ if (isset($_SESSION['codigo'])) {
                     <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
                 </div>
                 <div class="modal-body">
-                    <form id="miFormulario" action="codetecnicos.php" method="POST" class="row">
+                    <form id="miFormulario" action="services/codetecnicos.php" method="POST" class="row">
                         <div class="form-floating col-12 mb-3">
                             <select class="form-select" name="idplano" id="idplano">
                                 <option disabled selected>Seleccione un plano / actividad</option>
@@ -586,7 +568,7 @@ if (isset($_SESSION['codigo'])) {
                     <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
                 </div>
                 <div class="modal-body">
-                    <form id="miFormulario" action="codemaquinados.php" method="POST" class="row" enctype="multipart/form-data">
+                    <form id="miFormulario" action="services/codemaquinados.php" method="POST" class="row" enctype="multipart/form-data">
                         <div class="form-floating col-12 mb-3">
                             <select class="form-select" name="idplano" id="idplano">
                                 <option disabled selected>Selecciona un maquinado</option>
@@ -631,12 +613,14 @@ if (isset($_SESSION['codigo'])) {
             </div>
         </div>
     </div>
-    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.2.0-beta1/dist/js/bootstrap.bundle.min.js" integrity="sha384-pprn3073KE6tl6bjs2QrFaJGz5/SUsLqktiwsUTF55Jfv3qYSDhgCecCxMW52nD2" crossorigin="anonymous"></script>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.9/dist/js/bootstrap.bundle.min.js" integrity="sha384-WyOxWvTyr1QaMPfiPJSv76iReVthorl5uWlFtZPyK0IEB0hGzo9y5Bp9mYanr8Bu" crossorigin="anonymous"></script>
     <!-- Incluir los archivos de PDF.js -->
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/2.11.338/pdf.min.js"></script>
-    <script src="https://code.jquery.com/jquery-3.6.4.min.js"></script>
-    <script type="text/javascript" charset="utf8" src="https://cdn.datatables.net/1.10.25/js/jquery.dataTables.js"></script>
-    <script src='https://cdn.jsdelivr.net/npm/sweetalert2@10'></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+    <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+    <script src="https://cdn.datatables.net/2.3.2/js/dataTables.min.js"></script>
+    <script src="https://cdn.datatables.net/2.3.2/js/dataTables.bootstrap5.min.js"></script>
+    <script src="js/datatables.js"></script>
+    <script src='https://cdn.jsdelivr.net/npm/sweetalert2@11'></script>
     <script>
         document.getElementById('idplano').addEventListener('change', function() {
             console.log('Cambio detectado en idplano');
@@ -644,7 +628,7 @@ if (isset($_SESSION['codigo'])) {
 
             // Hacer una solicitud AJAX al servidor para obtener los usuarios asignados
             var xhr = new XMLHttpRequest();
-            xhr.open('POST', 'obtener_usuarios_asignados.php', true);
+            xhr.open('POST', 'ajax/obtener_usuarios_asignados.php', true);
             xhr.setRequestHeader('Content-Type', 'application/x-www-form-urlencoded');
             xhr.onload = function() {
                 if (xhr.status === 200) {
@@ -712,13 +696,7 @@ if (isset($_SESSION['codigo'])) {
         }
 
         $(document).ready(function() {
-            $('#miTabla, #miTablaDos').DataTable({
-                "order": [
-                    [4, "asc"],
-                    [5, "asc"]
-                ],
-                "pageLength": 50
-            });
+            
 
             // Cambiar a usar clase en lugar de ID
             $('.deleteButton').on('click', function(event) {
@@ -829,7 +807,7 @@ if (isset($_SESSION['codigo'])) {
                         const formData = new FormData();
                         formData.append('delete', id);
 
-                        fetch('codemaquinados.php', {
+                        fetch('services/codemaquinados.php', {
                                 method: 'POST',
                                 body: formData
                             })
@@ -873,7 +851,7 @@ if (isset($_SESSION['codigo'])) {
                 if (result.isConfirmed) {
                     const form = document.createElement('form');
                     form.method = 'POST';
-                    form.action = 'codeactividad.php';
+                    form.action = 'services/codeactividad.php';
 
                     const inputId = document.createElement('input');
                     inputId.type = 'hidden';
@@ -900,6 +878,7 @@ if (isset($_SESSION['codigo'])) {
 
         }
     </script>
+    <?php include 'includes/alerts.php'; ?>
 </body>
 
 </html>

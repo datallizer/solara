@@ -1,51 +1,7 @@
 <?php
-if (session_status() === PHP_SESSION_NONE) {
-    session_start();
-}
-require 'dbcon.php';
-$message = isset($_SESSION['message']) ? $_SESSION['message'] : ''; // Obtener el mensaje de la sesión
-$codigo = $_SESSION['codigo'];
-if (!empty($message)) {
-    // HTML y JavaScript para mostrar la alerta...
-    echo "<script>
-            document.addEventListener('DOMContentLoaded', function() {
-                const message = " . json_encode($message) . ";
-                Swal.fire({
-                    title: 'NOTIFICACIÓN',
-                    text: message,
-                    icon: 'info',
-                    confirmButtonText: 'OK'
-                }).then((result) => {
-                    if (result.isConfirmed) {
-                        // Hacer algo si se confirma la alerta
-                    }
-                });
-            });
-        </script>";
-    unset($_SESSION['message']); // Limpiar el mensaje de la sesión
-}
-
-// Verificar si existe una sesión activa y los valores de usuario y contraseña están establecidos
-if (isset($_SESSION['codigo'])) {
-
-    // Consultar la base de datos para verificar si los valores coinciden con algún registro en la tabla de usuarios
-    $query = "SELECT usuarios.codigo, usuarios.estatus FROM usuarios WHERE codigo = '$codigo' AND estatus = 1";
-    $result = mysqli_query($con, $query);
-
-    // Si se encuentra un registro coincidente, el usuario está autorizado
-    if (mysqli_num_rows($result) > 0) {
-        $queryubicacion = "UPDATE `usuarios` SET `ubicacion` = 'Asistencia personal' WHERE `usuarios`.`codigo` = '$codigo'";
-        $queryubicacion_run = mysqli_query($con, $queryubicacion);
-    } else {
-        // Redirigir al usuario a una página de inicio de sesión
-        header('Location: login.php');
-        exit(); // Finalizar el script después de la redirección
-    }
-} else {
-    // Redirigir al usuario a una página de inicio de sesión si no hay una sesión activa
-    header('Location: login.php');
-    exit(); // Finalizar el script después de la redirección
-}
+$ubicacion_pagina = 'Asistencia personal';
+$allowed_roles = [1, 2, 10];
+require_once __DIR__ . '/includes/auth.php';
 ?>
 <!DOCTYPE html>
 <html lang="en">
@@ -55,9 +11,9 @@ if (isset($_SESSION['codigo'])) {
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta http-equiv="X-UA-Compatible" content="ie=edge">
     <title>Nómina personal | Solara</title>
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.2.0-beta1/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-0evHe/X+R7YkIZDRvuzKMRqM+OrBnVFBL6DOitfPri4tjfHxaWutUpFmBp4vmVor" crossorigin="anonymous">
-    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.5.0/font/bootstrap-icons.css">
-    <link rel="stylesheet" type="text/css" href="https://cdn.datatables.net/1.10.25/css/jquery.dataTables.css">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.9/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-yEPZ7jP9S0QKiUQ0m3jjsO4ProIW7wvR9gXkI7JOGa2XVsw53Yke2bsdkBbjmmiX" crossorigin="anonymous">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.13.2/font/bootstrap-icons.min.css">
+    <link rel="stylesheet" href="https://cdn.datatables.net/2.3.2/css/dataTables.bootstrap5.min.css">
     <link rel="shortcut icon" type="image/x-icon" href="images/ics.png" />
     <link rel="stylesheet" href="css/styles.css">
 </head>
@@ -74,7 +30,7 @@ if (isset($_SESSION['codigo'])) {
                         <h3 class="p-2 bg-dark text-light align-items-top" style="text-transform: uppercase;border-radius:5px;">
                             <?php
                             if (isset($_GET['id'])) {
-                                $registro_id = mysqli_real_escape_string($con, $_GET['id']);
+                                $registro_id = (int)$_GET['id'];
                                 $query = "SELECT * FROM usuarios WHERE codigo='$registro_id' AND estatus = 1";
                                 $query_run = mysqli_query($con, $query);
 
@@ -85,11 +41,11 @@ if (isset($_SESSION['codigo'])) {
                                     $apellidom = $registro['apellidom'];
                             ?>
                                     <div class="row">
-                                        <div class="col-1"><img style="width: 100%;border-radius:5px;height:100px;object-fit: cover;" src="<?= $registro['medio']; ?>" alt="Foto perfil"></div>
+                                        <div class="col-1"><img style="width: 100%;border-radius:5px;height:100px;object-fit: cover;" src="<?= e($registro['medio']); ?>" alt="Foto perfil"></div>
                                         <div class="col-11">
                                             <a href="nomina.php" class="btn btn-primary btn-sm float-end">Regresar</a>
                                             <b>NÓMINA</b><br>
-                                             De <b><?= $registro['nombre']; ?> <?= $registro['apellidop']; ?> <?= $registro['apellidom']; ?></b><br>
+                                             De <b><?= e($registro['nombre']); ?> <?= e($registro['apellidop']); ?> <?= e($registro['apellidom']); ?></b><br>
                                             <p style="font-size: 15px;text-transform:capitalize"><?php
                                                                                                     if ($registro['rol'] === '1') {
                                                                                                         echo "Administrador";
@@ -135,7 +91,7 @@ if (isset($_SESSION['codigo'])) {
                                 </h4>
                             </div>
                             <div class="card-body">
-                                <table id="miTabla" class="table table-striped text-center">
+                                <table id="miTabla" data-dt-length="25" class="table table-striped text-center">
                                     <thead>
                                         <tr>
                                             <th scope="col">#</th>
@@ -148,7 +104,7 @@ if (isset($_SESSION['codigo'])) {
                                     </thead>
                                     <tbody>
                                         <?php
-                                        $registro_id = mysqli_real_escape_string($con, $_GET['id']);
+                                        $registro_id = (int)$_GET['id'];
                                         $query = "SELECT 
             fecha, 
             MIN(entrada) AS entrada_earliest, 
@@ -195,7 +151,7 @@ if (isset($_SESSION['codigo'])) {
                                                     </td>
                                                     <td></td>
                                                     <td>
-                                                        <p><?= $registro['fecha']; ?></p>
+                                                        <p><?= e($registro['fecha']); ?></p>
                                                     </td>
                                                 </tr>
                                         <?php
@@ -229,27 +185,24 @@ if (isset($_SESSION['codigo'])) {
             </div>
         </div>
 
-        <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.2.0-beta1/dist/js/bootstrap.bundle.min.js" integrity="sha384-pprn3073KE6tl6bjs2QrFaJGz5/SUsLqktiwsUTF55Jfv3qYSDhgCecCxMW52nD2" crossorigin="anonymous"></script>
-        <script src="https://code.jquery.com/jquery-3.6.4.min.js"></script>
-        <script type="text/javascript" charset="utf8" src="https://cdn.datatables.net/1.10.25/js/jquery.dataTables.js"></script>
-        <script src='https://cdn.jsdelivr.net/npm/sweetalert2@10'></script>
-        <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.4/xlsx.full.min.js"></script>
-        <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.3.1/jspdf.umd.min.js"></script>
-        <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.5.15/jspdf.plugin.autotable.js"></script>
+        <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.9/dist/js/bootstrap.bundle.min.js" integrity="sha384-WyOxWvTyr1QaMPfiPJSv76iReVthorl5uWlFtZPyK0IEB0hGzo9y5Bp9mYanr8Bu" crossorigin="anonymous"></script>
+        <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+        <script src="https://cdn.datatables.net/2.3.2/js/dataTables.min.js"></script>
+    <script src="https://cdn.datatables.net/2.3.2/js/dataTables.bootstrap5.min.js"></script>
+    <script src="js/datatables.js"></script>
+        <script src='https://cdn.jsdelivr.net/npm/sweetalert2@11'></script>
+        <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+        <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+        <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.8.4/jspdf.plugin.autotable.min.js"></script>
         <script>
             $(document).ready(function() {
-                $('#miTabla, #miTablaDos').DataTable({
-                    "order": [
-                        [0, "desc"]
-                    ],
-                    "pageLength": 25
-                });
+                
 
 
                 <?php foreach ($query_run as $registro) { ?>
-                    $('#exampleModal<?= $registro['id']; ?>').on('shown.bs.modal', function() {
-                        $("#salidadetail<?= $registro['id']; ?>").on("input", function() {
-                            calcularDuracionJornada("<?= $registro['id']; ?>");
+                    $('#exampleModal<?= e($registro['id']); ?>').on('shown.bs.modal', function() {
+                        $("#salidadetail<?= e($registro['id']); ?>").on("input", function() {
+                            calcularDuracionJornada("<?= e($registro['id']); ?>");
                         });
                     });
 
@@ -372,6 +325,7 @@ if (isset($_SESSION['codigo'])) {
                 });
             });
         </script>
+    <?php include 'includes/alerts.php'; ?>
 </body>
 
 </html>

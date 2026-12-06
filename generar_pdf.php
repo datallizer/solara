@@ -1,15 +1,25 @@
 <?php
+$allowed_roles = [1, 2, 5, 9, 13];
+require_once __DIR__ . '/includes/auth.php';
+
 if ($_SERVER["REQUEST_METHOD"] == "POST") {
+    verify_csrf_or_fail(false);
     // Verificar si se recibieron los IDs seleccionados
     if (isset($_POST['idsSeleccionados'])) {
         $idsSeleccionados = json_decode($_POST['idsSeleccionados'], true);
+        if (!is_array($idsSeleccionados)) {
+            die("Lista de IDs inválida.");
+        }
 
-        // Lógica para obtener los detalles de los materiales seleccionados de la base de datos
-        require 'dbcon.php'; // Asegúrate de incluir la conexión a tu base de datos
+        // Sanitizar estrictamente a enteros positivos para evitar inyección SQL
+        $idArray = array_values(array_filter(array_map('intval', array_column($idsSeleccionados, 'id')), function ($v) {
+            return $v > 0;
+        }));
+        if (empty($idArray)) {
+            die("No se recibieron IDs válidos.");
+        }
 
-        // Construir la consulta SQL para obtener los detalles de los materiales seleccionados
-        $idArray = array_column($idsSeleccionados, 'id');
-        $idString = implode(',', $idArray); // Convertir el array de IDs a una cadena para usar en la consulta
+        $idString = implode(',', $idArray);
         $query = "SELECT * FROM bom WHERE id IN ($idString)";
         $result = mysqli_query($con, $query);
 
@@ -24,8 +34,8 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
                 <meta name='viewport' content='width=device-width, initial-scale=1.0'>
                 <meta http-equiv='X-UA-Compatible' content='ie=edge'>
                 <title>BOM Propuesta | Solara</title>
-                <link href='https://cdn.jsdelivr.net/npm/bootstrap@5.2.0-beta1/dist/css/bootstrap.min.css' rel='stylesheet' integrity='sha384-0evHe/X+R7YkIZDRvuzKMRqM+OrBnVFBL6DOitfPri4tjfHxaWutUpFmBp4vmVor' crossorigin='anonymous'>
-                <link rel='stylesheet' href='https://cdn.jsdelivr.net/npm/bootstrap-icons@1.5.0/font/bootstrap-icons.css'>
+                <link href='https://cdn.jsdelivr.net/npm/bootstrap@5.3.9/dist/css/bootstrap.min.css' rel='stylesheet' integrity='sha384-yEPZ7jP9S0QKiUQ0m3jjsO4ProIW7wvR9gXkI7JOGa2XVsw53Yke2bsdkBbjmmiX' crossorigin='anonymous'>
+                <link rel='stylesheet' href='https://cdn.jsdelivr.net/npm/bootstrap-icons@1.13.2/font/bootstrap-icons.min.css'>
                 <link rel='shortcut icon' type='image/x-icon' href='images/ics.png' />
             </head>
             
@@ -99,11 +109,11 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
                         </div>
                     </div>
                 </div>
-                <script src='https://cdn.jsdelivr.net/npm/bootstrap@5.2.0-beta1/dist/js/bootstrap.bundle.min.js' integrity='sha384-pprn3073KE6tl6bjs2QrFaJGz5/SUsLqktiwsUTF55Jfv3qYSDhgCecCxMW52nD2' crossorigin='anonymous'></script>
-                <script src='https://cdn.jsdelivr.net/npm/sweetalert2@10'></script>
-                <script src='https://code.jquery.com/jquery-3.6.4.min.js'></script>
+                <script src='https://cdn.jsdelivr.net/npm/bootstrap@5.3.9/dist/js/bootstrap.bundle.min.js' integrity='sha384-WyOxWvTyr1QaMPfiPJSv76iReVthorl5uWlFtZPyK0IEB0hGzo9y5Bp9mYanr8Bu' crossorigin='anonymous'></script>
+                <script src='https://cdn.jsdelivr.net/npm/sweetalert2@11'></script>
+                <script src='https://code.jquery.com/jquery-3.7.1.min.js'></script>
                 <script src='https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js'></script>
-                <script src='https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.3.2/html2canvas.min.js'></script>
+                <script src='https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js'></script>
                 <script>
             html2canvas(document.body).then(function(canvas) {
                 var imgData = canvas.toDataURL('image/png');
@@ -130,7 +140,7 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
                 }, 1000); // Redirecciona después de 1 segundo (1000 milisegundos)
             });
         </script>
-            </body>
+        </body>
             
             </html>";
         } else {

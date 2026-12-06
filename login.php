@@ -1,98 +1,106 @@
 <?php
-if (session_status() === PHP_SESSION_NONE) {
-    session_start();
-}
-require 'dbcon.php';
-$message = isset($_SESSION['message']) ? $_SESSION['message'] : ''; // Obtener el mensaje de la sesión
+require_once __DIR__ . '/includes/security.php';
+solara_start_session();
+solara_send_security_headers();
+require_once __DIR__ . '/dbcon.php';
 
-if (!empty($message)) {
-    // HTML y JavaScript para mostrar la alerta...
-    echo "<script>
-            document.addEventListener('DOMContentLoaded', function() {
-                const message = " . json_encode($message) . ";
-                Swal.fire({
-                    title: 'NOTIFICACIÓN',
-                    text: message,
-                    icon: 'error',
-                    confirmButtonText: 'OK'
-                }).then((result) => {
-                    if (result.isConfirmed) {
-                        // Hacer algo si se confirma la alerta
+if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['codigo'])) {
+    verify_csrf_or_fail(false);
+
+    // Protección básica contra fuerza bruta en red local (máximo 5 intentos fallidos cada 2 minutos)
+    $now = time();
+    $lockUntil = (int)($_SESSION['login_lock_until'] ?? 0);
+    if ($lockUntil > $now) {
+        $waitSec = $lockUntil - $now;
+        $_SESSION['alert'] = [
+            'title'   => 'DEMASIADOS INTENTOS',
+            'message' => "Espera {$waitSec} segundos antes de volver a intentar.",
+            'icon'    => 'warning'
+        ];
+        header("Location: login.php");
+        exit();
+    }
+
+    $inputCodigo = trim((string)$_POST['codigo']);
+    $matchedUser = null;
+
+    if ($inputCodigo !== '') {
+        $stmt = mysqli_prepare($con, "SELECT id, nombre, apellidop, apellidom, codigo, codigo_hash, email, rol FROM usuarios WHERE estatus = 1");
+        if ($stmt) {
+            mysqli_stmt_execute($stmt);
+            $result = mysqli_stmt_get_result($stmt);
+            while ($candidate = mysqli_fetch_assoc($result)) {
+                $hash = $candidate['codigo_hash'] ?? '';
+                if ($hash !== '') {
+                    if (password_verify($inputCodigo, $hash)) {
+                        $matchedUser = $candidate;
+                        break;
                     }
-                });
-            });
-        </script>";
-    unset($_SESSION['message']); // Limpiar el mensaje de la sesión
-}
+                } elseif (hash_equals((string)$candidate['codigo'], $inputCodigo)) {
+                    // Migración automática si algún registro antiguo no tenía hash todavía
+                    $newHash = password_hash($inputCodigo, PASSWORD_DEFAULT);
+                    $stmtMig = mysqli_prepare($con, "UPDATE usuarios SET codigo_hash = ? WHERE id = ?");
+                    if ($stmtMig) {
+                        $uid = (int)$candidate['id'];
+                        mysqli_stmt_bind_param($stmtMig, "si", $newHash, $uid);
+                        mysqli_stmt_execute($stmtMig);
+                        mysqli_stmt_close($stmtMig);
+                    }
+                    $matchedUser = $candidate;
+                    break;
+                }
+            }
+            mysqli_stmt_close($stmt);
+        }
+    }
 
-if (isset($_POST['codigo'])) {
-    $codigo = mysqli_real_escape_string($con, $_POST['codigo']);
-    $query = "SELECT * FROM usuarios WHERE codigo='$codigo' AND estatus = 1";
-    $result = mysqli_query($con, $query);
-    if (mysqli_num_rows($result) == 1) {
-        $row = mysqli_fetch_assoc($result);
-        $nombre = $row['nombre'];
-        $apellidop = $row['apellidop'];
-        $apellidom = $row['apellidom'];
-        $_SESSION['nombre'] = $nombre;
+    if ($matchedUser !== null) {
+        // Regenerar ID de sesión y limpiar intentos fallidos
+        session_regenerate_id(true);
+        unset($_SESSION['login_attempts'], $_SESSION['login_lock_until']);
+        $_SESSION['csrf_token'] = bin2hex(random_bytes(32));
+
+        $nombre    = $matchedUser['nombre'];
+        $apellidop = $matchedUser['apellidop'];
+        $apellidom = $matchedUser['apellidom'];
+        $_SESSION['nombre']    = $nombre;
         $_SESSION['apellidop'] = $apellidop;
         $_SESSION['apellidom'] = $apellidom;
-        $_SESSION['codigo'] = $row['codigo'];
-        $_SESSION['email'] = $row['email'];
-        $_SESSION['rol'] = $row['rol'];
-        if ($_SESSION['rol'] == 8) {
-            $idcodigo = $_SESSION['codigo'];
-            $fecha_actual = date("Y-m-d");
-            $hora_actual = date("H:i");
-            $querydos = "INSERT INTO asistencia SET idcodigo='$idcodigo', entrada='$hora_actual', fecha='$fecha_actual'";
-            $query_rundos = mysqli_query($con, $querydos);
-            $message = "Bienvenido " . $nombre . ' ' . $apellidop . ', ' . "ingresaste a las " . $hora_actual;
+        $_SESSION['codigo']    = $matchedUser['codigo'];
+        $_SESSION['email']     = $matchedUser['email'];
+        $_SESSION['rol']       = $matchedUser['rol'];
+
+        $hora_actual = date("H:i");
+        $message = "Bienvenido " . $nombre . ' ' . $apellidop . ', ingresaste a las ' . $hora_actual;
+
+        if ((int)$_SESSION['rol'] === 8) {
             $_SESSION['message'] = $message;
             header("Location: maquinados.php");
             exit();
-        } elseif ($_SESSION['rol'] == 4) {
-            $idcodigo = $_SESSION['codigo'];
-            $fecha_actual = date("Y-m-d");
-            $hora_actual = date("H:i");
-            $querydos = "INSERT INTO asistencia SET idcodigo='$idcodigo', entrada='$hora_actual', fecha='$fecha_actual'";
-            $query_rundos = mysqli_query($con, $querydos);
-            $message = "Bienvenido " . $nombre . ' ' . $apellidop . ', ' . "ingresaste a las " . $hora_actual;
+        } elseif ((int)$_SESSION['rol'] === 4) {
             $_SESSION['message'] = $message;
             header("Location: ensamble.php");
             exit();
-        } elseif ($_SESSION['rol'] == 1 || $_SESSION['rol'] == 2) {
-            $hora_actual = date("H:i");
-            $message = "Bienvenido " . $nombre . ' ' . $apellidop . ', ' . "ingresaste a las " . $hora_actual;
-            $_SESSION['message'] = $message;
-            header("Location: dashboard.php");
-            exit();
-        } elseif ($_SESSION['rol'] == 12) {
+        } elseif ((int)$_SESSION['rol'] === 12) {
             header("Location: monitor.php");
             exit();
-        } elseif ($_SESSION['rol'] == 5 || $_SESSION['rol'] == 9 || $_SESSION['rol'] == 13) {
-            $idcodigo = $_SESSION['codigo'];
-            $fecha_actual = date("Y-m-d");
-            $hora_actual = date("H:i");
-            $querydos = "INSERT INTO asistencia SET idcodigo='$idcodigo', entrada='$hora_actual', fecha='$fecha_actual'";
-            $query_rundos = mysqli_query($con, $querydos);
-            $message = "Bienvenido " . $nombre . ' ' . $apellidop . ', ' . "ingresaste a las " . $hora_actual;
-            $_SESSION['message'] = $message;
-            header("Location: dashboard.php");
-            exit();
         } else {
-            $idcodigo = $_SESSION['codigo'];
-            $fecha_actual = date("Y-m-d");
-            $hora_actual = date("H:i");
-            $querydos = "INSERT INTO asistencia SET idcodigo='$idcodigo', entrada='$hora_actual', fecha='$fecha_actual'";
-            $query_rundos = mysqli_query($con, $querydos);
-            $message = "Bienvenido " . $nombre . ' ' . $apellidop . ', ' . "ingresaste a las " . $hora_actual;
             $_SESSION['message'] = $message;
             header("Location: dashboard.php");
             exit();
         }
-        exit();
     } else {
-        $_SESSION['message'] = "Codigo incorrecto";
+        $attempts = (int)($_SESSION['login_attempts'] ?? 0) + 1;
+        $_SESSION['login_attempts'] = $attempts;
+        if ($attempts >= 5) {
+            $_SESSION['login_lock_until'] = $now + 120;
+            $_SESSION['login_attempts'] = 0;
+        }
+        $_SESSION['alert'] = [
+            'title'   => 'ACCESO DENEGADO',
+            'message' => 'Código incorrecto',
+            'icon'    => 'error'
+        ];
         header("Location: login.php");
         exit();
     }
@@ -105,8 +113,8 @@ if (isset($_POST['codigo'])) {
     <meta charset="UTF-8">
     <meta http-equiv="X-UA-Compatible" content="IE=edge">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0-alpha1/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-GLhlTQ8iRABdZLl6O3oVMWSktQOp6b7In1Zl3/Jr59b6EGGoI1aFkw7cmDA6j6gD" crossorigin="anonymous">
-    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.5.0/font/bootstrap-icons.css">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.9/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-yEPZ7jP9S0QKiUQ0m3jjsO4ProIW7wvR9gXkI7JOGa2XVsw53Yke2bsdkBbjmmiX" crossorigin="anonymous">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.13.2/font/bootstrap-icons.min.css">
     <link rel="shortcut icon" type="image/x-icon" href="images/ics.png">
     <link rel="stylesheet" href="css/styles.css">
     <title>Acceso al sistema | Solara</title>
@@ -147,6 +155,7 @@ if (isset($_POST['codigo'])) {
                 <h2 class="mb-1">ACCESO AL SISTEMA</h2>
                 <p id="reloj"><?php echo date("Y-m-d / H:i:s"); ?></p> <!-- Muestra la fecha y hora actual -->
                 <form action="" method="post" class="row justify-content-evenly">
+                    <?= csrf_field(); ?>
                     <div class="col-11 mb-4"><input id="inputCodigo" style="width: 100%;padding:10px 10px;" type="password" name="codigo" autocomplete="off" required></div>
                     <div class="col-3 colbtnlogin"><a class="btn btn-outline-dark btnlogin" onclick="agregarValor(1)">1</a></div>
                     <div class="col-3 colbtnlogin"><a class="btn btn-outline-dark btnlogin" onclick="agregarValor(2)">2</a></div>
@@ -171,9 +180,9 @@ if (isset($_POST['codigo'])) {
             </div>
         </div>
     </div>
-    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0-alpha1/dist/js/bootstrap.bundle.min.js" integrity="sha384-w76AqPfDkMBDXo30jS1Sgez6pr3x5MlQ1ZAGC+nuZB+EYdgRZgiwxhTBTkF7CXvN" crossorigin="anonymous"></script>
-    <script src='https://cdn.jsdelivr.net/npm/sweetalert2@10'></script>
-    <script src="https://code.jquery.com/jquery-3.6.4.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.9/dist/js/bootstrap.bundle.min.js" integrity="sha384-WyOxWvTyr1QaMPfiPJSv76iReVthorl5uWlFtZPyK0IEB0hGzo9y5Bp9mYanr8Bu" crossorigin="anonymous"></script>
+    <script src='https://cdn.jsdelivr.net/npm/sweetalert2@11'></script>
+    <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
 
     <script>
         function agregarValor(valor) {
@@ -221,6 +230,7 @@ if (isset($_POST['codigo'])) {
             });
         });
     </script>
+    <?php include 'includes/alerts.php'; ?>
 </body>
 
 </html>

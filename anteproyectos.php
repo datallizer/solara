@@ -1,53 +1,7 @@
 <?php
-if (session_status() === PHP_SESSION_NONE) {
-    session_start();
-}
-require 'dbcon.php';
-$message = isset($_SESSION['message']) ? $_SESSION['message'] : ''; // Obtener el mensaje de la sesión
-
-if (!empty($message)) {
-    // HTML y JavaScript para mostrar la alerta...
-    echo "<script>
-            document.addEventListener('DOMContentLoaded', function() {
-                const message = " . json_encode($message) . ";
-                Swal.fire({
-                    title: 'NOTIFICACIÓN',
-                    text: message,
-                    icon: 'info',
-                    confirmButtonText: 'OK'
-                }).then((result) => {
-                    if (result.isConfirmed) {
-                        // Hacer algo si se confirma la alerta
-                    }
-                });
-            });
-        </script>";
-    unset($_SESSION['message']); // Limpiar el mensaje de la sesión
-}
-
-// Verificar si existe una sesión activa y los valores de usuario y contraseña están establecidos
-if (isset($_SESSION['codigo'])) {
-    $codigo = $_SESSION['codigo'];
-
-    // Consultar la base de datos para verificar si los valores coinciden con algún registro en la tabla de usuarios
-    $query = "SELECT usuarios.codigo, usuarios.estatus FROM usuarios WHERE codigo = '$codigo' AND estatus = 1";
-    $result = mysqli_query($con, $query);
-
-    // Si se encuentra un registro coincidente, el usuario está autorizado
-    if (mysqli_num_rows($result) > 0) {
-        // El usuario está autorizado, se puede acceder al contenido
-        $queryubicacion = "UPDATE `usuarios` SET `ubicacion` = 'Proyectos' WHERE `usuarios`.`codigo` = '$codigo'";
-        $queryubicacion_run = mysqli_query($con, $queryubicacion);
-    } else {
-        // Redirigir al usuario a una página de inicio de sesión
-        header('Location: login.php');
-        exit(); // Finalizar el script después de la redirección
-    }
-} else {
-    // Redirigir al usuario a una página de inicio de sesión si no hay una sesión activa
-    header('Location: login.php');
-    exit(); // Finalizar el script después de la redirección
-}
+$ubicacion_pagina = 'Proyectos';
+$allowed_roles = [1, 2, 5, 9, 13];
+require_once __DIR__ . '/includes/auth.php';
 ?>
 <!DOCTYPE html>
 <html lang="en">
@@ -57,9 +11,9 @@ if (isset($_SESSION['codigo'])) {
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta http-equiv="X-UA-Compatible" content="ie=edge">
     <title>Anteproyectos | Solara</title>
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.2.0-beta1/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-0evHe/X+R7YkIZDRvuzKMRqM+OrBnVFBL6DOitfPri4tjfHxaWutUpFmBp4vmVor" crossorigin="anonymous">
-    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.5.0/font/bootstrap-icons.css">
-    <link rel="stylesheet" type="text/css" href="https://cdn.datatables.net/1.10.25/css/jquery.dataTables.css">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.9/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-yEPZ7jP9S0QKiUQ0m3jjsO4ProIW7wvR9gXkI7JOGa2XVsw53Yke2bsdkBbjmmiX" crossorigin="anonymous">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.13.2/font/bootstrap-icons.min.css">
+    <link rel="stylesheet" href="https://cdn.datatables.net/2.3.2/css/dataTables.bootstrap5.min.css">
     <link rel="shortcut icon" type="image/x-icon" href="images/ics.png" />
     <link rel="stylesheet" href="css/styles.css">
 </head>
@@ -116,7 +70,7 @@ if (isset($_SESSION['codigo'])) {
                                 </a>
                             </div>
                             <div class="card-body" style="overflow-y:scroll;">
-                                <table id="miTabla" class="table table-bordered table-striped" style="width: 100%;">
+                                <table id="miTabla" data-dt-order='[[6,"asc"]]' class="table table-bordered table-striped" style="width: 100%;">
                                     <thead>
                                         <tr>
                                             <th>#</th>
@@ -145,10 +99,10 @@ if (isset($_SESSION['codigo'])) {
                                                         <p class="text-center"><?= $proyecto_id ?></p>
                                                     </td>
                                                     <td>
-                                                        <p class="text-center"><?= $registro['nombre']; ?></p>
+                                                        <p class="text-center"><?= e($registro['nombre']); ?></p>
                                                     </td>
                                                     <td>
-                                                        <p class="text-center"><?= $registro['cliente']; ?></p>
+                                                        <p class="text-center"><?= e($registro['cliente']); ?></p>
                                                     </td>
 
                                                     <td>
@@ -164,7 +118,7 @@ if (isset($_SESSION['codigo'])) {
                                                                 if (mysqli_num_rows($query_run) > 0) {
                                                                     foreach ($query_run as $registro) {
                                                             ?>
-                                                                        <p><i class="bi bi-calendar-check"></i> <?= $registro['dia']; ?> <i class="bi bi-clock"></i> <?= $registro['hora']; ?></p>
+                                                                        <p><i class="bi bi-calendar-check"></i> <?= e($registro['dia']); ?> <i class="bi bi-clock"></i> <?= e($registro['hora']); ?></p>
                                                             <?php
                                                                     }
                                                                 }
@@ -220,7 +174,7 @@ if (isset($_SESSION['codigo'])) {
                                                                                             if ($medio['estatus'] == 1) {
                                                                                         ?>
                                                                                                 <div class="modal-footer mb-3">
-                                                                                                    <form action="codeproyecto.php" method="post" id="formularioBloque">
+                                                                                                    <form action="services/codeproyecto.php" method="post" id="formularioBloque">
                                                                                                         <input type="hidden" name="id" value="<?= $medio['id']; ?>">
                                                                                                         <input type="hidden" name="idproyecto" value="<?= $medio['idproyecto']; ?>">
                                                                                                         <!-- Se rechaza con estatus 2 -->
@@ -244,7 +198,7 @@ if (isset($_SESSION['codigo'])) {
                                                                     // ✅ SOLO SI NO EXISTE coincidencia
                                                                     if (!$existeMedio && in_array($_SESSION['rol'], [5, 9, 13])) {
                                                                         ?>
-                                                                        <form action="codeproyecto.php" method="POST" enctype="multipart/form-data">
+                                                                        <form action="services/codeproyecto.php" method="POST" enctype="multipart/form-data">
                                                                             <div class="mb-3 d-flex">
                                                                                 <input class="form-control form-control-sm" name="medio" type="file" accept="application/pdf" required>
 
@@ -308,7 +262,7 @@ if (isset($_SESSION['codigo'])) {
                                                                                             if ($registroBom['estatus'] == 1) {
                                                                                         ?>
                                                                                                 <div class="modal-footer mb-3">
-                                                                                                    <form action="codeproyecto.php" method="post" id="formularioBloque">
+                                                                                                    <form action="services/codeproyecto.php" method="post" id="formularioBloque">
                                                                                                         <input type="hidden" name="id" value="<?= $registroBom['id']; ?>">
                                                                                                         <input type="hidden" name="idproyecto" value="<?= $registroBom['idproyecto']; ?>">
                                                                                                         <!-- Se rechaza con estatus 2 -->
@@ -368,7 +322,7 @@ if (isset($_SESSION['codigo'])) {
                                                                 foreach ($query_run_asignacion as $asignacion) {
                                                             ?>
 
-                                                                    <form class="deleteForm" action="codencargados.php" method="post">
+                                                                    <form class="deleteForm" action="services/codencargados.php" method="post">
                                                                         <div style="display: flex; align-items: center;">
                                                                             <p style="margin: 0;"><?= $asignacion['nombre']; ?> <?= $asignacion['apellidop']; ?> <?= $asignacion['apellidom']; ?></p>
                                                                             <input type="hidden" name="antelocation" value="1">
@@ -393,12 +347,12 @@ if (isset($_SESSION['codigo'])) {
                                                         <?php
                                                         if (isset($_SESSION['rol']) && in_array($_SESSION['rol'], [1, 2])) {
                                                             if ($registro['etapa'] == 5) {
-                                                                echo '<form action="codeproyecto.php" method="POST" class="d-inline">
+                                                                echo '<form action="services/codeproyecto.php" method="POST" class="d-inline">
                                                                 <input type="hidden" name="id" value="' . $proyecto_id . '">
                                                                         <button type="submit" name="aprobar" class="btn btn-success btn-sm m-1"><i class="bi bi-check2-circle"></i></button>
                                                                     </form>';
                                                             }
-                                                            echo '<form action="codeproyecto.php" method="POST" class="d-inline">
+                                                            echo '<form action="services/codeproyecto.php" method="POST" class="d-inline">
                                                                 <input type="hidden" name="id" value="' . $proyecto_id . '">
                                                                         <button type="submit" name="archivaranteproyecto" class="btn btn-danger btn-sm m-1"><i class="bi bi-x-circle"></i></button>
                                                                     </form>';
@@ -432,7 +386,7 @@ if (isset($_SESSION['codigo'])) {
                     <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
                 </div>
                 <div class="modal-body">
-                    <form id="miFormulario" action="codeproyecto.php" method="POST" class="row mb-0">
+                    <form id="miFormulario" action="services/codeproyecto.php" method="POST" class="row mb-0">
                         <div class="col-7 mb-3">
                             <div class="form-floating">
                                 <input type="text" class="form-control" name="nombre" id="nombre" placeholder="Nombre" autocomplete="off" required>
@@ -507,7 +461,7 @@ if (isset($_SESSION['codigo'])) {
                     <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
                 </div>
                 <div class="modal-body">
-                    <form id="miFormulario" action="codetecnicos.php" method="POST" class="row mb-0">
+                    <form id="miFormulario" action="services/codetecnicos.php" method="POST" class="row mb-0">
                         <div class="form-floating col-12">
                             <select class="form-select" name="idproyecto" id="idproyecto">
                                 <option disabled selected>Seleccione un proyecto</option>
@@ -579,9 +533,11 @@ if (isset($_SESSION['codigo'])) {
     </div>
 
 
-    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.2.0-beta1/dist/js/bootstrap.bundle.min.js" integrity="sha384-pprn3073KE6tl6bjs2QrFaJGz5/SUsLqktiwsUTF55Jfv3qYSDhgCecCxMW52nD2" crossorigin="anonymous"></script>
-    <script src="https://code.jquery.com/jquery-3.6.4.min.js"></script>
-    <script type="text/javascript" charset="utf8" src="https://cdn.datatables.net/1.10.25/js/jquery.dataTables.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.9/dist/js/bootstrap.bundle.min.js" integrity="sha384-WyOxWvTyr1QaMPfiPJSv76iReVthorl5uWlFtZPyK0IEB0hGzo9y5Bp9mYanr8Bu" crossorigin="anonymous"></script>
+    <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+    <script src="https://cdn.datatables.net/2.3.2/js/dataTables.min.js"></script>
+    <script src="https://cdn.datatables.net/2.3.2/js/dataTables.bootstrap5.min.js"></script>
+    <script src="js/datatables.js"></script>
     <script src='https://cdn.jsdelivr.net/npm/sweetalert2@11'></script>
     <script>
         $(document).ready(function() {
@@ -612,11 +568,7 @@ if (isset($_SESSION['codigo'])) {
                     }
                 });
             });
-            $('#miTabla').DataTable({
-                "order": [
-                    [6, "asc"]
-                ] // Ordenar la primera columna (índice 0) en orden descendente
-            });
+            
 
             $('form').on('submit', function(e) {
                 e.preventDefault();
@@ -741,6 +693,7 @@ if (isset($_SESSION['codigo'])) {
             });
         });
     </script>
+    <?php include 'includes/alerts.php'; ?>
 </body>
 
 </html>

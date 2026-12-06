@@ -1,5 +1,5 @@
 <?php
-require 'dbcon.php';
+require_once __DIR__ . '/dbcon.php';
 
 if (isset($_POST['save'])) {
     $mensaje = mysqli_real_escape_string($con, $_POST['mensaje']);
@@ -27,8 +27,8 @@ if (isset($_POST['save'])) {
 ?>
 
 <link rel="stylesheet" href="css/sidenav.css">
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.2/font/bootstrap-icons.min.css">
-<script src="https://use.fontawesome.com/releases/v6.1.0/js/all.js" crossorigin="anonymous"></script>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.13.2/font/bootstrap-icons.min.css">
+<script src="https://use.fontawesome.com/releases/v6.7.2/js/all.js" crossorigin="anonymous"></script>
 
 <body class="sb-nav-fixed">
     <nav class="sb-topnav navbar navbar-expand navbar-dark bg-dark" style="min-height: 80px;">
@@ -988,12 +988,12 @@ if (isset($_POST['save'])) {
                             $registro = mysqli_fetch_array($query_run);
                     ?>
                             <div class="row">
-                                <div class="col-5"><img style="width: 100%;border-radius:5px;height:92px;object-fit: cover;object-position:top;" src="<?= $registro['medio']; ?>" alt="Foto perfil">
+                                <div class="col-5"><img style="width: 100%;border-radius:5px;height:92px;object-fit: cover;object-position:top;" src="<?= e($registro['medio']); ?>" alt="Foto perfil">
                                 </div>
                                 <div class="col-7">
-                                    <p style="margin-left: -10px;"><?= $registro['nombre']; ?>
-                                        <?= $registro['apellidop']; ?>
-                                        <?= $registro['apellidom']; ?> <br>
+                                    <p style="margin-left: -10px;"><?= e($registro['nombre']); ?>
+                                        <?= e($registro['apellidop']); ?>
+                                        <?= e($registro['apellidom']); ?> <br>
                                         <small style="font-size: 11px;"><?php
                                                                         if ($registro['rol'] === '1') {
                                                                             echo "Administrador";
@@ -1112,5 +1112,5 @@ if (isset($_POST['save'])) {
     </div>
 </div>
 
-<script src="https://cdnjs.cloudflare.com/ajax/libs/jquery/3.2.1/jquery.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jquery/3.7.1/jquery.min.js"></script>
 <script src="js/sidenav.js"></script>

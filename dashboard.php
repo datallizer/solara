@@ -1,9 +1,4 @@
 <?php
-
-if (session_status() === PHP_SESSION_NONE) {
-    session_start();
-}
-require 'dbcon.php';
 // Modal actualizar proyecto al presionar link de notificacioes
 $modalId = '';
 $selectValue = '';
@@ -45,92 +40,10 @@ if ($modalId) {
     $_SESSION['message'] = $message; // Establece el mensaje de sesión
 }
 
-$message = isset($_SESSION['message']) ? $_SESSION['message'] : ''; // Obtener el mensaje de la sesión
 
-if (!empty($message)) {
-    // HTML y JavaScript para mostrar la alerta...
-    echo "<script>
-            document.addEventListener('DOMContentLoaded', function() {
-                const message = " . json_encode($message) . ";
-                Swal.fire({
-                    title: 'NOTIFICACIÓN',
-                    text: message,
-                    icon: 'info',
-                    confirmButtonText: 'OK'
-                }).then((result) => {
-                    if (result.isConfirmed) {
-                        // Hacer algo si se confirma la alerta
-                    }
-                });
-            });
-        </script>";
-    unset($_SESSION['message']); // Limpiar el mensaje de la sesión
-}
 
-//Verificar si existe una sesión activa y los valores de usuario y contraseña están establecidos
-if (isset($_SESSION['codigo'])) {
-    $codigo = $_SESSION['codigo'];
-
-    // Consultar la base de datos para verificar si los valores coinciden con algún registro en la tabla de usuarios
-    $query = "SELECT usuarios.codigo, usuarios.estatus FROM usuarios WHERE codigo = '$codigo' AND estatus = 1";
-    $result = mysqli_query($con, $query);
-
-    // Si se encuentra un registro coincidente, el usuario está autorizado
-    if (mysqli_num_rows($result) > 0) {
-        $queryubicacion = "UPDATE `usuarios` SET `ubicacion` = 'Dashboard' WHERE `usuarios`.`codigo` = '$codigo'";
-        $queryubicacion_run = mysqli_query($con, $queryubicacion);
-        $queryemail = "SELECT * FROM usuarios WHERE codigo = '$codigo' AND rol IN (5, 9, 13,1,2) AND estatus = 1";
-        $result = $con->query($queryemail);
-
-        // Verifica si hay resultados
-        if ($result->num_rows > 0) {
-            $row = $result->fetch_assoc();
-
-            // Verifica si el email está vacío
-            if (empty($row['email'])) {
-                echo "<script>
-                document.addEventListener('DOMContentLoaded', function() {
-                    Swal.fire({
-                        title: 'Registra tu correo institucional',
-                        icon: 'warning',
-                        html: `<form class='row text-center' id='emailForm' method='POST' action='codeusuarios.php'>
-                                    <div class='form-floating col-12'>
-                                        <input id='email' class='form-control' style='width:100%;min-height:60px;' type='email' name='email' placeholder='Ingresa tu email' required>
-                                        <label for='email'>Correo</label>
-                                    </div>
-                                    <div class='col-12 mt-3'>
-                                    <input type='hidden' name='emailsave'>
-                                        <button style='min-height:60px;' class='btn btn-primary w-100' type='submit'>Guardar</button>
-                                    </div>
-                            </form>`,
-                        showCloseButton: false,
-                        showCancelButton: false,
-                        showConfirmButton: false,
-                        allowOutsideClick: false,
-                        didOpen: () => {
-                            document.getElementById('emailForm').addEventListener('submit', function(event) {
-                                event.preventDefault(); // Evita el envío normal
-                                // Aquí puedes hacer cualquier validación adicional si es necesario
-                                this.submit(); // Envía el formulario
-                            });
-                        }
-                    });
-                });
-              </script>";
-            }
-        } else {
-            echo "No se encontró el usuario.";
-        }
-    } else {
-        // Redirigir al usuario a una página de inicio de sesión
-        header('Location: login.php');
-        exit(); // Finalizar el script después de la redirección
-    }
-} else {
-    // Redirigir al usuario a una página de inicio de sesión si no hay una sesión activa
-    header('Location: login.php');
-    exit(); // Finalizar el script después de la redirección
-}
+$ubicacion_pagina = 'Dashboard';
+require_once __DIR__ . '/includes/auth.php';
 
 use PHPMailer\PHPMailer\PHPMailer;
 use PHPMailer\PHPMailer\Exception;
@@ -139,12 +52,13 @@ require 'PHPMailer/src/PHPMailer.php';
 require 'PHPMailer/src/SMTP.php';
 require 'PHPMailer/src/Exception.php';
 
-// Configuracion SMTP
-$host = 'smtp.gmail.com';
-$port = 587;
-$username = 'solarasystemai@gmail.com';
-$password = 'jqen bmjc nood dcfv';
-$security = 'tls';
+// Configuracion SMTP desde includes/config.local.php
+$smtpCfg  = solara_config('smtp');
+$host     = $smtpCfg['host'];
+$port     = (int)$smtpCfg['port'];
+$username = $smtpCfg['username'];
+$password = $smtpCfg['password'];
+$security = $smtpCfg['security'];
 
 $query = "SELECT * FROM inventario WHERE tipo = 'Consumible'";
 $query_run = mysqli_query($con, $query);
@@ -231,11 +145,11 @@ while ($registro = mysqli_fetch_assoc($query_run)) {
     <meta charset="UTF-8">
     <meta http-equiv="X-UA-Compatible" content="IE=edge">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.2.0-beta1/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-0evHe/X+R7YkIZDRvuzKMRqM+OrBnVFBL6DOitfPri4tjfHxaWutUpFmBp4vmVor" crossorigin="anonymous">
-    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.5.0/font/bootstrap-icons.css">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.9/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-yEPZ7jP9S0QKiUQ0m3jjsO4ProIW7wvR9gXkI7JOGa2XVsw53Yke2bsdkBbjmmiX" crossorigin="anonymous">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.13.2/font/bootstrap-icons.min.css">
     <link rel="stylesheet" href="css/styles.css">
     <link rel="shortcut icon" type="image/x-icon" href="images/ics.png" />
-    <link rel="stylesheet" type="text/css" href="https://cdn.datatables.net/1.10.25/css/jquery.dataTables.css">
+    <link rel="stylesheet" href="https://cdn.datatables.net/2.3.2/css/dataTables.bootstrap5.min.css">
     <title>Dashboard | Solara</title>
 </head>
 
@@ -373,22 +287,22 @@ while ($registro = mysqli_fetch_assoc($query_run)) {
                                             // Verificar si el usuario autenticado está en la lista de operadores
                                             if (in_array($codigoUsuario, $codigoOperadores) || $_SESSION['rol'] == 1) :
                                             ?>
-                                                <button type="button" class="btn btn-dark btn-sm float-end" data-bs-toggle="modal" data-bs-target="#pdfModal<?= $registro['id']; ?>">Etapas</button>
+                                                <button type="button" class="btn btn-dark btn-sm float-end" data-bs-toggle="modal" data-bs-target="#pdfModal<?= e($registro['id']); ?>">Etapas</button>
                                             <?php endif; ?>
 
 
-                                            <div style="max-height: 95vh;" class="modal fade" id="pdfModal<?= $registro['id']; ?>" tabindex="-1" aria-labelledby="pdfModalLabel" aria-hidden="true">
+                                            <div style="max-height: 95vh;" class="modal fade" id="pdfModal<?= e($registro['id']); ?>" tabindex="-1" aria-labelledby="pdfModalLabel" aria-hidden="true">
                                                 <div class="modal-dialog modal-lg">
                                                     <div class="modal-content">
-                                                        <form action="codeproyecto.php" method="post">
+                                                        <form action="services/codeproyecto.php" method="post">
                                                             <div class="modal-header">
-                                                                <h5 class="modal-title" id="pdfModalLabel"><?= $registro['nombre']; ?></h5>
+                                                                <h5 class="modal-title" id="pdfModalLabel"><?= e($registro['nombre']); ?></h5>
                                                                 <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
                                                             </div>
                                                             <div class="modal-body">
-                                                                <input type="hidden" name="id" value="<?= $registro['id']; ?>">
+                                                                <input type="hidden" name="id" value="<?= e($registro['id']); ?>">
                                                                 <div class="form-floating col-12">
-                                                                    <select class="form-select" name="etapa" id="etapa<?= $registro['id']; ?>">
+                                                                    <select class="form-select" name="etapa" id="etapa<?= e($registro['id']); ?>">
                                                                         <option disabled>Seleccione una etapa</option>
                                                                         <option disabled>------- Ejecución -------</option>
                                                                         <option value="7" <?= ($etapa == 6) ? 'selected' : ''; ?>>Recepción de PO</option>
@@ -420,7 +334,7 @@ while ($registro = mysqli_fetch_assoc($query_run)) {
                                                     </div>
                                                 </div>
                                             </div>
-                                            <?= $registro['nombre']; ?>
+                                            <?= e($registro['nombre']); ?>
                                         </h4>
                                         <p style="margin-bottom:0px;margin-top:15px;"><span style="font-weight: 700;"><i class="bi bi-calendar-week" style='color:#858585;'></i> Fin del proyecto en:</span> <?= $diasRestantes == 0 ? '<a href="editarproyecto.php?id='. $registro['id'] .'"><span style="color:#000;border-radius:10px;padding:2px 10px;font-weight:bold;" class="bg-warning"><i class="bi bi-exclamation-triangle-fill"></i> '. $diasRestantes .' Días</span></a>' : $diasRestantes . ' Días'; ?></p>
 
@@ -578,19 +492,16 @@ while ($registro = mysqli_fetch_assoc($query_run)) {
         </div>
     </div>
 
-    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.2.0-beta1/dist/js/bootstrap.bundle.min.js" integrity="sha384-pprn3073KE6tl6bjs2QrFaJGz5/SUsLqktiwsUTF55Jfv3qYSDhgCecCxMW52nD2" crossorigin="anonymous"></script>
-    <script src="https://code.jquery.com/jquery-3.6.4.min.js"></script>
-    <script type="text/javascript" charset="utf8" src="https://cdn.datatables.net/1.10.25/js/jquery.dataTables.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.9/dist/js/bootstrap.bundle.min.js" integrity="sha384-WyOxWvTyr1QaMPfiPJSv76iReVthorl5uWlFtZPyK0IEB0hGzo9y5Bp9mYanr8Bu" crossorigin="anonymous"></script>
+    <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+    <script src="https://cdn.datatables.net/2.3.2/js/dataTables.min.js"></script>
+    <script src="https://cdn.datatables.net/2.3.2/js/dataTables.bootstrap5.min.js"></script>
+    <script src="js/datatables.js"></script>
     <script src='https://cdn.jsdelivr.net/npm/sweetalert2@11'></script>
     <script>
-        $(document).ready(function() {
-            $('#miTabla').DataTable({
-                "order": [
-                    [0, "desc"]
-                ] // Ordenar la primera columna (índice 0) en orden descendente
-            });
-        });
-    </script>
+        </script>
+    <?php include 'includes/alerts.php'; ?>
+    <?php include 'includes/alerts.php'; ?>
 </body>
 
 </html>

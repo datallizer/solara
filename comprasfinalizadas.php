@@ -1,43 +1,8 @@
 <?php
-if (session_status() === PHP_SESSION_NONE) {
-    session_start();
-}
-require 'dbcon.php';
 header('Content-Type: text/html; charset=UTF-8');
-$message = isset($_SESSION['message']) ? $_SESSION['message'] : ''; // Obtener el mensaje de la sesión
-if (!empty($message)) {
-    echo "<script>
-            document.addEventListener('DOMContentLoaded', function() {
-                const message = " . json_encode($message) . ";
-                Swal.fire({
-                    title: 'NOTIFICACIÓN',
-                    text: message,
-                    icon: 'info',
-                    confirmButtonText: 'OK'
-                }).then((result) => {
-                    if (result.isConfirmed) {
-                        // Hacer algo si se confirma la alerta
-                    }
-                });
-            });
-        </script>";
-    unset($_SESSION['message']);
-}
-if (isset($_SESSION['codigo'])) {
-    $codigo = $_SESSION['codigo'];
-    $query = "SELECT usuarios.codigo, usuarios.estatus FROM usuarios WHERE codigo = '$codigo' AND estatus = 1";
-    $result = mysqli_query($con, $query);
-    if (mysqli_num_rows($result) > 0) {
-        $queryubicacion = "UPDATE `usuarios` SET `ubicacion` = 'Compras finalizadas' WHERE `usuarios`.`codigo` = '$codigo'";
-        $queryubicacion_run = mysqli_query($con, $queryubicacion);
-    } else {
-        header('Location: login.php');
-        exit();
-    }
-} else {
-    header('Location: login.php');
-    exit();
-}
+$ubicacion_pagina = 'Compras finalizadas';
+$allowed_roles = [1, 2, 4, 5, 6, 7, 9, 13];
+require_once __DIR__ . '/includes/auth.php';
 ?>
 <!DOCTYPE html>
 <html lang="en">
@@ -47,9 +12,9 @@ if (isset($_SESSION['codigo'])) {
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta http-equiv="X-UA-Compatible" content="ie=edge">
     <title>Compras finalizadas | Solara</title>
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.2.0-beta1/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-0evHe/X+R7YkIZDRvuzKMRqM+OrBnVFBL6DOitfPri4tjfHxaWutUpFmBp4vmVor" crossorigin="anonymous">
-    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.5.0/font/bootstrap-icons.css">
-    <link rel="stylesheet" type="text/css" href="https://cdn.datatables.net/1.10.25/css/jquery.dataTables.css">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.9/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-yEPZ7jP9S0QKiUQ0m3jjsO4ProIW7wvR9gXkI7JOGa2XVsw53Yke2bsdkBbjmmiX" crossorigin="anonymous">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.13.2/font/bootstrap-icons.min.css">
+    <link rel="stylesheet" href="https://cdn.datatables.net/2.3.2/css/dataTables.bootstrap5.min.css">
     <link rel="shortcut icon" type="image/x-icon" href="images/ics.png" />
     <link rel="stylesheet" href="css/styles.css">
 </head>
@@ -71,7 +36,7 @@ if (isset($_SESSION['codigo'])) {
                                     COMPRAS FINALIZADAS</h4>
                             </div>
                             <div class="card-body" style="overflow-y:scroll;">
-                                <table id="miTablaDos" class="table table-bordered table-striped" style="width: 100%;">
+                                <table id="miTablaDos" data-dt-order='[[1,"desc"]]' class="table table-bordered table-striped" style="width: 100%;">
                                     <thead>
                                         <tr>
                                             <th></th>
@@ -104,10 +69,10 @@ if (isset($_SESSION['codigo'])) {
                                         ?>
                                                 <tr>
                                                     <td>
-                                                        <input type="checkbox" class="select-row" data-id="<?= $registro['id_quote']; ?>" data-nombre="<?= $registro['nombre']; ?>" data-cotizacion="<?= $registro['cotizacion']; ?>" data-monto="<?= $registro['monto']; ?>" data-nota="<?= $registro['notas']; ?>">
+                                                        <input type="checkbox" class="select-row" data-id="<?= e($registro['id_quote']); ?>" data-nombre="<?= e($registro['nombre']); ?>" data-cotizacion="<?= e($registro['cotizacion']); ?>" data-monto="<?= e($registro['monto']); ?>" data-nota="<?= e($registro['notas']); ?>">
                                                     </td>
-                                                    <td><?= $registro['id_quote']; ?></td>
-                                                    <td><?= $registro['solicitante']; ?></td>
+                                                    <td><?= e($registro['id_quote']); ?></td>
+                                                    <td><?= e($registro['solicitante']); ?></td>
                                                     <td>
                                                         <?php
                                                         if ($registro['rol'] === '1') {
@@ -133,38 +98,38 @@ if (isset($_SESSION['codigo'])) {
                                                         }
                                                         ?>
                                                     </td>
-                                                    <td><?= $registro['nombre']; ?></td>
+                                                    <td><?= e($registro['nombre']); ?></td>
                                                     <td>
-                                                        <a href="vercompra.php?id=<?= $registro['id_quote']; ?>" class="btn btn-outline-dark btn-sm">Cotizacion <?= $registro['cotizacion']; ?></a>
+                                                        <a href="vercompra.php?id=<?= e($registro['id_quote']); ?>" class="btn btn-outline-dark btn-sm">Cotizacion <?= e($registro['cotizacion']); ?></a>
                                                     </td>
-                                                    <td><?= $registro['notas']; ?></td>
-                                                    <td>$<?= $registro['monto']; ?></td>
+                                                    <td><?= e($registro['notas']); ?></td>
+                                                    <td>$<?= e($registro['monto']); ?></td>
 
                                                     <?php
                                                     if (isset($_SESSION['rol']) && in_array($_SESSION['rol'], [1, 2, 6])) {
                                                     ?>
                                                         <td>
-                                                            <form action="codequotes.php" method="POST" class="d-inline">
-                                                                <button type="submit" name="delete" value="<?= $registro['id_quote']; ?>" class="btn btn-danger btn-sm m-1 deletebtn"><i class="bi bi-trash-fill deletebtn"></i></button>
+                                                            <form action="services/codequotes.php" method="POST" class="d-inline">
+                                                                <button type="submit" name="delete" value="<?= e($registro['id_quote']); ?>" class="btn btn-danger btn-sm m-1 deletebtn"><i class="bi bi-trash-fill deletebtn"></i></button>
                                                             </form>
-                                                            <button type="button" value="<?= $registro['id_quote']; ?>" class="btn btn-warning btn-sm m-1" data-bs-toggle="modal" data-bs-target="#exampleModalDos<?= $registro['id_quote']; ?>"><i class="bi bi-pencil-square"></i></button>
+                                                            <button type="button" value="<?= e($registro['id_quote']); ?>" class="btn btn-warning btn-sm m-1" data-bs-toggle="modal" data-bs-target="#exampleModalDos<?= e($registro['id_quote']); ?>"><i class="bi bi-pencil-square"></i></button>
                                                         </td>
-                                                        <div class="modal fade" id="exampleModalDos<?= $registro['id_quote']; ?>" tabindex="-1" aria-labelledby="exampleModalLabel<?= $registro['id_quote']; ?>" aria-hidden="true">
+                                                        <div class="modal fade" id="exampleModalDos<?= e($registro['id_quote']); ?>" tabindex="-1" aria-labelledby="exampleModalLabel<?= e($registro['id_quote']); ?>" aria-hidden="true">
                                                             <div class="modal-dialog">
                                                                 <div class="modal-content">
                                                                     <div class="modal-header">
-                                                                        <h1 class="modal-title fs-5" style="text-transform: uppercase;" id="tituloPlanoDos<?= $registro['id_quote']; ?>">EDITAR <?= $registro['cotizacion']; ?></h1>
+                                                                        <h1 class="modal-title fs-5" style="text-transform: uppercase;" id="tituloPlanoDos<?= e($registro['id_quote']); ?>">EDITAR <?= e($registro['cotizacion']); ?></h1>
                                                                         <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
                                                                     </div>
                                                                     <div class="modal-body">
-                                                                        <form action="codequotes.php" method="POST" class="row">
-                                                                            <input type="hidden" name="id" value="<?= $registro['id_quote']; ?>" id="id">
-                                                                            <input type="hidden" class="form-control" name="pasado" id="pasado<?= $registro['id_quote']; ?>" value="<?= $registro['monto']; ?>">
-                                                                            <input type="hidden" class="form-control" name="cotizacion" id="cotizacion<?= $registro['id_quote']; ?>" value="<?= $registro['cotizacion']; ?>">
+                                                                        <form action="services/codequotes.php" method="POST" class="row">
+                                                                            <input type="hidden" name="id" value="<?= e($registro['id_quote']); ?>" id="id">
+                                                                            <input type="hidden" class="form-control" name="pasado" id="pasado<?= e($registro['id_quote']); ?>" value="<?= e($registro['monto']); ?>">
+                                                                            <input type="hidden" class="form-control" name="cotizacion" id="cotizacion<?= e($registro['id_quote']); ?>" value="<?= e($registro['cotizacion']); ?>">
 
                                                                             <div class="form-floating col-12 mb-3">
-                                                                                <input type="text" class="form-control" name="monto" id="monto<?= $registro['id_quote']; ?>" placeholder="Monto" value="<?= $registro['monto']; ?>">
-                                                                                <label style="padding-left: 0px;" for="monto<?= $registro['id_quote']; ?>">Monto</label>
+                                                                                <input type="text" class="form-control" name="monto" id="monto<?= e($registro['id_quote']); ?>" placeholder="Monto" value="<?= e($registro['monto']); ?>">
+                                                                                <label style="padding-left: 0px;" for="monto<?= e($registro['id_quote']); ?>">Monto</label>
                                                                             </div>
 
                                                                             <div class="modal-footer">
@@ -198,24 +163,21 @@ if (isset($_SESSION['codigo'])) {
     </div>
 
 
-    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.2.0-beta1/dist/js/bootstrap.bundle.min.js" integrity="sha384-pprn3073KE6tl6bjs2QrFaJGz5/SUsLqktiwsUTF55Jfv3qYSDhgCecCxMW52nD2" crossorigin="anonymous"></script>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.9/dist/js/bootstrap.bundle.min.js" integrity="sha384-WyOxWvTyr1QaMPfiPJSv76iReVthorl5uWlFtZPyK0IEB0hGzo9y5Bp9mYanr8Bu" crossorigin="anonymous"></script>
     <!-- Incluir los archivos de PDF.js -->
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/2.11.338/pdf.min.js"></script>
-    <script src="https://code.jquery.com/jquery-3.6.4.min.js"></script>
-    <script type="text/javascript" charset="utf8" src="https://cdn.datatables.net/1.10.25/js/jquery.dataTables.js"></script>
-    <script src='https://cdn.jsdelivr.net/npm/sweetalert2@10'></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+    <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+    <script src="https://cdn.datatables.net/2.3.2/js/dataTables.min.js"></script>
+    <script src="https://cdn.datatables.net/2.3.2/js/dataTables.bootstrap5.min.js"></script>
+    <script src="js/datatables.js"></script>
+    <script src='https://cdn.jsdelivr.net/npm/sweetalert2@11'></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.5.13/jspdf.plugin.autotable.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.8.4/jspdf.plugin.autotable.min.js"></script>
 
     <script>
      $(document).ready(function() {
     // Inicializamos DataTables
-    const table = $('#miTablaDos').DataTable({
-        "order": [
-            [1, "desc"]
-        ],
-        "pageLength": 50
-    });
+    const table = 
 
     // Variable para saber si ya se ha aplicado el filtro
     let isFiltered = false;
@@ -355,7 +317,7 @@ if (isset($_SESSION['codigo'])) {
                         const formData = new FormData();
                         formData.append('delete', id);
 
-                        fetch('codequotes.php', {
+                        fetch('services/codequotes.php', {
                                 method: 'POST',
                                 body: formData
                             })
@@ -373,6 +335,7 @@ if (isset($_SESSION['codigo'])) {
             });
         });
     </script>
+    <?php include 'includes/alerts.php'; ?>
 </body>
 
 </html>
