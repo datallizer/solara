@@ -183,6 +183,7 @@
 
             applyServerData(data);
             showToast(data.message || 'Actualizado correctamente', 'success');
+            window.dispatchEvent(new CustomEvent('solara:dashboard-updated'));
             return data;
         } catch (err) {
             showError('Error de red al guardar los cambios.');
@@ -909,15 +910,22 @@
     function handleDeepLinkIfNeeded() {
         if (state.deepLinkHandled) return;
         const dl = window.SOLARA_DASHBOARD_DEEPLINK;
-        if (!dl || !dl.id) return;
+        if (!dl) return;
         state.deepLinkHandled = true;
+
+        if (dl.filter) {
+            state.filter = dl.filter;
+            renderAll();
+            return;
+        }
+        if (!dl.id) return;
 
         const p = findProyecto(dl.id);
         if (!p) return;
 
         highlightCard(p.id);
-        if (p.puedeEditar) {
-            openStagesModal(p.id, dl.etapa, dl.mensaje);
+        if (dl.openStages && p.puedeEditar) {
+            openStagesModal(p.id, dl.etapa, dl.mensaje || null);
         } else if (dl.mensaje) {
             showToast(dl.mensaje, 'info');
         }
@@ -1094,6 +1102,15 @@
         if (formRapido) {
             formRapido.addEventListener('submit', handleQuickEditSubmit);
         }
+
+        // Sincronizar cuando se actualiza un proyecto desde el Centro de Notificaciones
+        window.addEventListener('solara:project-updated', (e) => {
+            if (e.detail && Array.isArray(e.detail.proyectos)) {
+                applyServerData(e.detail);
+            } else {
+                fetchDashboard(true);
+            }
+        });
     }
 
     function init() {

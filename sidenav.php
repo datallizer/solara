@@ -27,724 +27,62 @@ if (isset($_POST['save'])) {
 ?>
 
 <link rel="stylesheet" href="css/sidenav.css">
+<link rel="stylesheet" href="css/notificaciones.css?v=1">
 
 <body class="sb-nav-fixed">
     <nav class="sb-topnav navbar navbar-expand navbar-dark bg-dark" style="min-height: 80px;">
         <a class="navbar-brand" href="dashboard.php"><img style="width: 200px;margin-left:15px;" src="images/logolateral.png" alt=""></a>
         <button class="btn btn-link btn-sm order-1 order-lg-0 me-4 me-lg-0" id="sidebarToggle" href="#!"><i class="bi bi-list fs-4"></i></button>
-        <ul class="navbar-nav ms-auto ms-md-12 me-3 me-lg-12">
+        <ul class="navbar-nav ms-auto ms-md-12 me-3 me-lg-12 align-items-center">
+            <!-- Centro de Notificaciones Inteligente (carga dinámica vía AJAX) -->
             <li class="nav-item dropdown m-1">
-                <?php
-                $codigoOperador = (int)$_SESSION['codigo'];
-                $rolUsuario     = (int)$_SESSION['rol'];
-
-                $numUsuarios = 0;
-                $numEnsambles = 0;
-                $numQuotes = 0;
-                $numBuy = 0;
-                $numProyectos = 0;
-                $proyectosDesactualizados = [];
-                $numIniciales = 0;
-                $numIngenieria = 0;
-                $numBloques = 0;
-                $numBoms = 0;
-                $numAgendado = 0;
-                $numMediosing = 0;
-                $numbomingNum = 0;
-
-                // Solo ejecutar cada consulta si el rol actual realmente utiliza esa notificación
-                if (in_array($rolUsuario, [1, 2, 5, 13], true)) {
-                    $queryUsuarios = "SELECT COUNT(*) as numUsuarios
-                                      FROM (
-                                          SELECT usuarios.codigo, COUNT(plano.id) as cuenta
-                                          FROM usuarios
-                                          LEFT JOIN asignacionplano ON asignacionplano.codigooperador = usuarios.codigo
-                                          LEFT JOIN plano ON asignacionplano.idplano = plano.id AND plano.estatusplano IN (1, 2, 3)
-                                          WHERE usuarios.rol = 8 AND usuarios.estatus = 1
-                                          GROUP BY usuarios.codigo
-                                          HAVING cuenta <= 3
-                                      ) as subquery";
-                    if ($resU = mysqli_query($con, $queryUsuarios)) {
-                        $numUsuarios = (int)(mysqli_fetch_assoc($resU)['numUsuarios'] ?? 0);
-                    }
-                }
-
-                if (in_array($rolUsuario, [1, 2, 9, 13], true)) {
-                    $queryControl = "SELECT COUNT(*) as numEnsambles
-                                     FROM (
-                                         SELECT usuarios.codigo, COUNT(diagrama.id) as cuenta
-                                         FROM usuarios
-                                         LEFT JOIN asignaciondiagrama ON asignaciondiagrama.codigooperador = usuarios.codigo
-                                         LEFT JOIN diagrama ON asignaciondiagrama.idplano = diagrama.id AND diagrama.estatusplano IN (1, 2, 3)
-                                         WHERE usuarios.rol = 4 AND usuarios.estatus = 1
-                                         GROUP BY usuarios.codigo
-                                         HAVING cuenta <= 3
-                                     ) as subquery";
-                    if ($resC = mysqli_query($con, $queryControl)) {
-                        $numEnsambles = (int)(mysqli_fetch_assoc($resC)['numEnsambles'] ?? 0);
-                    }
-                }
-
-                if (in_array($rolUsuario, [1, 2, 6, 7, 13], true)) {
-                    $queryQuotesAll = "SELECT SUM(estatusq = 1) AS numQuotes, SUM(estatusq = 0) AS numBuy FROM quotes WHERE estatusq IN (0, 1)";
-                    if ($resQ = mysqli_query($con, $queryQuotesAll)) {
-                        $qRow = mysqli_fetch_assoc($resQ);
-                        $numQuotes = (int)($qRow['numQuotes'] ?? 0);
-                        $numBuy    = (int)($qRow['numBuy'] ?? 0);
-                    }
-                }
-
-                if (in_array($rolUsuario, [1, 2, 5, 9, 13], true)) {
-                    if (in_array($rolUsuario, [1, 2], true)) {
-                        $queryProyectoNombres = "SELECT DISTINCT proyecto.nombre, proyecto.id
-                               FROM proyecto
-                               LEFT JOIN plano ON proyecto.id = plano.idproyecto
-                               LEFT JOIN diagrama ON proyecto.id = diagrama.idproyecto
-                               WHERE (plano.idproyecto IS NOT NULL OR diagrama.idproyecto IS NOT NULL)
-                               AND estatus = 1
-                               AND proyecto.etapa < 13
-                               AND proyecto.nombre NOT IN ('Cotizaciones y Pruebas', 'Maquinados')";
-                    } else {
-                        $queryProyectoNombres = "SELECT DISTINCT proyecto.nombre, proyecto.id
-                               FROM proyecto
-                               LEFT JOIN plano ON proyecto.id = plano.idproyecto
-                               LEFT JOIN diagrama ON proyecto.id = diagrama.idproyecto
-                               INNER JOIN encargadoproyecto ON proyecto.id = encargadoproyecto.idProyecto
-                               WHERE (plano.idproyecto IS NOT NULL OR diagrama.idproyecto IS NOT NULL)
-                               AND estatus = 1
-                               AND proyecto.etapa < 13
-                               AND proyecto.nombre NOT IN ('Cotizaciones y Pruebas', 'Maquinados')
-                               AND encargadoproyecto.codigooperador = $codigoOperador";
-                    }
-                    if ($resPN = mysqli_query($con, $queryProyectoNombres)) {
-                        $proyectosDesactualizados = mysqli_fetch_all($resPN, MYSQLI_ASSOC);
-                        $numProyectos = count($proyectosDesactualizados);
-                    }
-                }
-
-                if (in_array($rolUsuario, [1, 2, 5, 13], true)) {
-                    if (in_array($rolUsuario, [1, 2], true)) {
-                        $queryIniciales = "SELECT COUNT(*) AS cnt FROM proyecto p
-                                           WHERE p.etapa = 13
-                                           AND NOT EXISTS (SELECT 1 FROM plano WHERE idproyecto = p.id AND estatusplano != 0)
-                                           AND NOT EXISTS (SELECT 1 FROM diagrama WHERE idproyecto = p.id AND estatusplano != 0)";
-                    } else {
-                        $queryIniciales = "SELECT COUNT(DISTINCT p.id) AS cnt FROM proyecto p
-                                           INNER JOIN encargadoproyecto ep ON p.id = ep.idProyecto AND ep.codigooperador = $codigoOperador
-                                           WHERE p.etapa = 13
-                                           AND NOT EXISTS (SELECT 1 FROM plano WHERE idproyecto = p.id AND estatusplano != 0)
-                                           AND NOT EXISTS (SELECT 1 FROM diagrama WHERE idproyecto = p.id AND estatusplano != 0)";
-                    }
-                    if ($resIni = mysqli_query($con, $queryIniciales)) {
-                        $numIniciales = (int)(mysqli_fetch_assoc($resIni)['cnt'] ?? 0);
-                    }
-                }
-
-                if (in_array($rolUsuario, [1, 2], true)) {
-                    if ($resBl = mysqli_query($con, "SELECT COUNT(*) AS c FROM proyectomedios WHERE estatus = '1'")) {
-                        $numBloques = (int)(mysqli_fetch_assoc($resBl)['c'] ?? 0);
-                    }
-                    if ($resBm = mysqli_query($con, "SELECT COUNT(*) AS c FROM proyectoboms WHERE estatus = '1'")) {
-                        $numBoms = (int)(mysqli_fetch_assoc($resBm)['c'] ?? 0);
-                    }
-                }
-
-                if (in_array($rolUsuario, [5, 9, 13], true)) {
-                    $query_ingenieria = "SELECT COUNT(*) AS numIngenieria
-                                         FROM ingenieria
-                                         JOIN asignacioningenieria ON asignacioningenieria.idplano = ingenieria.id
-                                         WHERE asignacioningenieria.codigooperador = $codigoOperador
-                                         AND ingenieria.estatusplano = 1";
-                    if ($resIng = mysqli_query($con, $query_ingenieria)) {
-                        $numIngenieria = (int)(mysqli_fetch_assoc($resIng)['numIngenieria'] ?? 0);
-                    }
-
-                    $sqlagenda = "SELECT COUNT(DISTINCT p.id) AS numAgendado
-                                  FROM proyecto p
-                                  JOIN encargadoproyecto ep ON p.id = ep.idproyecto
-                                  WHERE p.etapa = 2 AND p.estatus IN (1, 2)
-                                  AND ep.codigooperador = $codigoOperador";
-                    if ($resAg = mysqli_query($con, $sqlagenda)) {
-                        $numAgendado = (int)(mysqli_fetch_assoc($resAg)['numAgendado'] ?? 0);
-                    }
-
-                    $sqlmediosing = "SELECT COUNT(DISTINCT p.id) AS numMediosing
-                                     FROM proyecto p
-                                     JOIN encargadoproyecto ep ON p.id = ep.idproyecto
-                                     LEFT JOIN proyectomedios a ON p.id = a.idproyecto
-                                     WHERE p.etapa = 3 AND p.estatus IN (1, 2)
-                                     AND ep.codigooperador = $codigoOperador
-                                     AND a.idproyecto IS NULL";
-                    if ($resMed = mysqli_query($con, $sqlmediosing)) {
-                        $numMediosing = (int)(mysqli_fetch_assoc($resMed)['numMediosing'] ?? 0);
-                    }
-
-                    $sqlbomingNum = "SELECT COUNT(DISTINCT p.id) AS numbomingNum
-                                     FROM proyecto p
-                                     JOIN encargadoproyecto ep ON p.id = ep.idproyecto
-                                     LEFT JOIN proyectoboms a ON p.id = a.idproyecto
-                                     WHERE p.etapa = 4 AND p.estatus IN (1, 2)
-                                     AND ep.codigooperador = $codigoOperador
-                                     AND a.idproyecto IS NULL";
-                    if ($resBomI = mysqli_query($con, $sqlbomingNum)) {
-                        $numbomingNum = (int)(mysqli_fetch_assoc($resBomI)['numbomingNum'] ?? 0);
-                    }
-                }
-
-                $mostrarEnlace = false;
-
-                if (($numUsuarios > 0 && in_array($_SESSION['rol'], [1, 2, 5, 13])) || $numIniciales > 0 && in_array($_SESSION['rol'], [1, 2, 5, 13]) ||
-                    ($numEnsambles > 0 && in_array($_SESSION['rol'], [1, 2, 9, 13])) || ($numQuotes > 0 && in_array($_SESSION['rol'], [1, 2])) || ($numBuy > 0 && in_array($_SESSION['rol'], [1, 2, 6, 7, 13])) || $numIngenieria > 0 && in_array($_SESSION['rol'], [5, 9, 13]) || $numBloques > 0 && in_array($_SESSION['rol'], [1, 2]) || $numBoms > 0 && in_array($_SESSION['rol'], [1, 2]) || $numAgendado > 0 && in_array($_SESSION['rol'], [5, 9, 13]) || $numMediosing > 0 && in_array($_SESSION['rol'], [5, 9, 13]) || $numbomingNum > 0 && in_array($_SESSION['rol'], [5, 9, 13])
-                ) {
-                    $mostrarEnlace = true;
-                }
-
-                if ($mostrarEnlace) : ?>
-                    <a style="background-color:#363636;padding:3px 7px;border-radius:5px;" class="nav-link dropdown-toggle" id="navbarDropdown" href="#" role="button" data-bs-toggle="dropdown" aria-expanded="false">
-                        <i class="bi bi-bell-fill"></i>
-                        <span class="position-absolute top-0 start-0 translate-middle badge rounded-pill bg-danger">
-                            <?php
-                            if (isset($_SESSION['rol']) && in_array($_SESSION['rol'], [1, 2])) {
-                                echo $numUsuarios + $numEnsambles + $numQuotes + $numBuy + $numProyectos + $numIniciales + $numBloques + $numBoms;
-                            } elseif (isset($_SESSION['rol']) && in_array($_SESSION['rol'], [5])) {
-                                echo $numUsuarios + $numProyectos + $numIniciales + $numIngenieria + $numAgendado + $numMediosing + $numbomingNum;
-                            } elseif (isset($_SESSION['rol']) && in_array($_SESSION['rol'], [9])) {
-                                echo $numEnsambles + $numProyectos + $numIniciales + $numIngenieria + $numAgendado + $numMediosing + $numbomingNum;
-                            } elseif (isset($_SESSION['rol']) && in_array($_SESSION['rol'], [13])) {
-                                echo $numEnsambles + $numProyectos + $numIniciales + $numUsuarios + $numIngenieria + $numAgendado + $numMediosing + $numbomingNum;
-                            } elseif (isset($_SESSION['rol']) && in_array($_SESSION['rol'], [6, 7])) {
-                                echo $numBuy;
-                            }
-
-                            ?>
-                            <span class="visually-hidden">unread messages</span>
-                        </span>
-                    </a>
-                <?php endif; ?>
-
-
-                <?php
-                // Planos asignados
-                $queryUsuarios = "SELECT usuarios.nombre, usuarios.apellidop, usuarios.apellidom, usuarios.medio, 
-                    COUNT(plano.id) AS cuenta,
-                    DATEDIFF(CURDATE(), COALESCE((
-                        SELECT MAX(fechareinicio)
-                        FROM historialoperadores
-                        WHERE idcodigo = usuarios.codigo AND fechareinicio IS NOT NULL
-                    ), CURDATE())) AS diasSinAsignacion
-                FROM usuarios
-                LEFT JOIN asignacionplano ON asignacionplano.codigooperador = usuarios.codigo
-                LEFT JOIN plano ON asignacionplano.idplano = plano.id AND plano.estatusplano IN (1, 2, 3)
-                WHERE usuarios.rol = 8 AND usuarios.estatus = 1
-                GROUP BY usuarios.codigo
-                HAVING cuenta <= 3 
-                ORDER BY cuenta ASC
-            ";
-
-                $resultado = mysqli_query($con, $queryUsuarios);
-                function numeroATexto($numero, $diasSinAsignacion)
-                {
-                    $textos = [
-                        0 => "no tiene ningún maquinado asignado <br><span style='color: red;font-size:12px;'>Tiene $diasSinAsignacion días sin asignación</span>",
-                        1 => 'tiene un maquinado asignado',
-                        2 => 'tiene dos maquinados asignados',
-                        3 => 'tiene tres maquinados asignados'
-                    ];
-                    return $textos[$numero] ?? $numero;
-                }
-
-                // Ensambles asignados
-                $queryEnsambles = "SELECT usuarios.nombre, usuarios.apellidop, usuarios.apellidom, usuarios.medio, COUNT(diagrama.id) as cuenta,
-                DATEDIFF(CURDATE(), COALESCE((
-                        SELECT MAX(fechareinicio)
-                        FROM historialensamble
-                        WHERE idcodigo = usuarios.codigo AND fechareinicio IS NOT NULL
-                    ), CURDATE())) AS diasEnsambleSinAsignacion
-                                FROM usuarios
-                                LEFT JOIN asignaciondiagrama ON asignaciondiagrama.codigooperador = usuarios.codigo
-                                LEFT JOIN diagrama ON asignaciondiagrama.idplano = diagrama.id AND diagrama.estatusplano IN (1, 2, 3)
-                                WHERE usuarios.rol = 4  AND usuarios.estatus = 1
-                                GROUP BY usuarios.codigo
-                                HAVING cuenta <= 3 ORDER BY cuenta ASC";
-
-                $resultados = mysqli_query($con, $queryEnsambles);
-                function numeroATextos($numeros, $diasEnsambleSinAsignacion)
-                {
-                    $texto = [
-                        0 => "no tiene ningún ensamble asignado <br><span style='color: red;font-size:12px;'>Tiene $diasEnsambleSinAsignacion días sin asignación</span>",
-                        1 => 'tiene un ensamble asignado',
-                        2 => 'tiene dos ensambles asignados',
-                        3 => 'tiene tres ensambles asignados'
-                    ];
-                    return $texto[$numeros] ?? $numeros;
-                }
-
-                ?>
-                <ul class="dropdown-menu dropdown-menu-end" aria-labelledby="navbarDropdown" style="max-height:550px; overflow-y:auto;font-size:13px;overflow-x:hidden;">
-                    <?php
-                    if (isset($_SESSION['rol']) && in_array($_SESSION['rol'], [1, 2, 5, 13])) {
-                    ?>
-                        <?php
-                        while ($usuario = mysqli_fetch_assoc($resultado)) : ?>
-                            <li style="width: 400px; padding: 0px 15px;">
-                                <a href="maquinados.php" style="color: #000;">
-                                    <div class="row">
-                                        <div class="col-3">
-                                            <img
-                                                style="width: 100%; border-radius: 5px; height: 75px; object-fit: cover; object-position: top;"
-                                                src="<?= htmlspecialchars($usuario['medio']); ?>"
-                                                alt="Foto perfil">
-                                        </div>
-                                        <div class="col-9">
-                                            <small class="bg-primary mb-1" style="text-transform: uppercase; font-size: 10px;color:#ffffff;border-radius:5px;padding:2px 10px;"> Aviso Maquinados</small>
-                                            <p>
-                                                <?= htmlspecialchars($usuario['nombre']) . ' ' . htmlspecialchars($usuario['apellidop']) . ' ' . htmlspecialchars($usuario['apellidom']); ?>
-                                                <?= numeroATexto($usuario['cuenta'], $usuario['diasSinAsignacion']); ?>.
-                                            </p>
-                                        </div>
-                                    </div>
-                                </a>
-                            </li>
-                            <hr style="color: #fcfcfc;" class="dropdown-divider" />
-                        <?php endwhile; ?>
-
-
-                    <?php
-                    }
-                    if (isset($_SESSION['rol']) && in_array($_SESSION['rol'], [1, 2, 9])) {
-                    ?>
-                        <?php while ($ensamble = mysqli_fetch_assoc($resultados)) : ?>
-                            <li style="width: 400px;padding:0px 15px;">
-                                <a href="ensamble.php" style="color:#000;">
-                                    <div class="row">
-                                        <div class="col-3"><img style="width: 100%;border-radius:5px;height:75px;object-fit: cover;object-position: top;" src="<?= $ensamble['medio']; ?>" alt="Foto perfil"></div>
-                                        <div class="col-9">
-                                            <small class="bg-secondary mb-1" style="text-transform: uppercase; font-size: 10px;color:#ffffff;border-radius:5px;padding:2px 10px;"> Aviso Ensambles</small>
-                                            <p>
-                                                <?= htmlspecialchars($ensamble['nombre']) . ' ' . htmlspecialchars($ensamble['apellidop']) . ' ' . htmlspecialchars($ensamble['apellidom']); ?>
-                                                <?= numeroATexto($ensamble['cuenta'], $ensamble['diasEnsambleSinAsignacion']); ?>.
-                                            </p>
-                                        </div>
-                                    </div>
-                                </a>
-                            </li>
-                            <hr style="color: #fcfcfc;" class="dropdown-divider" />
-                        <?php endwhile; ?>
-
-                    <?php
-                    }
-                    ?>
-
-                    <?php
-                    if (isset($_SESSION['rol']) && in_array($_SESSION['rol'], [1, 2])) {
-                        $query = "SELECT quotes.solicitante, quotes.estatusq, usuarios.nombre, usuarios.apellidop, usuarios.apellidom, usuarios.medio FROM quotes JOIN usuarios ON quotes.solicitante = CONCAT(usuarios.nombre,' ', usuarios.apellidop,' ', usuarios.apellidom) WHERE quotes.estatusq = 1";
-
-                        $query_run = mysqli_query($con, $query);
-                        if (mysqli_num_rows($query_run) > 0) {
-                            foreach ($query_run as $cotizaciones) {
-                    ?>
-                                <li style="width: 400px;padding:0px 15px;">
-                                    <a href="quotes.php" style="color:#000;">
-                                        <div class="row">
-                                            <div class="col-3"><img style="width: 100%;border-radius:5px;height:75px;object-fit: cover;object-position: top;" src="<?= $cotizaciones['medio']; ?>" alt="Foto perfil"></div>
-                                            <div class="col-9">
-                                                <small class="bg-success mb-1" style="text-transform: uppercase; font-size: 10px;color:#ffffff;border-radius:5px;padding:2px 10px;"> Aviso quotes</small>
-                                                <p><?php echo $cotizaciones['solicitante']; ?> registro una nueva cotización.</p>
-                                            </div>
-                                        </div>
-                                    </a>
-                                </li>
-                                <hr style="color: #fcfcfc;" class="dropdown-divider" />
-                    <?php
-                            }
-                        }
-                    }
-                    ?>
-
-                    <?php
-                    if (isset($_SESSION['rol']) && in_array($_SESSION['rol'], [1, 2, 4, 6, 7])) {
-                        $query = "SELECT quotes.solicitante, quotes.estatusq, quotes.cotizacion, usuarios.nombre, usuarios.apellidop, usuarios.apellidom, usuarios.medio FROM quotes JOIN usuarios ON quotes.solicitante = CONCAT(usuarios.nombre,' ', usuarios.apellidop,' ', usuarios.apellidom) WHERE quotes.estatusq = 0";
-
-                        $query_run = mysqli_query($con, $query);
-                        if (mysqli_num_rows($query_run) > 0) {
-                            foreach ($query_run as $compras) {
-                    ?>
-                                <li style="width: 400px;padding:0px 15px;">
-                                    <a href="compras.php" style="color:#000;">
-                                        <div class="row">
-                                            <div class="col-3"><img style="width: 100%;border-radius:5px;height:75px;object-fit: cover;object-position: top;" src="<?= $compras['medio']; ?>" alt="Foto perfil"></div>
-                                            <div class="col-9">
-                                                <small class="bg-danger mb-1" style="text-transform: uppercase; font-size: 10px;color:#ffffff;border-radius:5px;padding:2px 10px;">Aviso compras</small>
-                                                <p>Hay una nueva compra pendiente: <?php echo $compras['cotizacion']; ?></p>
-                                            </div>
-                                        </div>
-                                    </a>
-                                </li>
-                                <hr style="color: #fcfcfc;" class="dropdown-divider" />
-                    <?php
-                            }
-                        }
-                    }
-                    ?>
-
-
-                    <?php
-                    if (isset($_SESSION['rol']) && in_array($_SESSION['rol'], [1, 2])) {
-
-
-                        $query_proyectomedios = "SELECT proyectomedios.*, usuarios.medio, proyecto.nombre 
-                                                    FROM proyectomedios
-                                                    LEFT JOIN usuarios ON usuarios.codigo = proyectomedios.idcodigo
-                                                    LEFT JOIN proyecto ON proyecto.id = proyectomedios.idproyecto
-                                                    WHERE proyectomedios.estatus = 1 AND proyecto.etapa = 3
-                                                    ORDER BY proyectomedios.id ASC
-                                                    ";
-
-                        // Ejecutar la consulta
-                        $query_run_proyectomedios = $con->query($query_proyectomedios);
-
-                        // Verificar si hay actividades pendientes
-                        if ($query_run_proyectomedios && $query_run_proyectomedios->num_rows > 0) {
-                            while ($proyectomedios = $query_run_proyectomedios->fetch_assoc()) {
-                    ?>
-                                <li style="width: 400px;padding:0px 15px;">
-                                    <a href="anteproyectos.php" style="color:#000;">
-                                        <div class="row">
-                                            <div class="col-3"><img style="width: 100%;border-radius:5px;height:75px;object-fit: cover;object-position: top;" src="<?php echo $proyectomedios['medio']; ?>" alt="Foto solara"></div>
-                                            <div class="col-9">
-                                                <small class="bg-info mb-1" style="text-transform: uppercase; font-size: 10px;color:#ffffff;border-radius:5px;padding:2px 10px;">Aviso anteproyectos</small>
-                                                <p><?php echo $proyectomedios['tipo']; ?> a bloques pendiente de aprobar, anteproyecto: <?php echo $proyectomedios['nombre']; ?></p>
-                                            </div>
-                                        </div>
-                                    </a>
-                                </li>
-                                <hr style="color: #fcfcfc;" class="dropdown-divider" />
-                    <?php
-                            }
-                        }
-                    }
-                    ?>
-
-                    <?php
-                    if (isset($_SESSION['rol']) && in_array($_SESSION['rol'], [1, 2])) {
-
-
-                        $query_proyectoboms = "SELECT proyectoboms.*, usuarios.medio, proyecto.nombre 
-                                                    FROM proyectoboms
-                                                    LEFT JOIN usuarios ON usuarios.codigo = proyectoboms.idcodigo
-                                                    LEFT JOIN proyecto ON proyecto.id = proyectoboms.idproyecto
-                                                    WHERE proyectoboms.estatus = 1
-                                                    ORDER BY proyectoboms.id ASC
-                                                    ";
-
-                        // Ejecutar la consulta
-                        $query_run_proyectoboms = $con->query($query_proyectoboms);
-
-                        // Verificar si hay actividades pendientes
-                        if ($query_run_proyectoboms && $query_run_proyectoboms->num_rows > 0) {
-                            while ($proyectoboms = $query_run_proyectoboms->fetch_assoc()) {
-                    ?>
-                                <li style="width: 400px;padding:0px 15px;">
-                                    <a href="anteproyectos.php" style="color:#000;">
-                                        <div class="row">
-                                            <div class="col-3"><img style="width: 100%;border-radius:5px;height:75px;object-fit: cover;object-position: top;" src="<?php echo $proyectoboms['medio']; ?>" alt="Foto solara"></div>
-                                            <div class="col-9">
-                                                <small class="mb-1" style="text-transform: uppercase; font-size: 10px;color:#ffffff;border-radius:5px;padding:2px 10px;background-color:#921cd6;">Aviso anteproyectos</small>
-                                                <p>BOM <?php echo $proyectoboms['tipo']; ?> pendiente de aprobar, anteproyecto: <?php echo $proyectoboms['nombre']; ?></p>
-                                            </div>
-                                        </div>
-                                    </a>
-                                </li>
-                                <hr style="color: #fcfcfc;" class="dropdown-divider" />
-                    <?php
-                            }
-                        }
-                    }
-                    ?>
-
-                    <?php
-                    if (isset($_SESSION['rol']) && in_array($_SESSION['rol'], [1, 2, 5, 9, 13]) && count($proyectosDesactualizados) > 0) {
-                        foreach ($proyectosDesactualizados as $proyecto) {
-                            // Si el rol es 1 o 2, siempre mostrar el <li>
-                            if (in_array($_SESSION['rol'], [1, 2])) {
-                    ?>
-                                <li style="width: 400px;padding:0px 15px;">
-                                    <a href="dashboard.php?proyecto_id=<?php echo htmlspecialchars($proyecto['id']); ?>" style="color:#000;">
-                                        <div class="row">
-                                            <div class="col-3">
-                                                <img style="width: 100%;border-radius:5px;height:75px;object-fit: cover;object-position: top;" src="images/ics.png" alt="Foto perfil">
-                                            </div>
-                                            <div class="col-9">
-                                                <small class="bg-warning mb-1" style="text-transform: uppercase; font-size: 10px;color:#ffffff;border-radius:5px;padding:2px 10px;">Aviso proyectos
-                                                </small>
-                                                <p>Etapa desactualizada en el proyecto: <?php echo htmlspecialchars($proyecto['nombre']); ?>, actualiza a "Construcción del equipo."</p>
-                                            </div>
-                                        </div>
-                                    </a>
-                                </li>
-                                <hr style="color: #fcfcfc;" class="dropdown-divider" />
-                                <?php
-                            } else {
-                                // Obtener el código de operador de la sesión
-                                $codigoOperador = $_SESSION['codigo'];
-
-                                // Consulta para verificar si el usuario es encargado del proyecto
-                                $queryEncargado = "SELECT COUNT(*) as isEncargado FROM encargadoproyecto 
-                               WHERE idProyecto = " . $proyecto['id'] . " 
-                               AND codigooperador = '$codigoOperador'";
-
-                                // Ejecutar la consulta
-                                $resultEncargado = mysqli_query($con, $queryEncargado);
-
-                                // Verificar si la consulta fue exitosa
-                                if ($resultEncargado) {
-                                    $dataEncargado = mysqli_fetch_assoc($resultEncargado);
-
-                                    // Si el usuario es encargado, mostrar el <li>
-                                    if ($dataEncargado['isEncargado'] > 0) {
-                                ?>
-                                        <li style="width: 400px;padding:0px 15px;">
-                                            <a href="dashboard.php?proyecto_id=<?php echo htmlspecialchars($proyecto['id']); ?>" style="color:#000;">
-                                                <div class="row">
-                                                    <div class="col-3">
-                                                        <img style="width: 100%;border-radius:5px;height:75px;object-fit: cover;object-position: top;" src="images/ics.png" alt="Foto perfil">
-                                                    </div>
-                                                    <div class="col-9">
-                                                        <small class="bg-warning mb-1" style="text-transform: uppercase; font-size: 10px;color:#ffffff;border-radius:5px;padding:2px 10px;">Aviso proyectos
-                                                        </small>
-                                                        <p>Etapa desactualizada en el proyecto: <?php echo htmlspecialchars($proyecto['nombre']); ?>, actualiza a "Construcción del equipo."</p>
-                                                    </div>
-                                                </div>
-                                            </a>
-                                        </li>
-                                        <hr style="color: #fcfcfc;" class="dropdown-divider" />
-                    <?php
-                                    }
-                                } else {
-                                    echo "Error al verificar si es encargado: " . mysqli_error($con);
-                                }
-                            }
-                        }
-                    }
-                    ?>
-
-
-                    <?php
-                    if (isset($_SESSION['rol']) && in_array($_SESSION['rol'], [1, 2, 5, 9, 13])) {
-                        // Obtener el código del operador desde la sesión
-                        $codigoOperador = $_SESSION['codigo'];
-                        $rolUsuario = $_SESSION['rol'];
-
-                        // Consulta para roles 1 y 2, o si el usuario es encargado
-                        if (in_array($rolUsuario, [1, 2])) {
-                            // Si el rol es 1 o 2, contar todos los proyectos que cumplan las condiciones
-                            $queryIniciales = "SELECT p.id, p.nombre 
-                           FROM proyecto p 
-                           WHERE p.etapa = 13
-                           AND (SELECT COUNT(*) FROM plano WHERE idproyecto = p.id AND estatusplano != 0) = 0
-                           AND (SELECT COUNT(*) FROM diagrama WHERE idproyecto = p.id AND estatusplano != 0) = 0
-                           GROUP BY p.id, p.nombre";
-                        } else {
-                            // Si no es rol 1 o 2, solo proyectos donde el operador sea encargado
-                            $queryIniciales = "SELECT p.id, p.nombre 
-                           FROM proyecto p
-                           LEFT JOIN encargadoproyecto ep ON p.id = ep.idProyecto
-                           WHERE p.etapa = 13
-                           AND (SELECT COUNT(*) FROM plano WHERE idproyecto = p.id AND estatusplano != 0) = 0
-                           AND (SELECT COUNT(*) FROM diagrama WHERE idproyecto = p.id AND estatusplano != 0) = 0
-                           AND ep.codigooperador = '$codigoOperador'
-                           GROUP BY p.id, p.nombre";
-                        }
-
-                        // Ejecutar la consulta
-                        $resultado = $con->query($queryIniciales);
-
-                        // Verificar si hay resultados
-                        if ($resultado->num_rows > 0) {
-                            // Recorre los proyectos que cumplen con la condición
-                            while ($proyecto = $resultado->fetch_assoc()) {
-                    ?>
-                                <li style="width: 400px;padding:0px 15px;">
-                                    <a href="dashboard.php?internas_id=<?php echo htmlspecialchars($proyecto['id']); ?>" style="color:#000;">
-                                        <div class="row">
-                                            <div class="col-3">
-                                                <img style="width: 100%;border-radius:5px;height:75px;object-fit: cover;object-position: top;" src="images/ics.png" alt="Foto perfil">
-                                            </div>
-                                            <div class="col-9">
-                                                <small class="bg-warning mb-1" style="text-transform: uppercase; font-size: 10px;color:#ffffff;border-radius:5px;padding:2px 10px;">Aviso proyectos
-                                                </small>
-                                                <p>Etapa desactualizada en el proyecto: <?php echo htmlspecialchars($proyecto['nombre']); ?>, actualiza a "Pruebas internas iniciales"</p>
-                                            </div>
-                                        </div>
-                                    </a>
-                                </li>
-                                <hr style="color: #fcfcfc;" class="dropdown-divider" />
-                    <?php
-                            }
-                        }
-                    }
-                    ?>
-
-                    <?php
-                    if (isset($_SESSION['rol']) && in_array($_SESSION['rol'], [5, 9, 13])) {
-
-
-                        $query = "SELECT ingenieria.id, ingenieria.nombreplano, usuarios.medio
-                        FROM ingenieria
-                        JOIN proyecto ON ingenieria.idproyecto = proyecto.id
-                        JOIN asignacioningenieria ON asignacioningenieria.idplano = ingenieria.id
-                        JOIN usuarios ON asignacioningenieria.codigooperador = usuarios.codigo
-                        WHERE asignacioningenieria.codigooperador = $codigo
-                        AND ingenieria.estatusplano = 1
-                        ORDER BY ingenieria.prioridad ASC";
-
-                        // Ejecutar la consulta
-                        $query_run_ingenieria = $con->query($query);
-
-                        // Verificar si hay actividades pendientes
-                        if ($query_run_ingenieria && $query_run_ingenieria->num_rows > 0) {
-                            while ($ingenieria = $query_run_ingenieria->fetch_assoc()) {
-                    ?>
-                                <li style="width: 400px;padding:0px 15px;">
-                                    <a href="ingenieria.php" style="color:#000;">
-                                        <div class="row">
-                                            <div class="col-3"><img style="width: 100%;border-radius:5px;height:75px;object-fit: cover;object-position: top;" src="<?php echo $ingenieria['medio']; ?>" alt="Foto solara"></div>
-                                            <div class="col-9">
-                                                <small class="bg-dark mb-1" style="text-transform: uppercase; font-size: 10px;color:#ffffff;border-radius:5px;padding:2px 10px;">Aviso ingeniería</small>
-                                                <p>Actividad de ingeniería pendiente: <?php echo $ingenieria['nombreplano']; ?></p>
-                                            </div>
-                                        </div>
-                                    </a>
-                                </li>
-                                <hr style="color: #fcfcfc;" class="dropdown-divider" />
-                    <?php
-                            }
-                        }
-                    }
-                    ?>
-
-                    <?php
-                    if (isset($_SESSION['rol']) && in_array($_SESSION['rol'], [5, 9, 13])) {
-
-
-                        $sqlagenda = "SELECT proyecto.id, proyecto.nombre, proyecto.etapa, proyecto.estatus, usuarios.medio
-                        FROM proyecto
-                        JOIN encargadoproyecto ON proyecto.id = encargadoproyecto.idproyecto
-                        LEFT JOIN usuarios ON usuarios.codigo = $codigo
-                        WHERE (proyecto.etapa = 2)
-                        AND (proyecto.estatus = 2 OR proyecto.estatus = 1)
-                        AND encargadoproyecto.codigooperador = $codigo;";
-                        $resultagenda = mysqli_query($con, $sqlagenda);
-
-                        // Verificar si hay actividades pendientes
-                        if ($resultagenda && $resultagenda->num_rows > 0) {
-                            while ($ingenieria = $resultagenda->fetch_assoc()) {
-                    ?>
-                                <li style="width: 400px;padding:0px 15px;">
-                                    <a href="anteproyectos.php" style="color:#000;">
-                                        <div class="row">
-                                            <div class="col-3"><img style="width: 100%;border-radius:5px;height:75px;object-fit: cover;object-position: top;" src="<?php echo $ingenieria['medio']; ?>" alt="Foto solara"></div>
-                                            <div class="col-9">
-                                                <small class="bg-info mb-1" style="text-transform: uppercase; font-size: 10px;color:#ffffff;border-radius:5px;padding:2px 10px;">Aviso anteproyectos</small>
-                                                <p>Agenda la visita para: <?php echo $ingenieria['nombre']; ?></p>
-                                            </div>
-                                        </div>
-                                    </a>
-                                </li>
-                                <hr style="color: #fcfcfc;" class="dropdown-divider" />
-                    <?php
-                            }
-                        }
-                    }
-                    ?>
-
-
-                    <?php
-                    if (isset($_SESSION['rol']) && in_array($_SESSION['rol'], [5, 9, 13])) {
-
-
-                        //Numero de anteproyecto con estatus carga diagrama diseño bloques ingeniero
-                        $sqlmediosing = "SELECT p.id, p.nombre, p.etapa, p.estatus, u.medio 
-                                        FROM proyecto p
-                                        JOIN encargadoproyecto ep ON p.id = ep.idproyecto 
-                                        LEFT JOIN usuarios u ON u.codigo = $codigoOperador
-                                        WHERE p.etapa IN (3)
-                                        AND p.estatus IN (1, 2)
-                                        AND ep.codigooperador = $codigo
-                                        AND p.id NOT IN (
-                                            SELECT idproyecto 
-                                            FROM proyectomedios 
-                                            WHERE estatus IN (1, 3) AND idcodigo = $codigo
-                                        )";
-
-                        $resultmediosing = mysqli_query($con, $sqlmediosing);
-
-                        // Verificar si hay actividades pendientes
-                        if ($resultmediosing && $resultmediosing->num_rows > 0) {
-                            while ($ingenieria = $resultmediosing->fetch_assoc()) {
-                    ?>
-                                <li style="width: 400px;padding:0px 15px;">
-                                    <a href="anteproyectos.php" style="color:#000;">
-                                        <div class="row">
-                                            <div class="col-3"><img style="width: 100%;border-radius:5px;height:75px;object-fit: cover;object-position: top;" src="<?php echo $ingenieria['medio']; ?>" alt="Foto solara"></div>
-                                            <div class="col-9">
-                                                <small class="bg-info mb-1" style="text-transform: uppercase; font-size: 10px;color:#ffffff;border-radius:5px;padding:2px 10px;">Aviso anteproyectos</small>
-                                                <p>Carga el Diseño/Diagrama a bloques para el anteproyecto: <?php echo $ingenieria['nombre']; ?></p>
-                                            </div>
-                                        </div>
-                                    </a>
-                                </li>
-                                <hr style="color: #fcfcfc;" class="dropdown-divider" />
-                    <?php
-                            }
-                        }
-                    }
-                    ?>
-
-                    <?php
-                    if (isset($_SESSION['rol']) && in_array($_SESSION['rol'], [5, 9, 13])) {
-
-
-                        //Anteproyecto con estatus carga bom ingeniero
-                        $sqlboming = "SELECT p.id, p.nombre, p.etapa, p.estatus, u.medio 
-                                        FROM proyecto p
-                                        JOIN encargadoproyecto ep ON p.id = ep.idproyecto 
-                                        LEFT JOIN usuarios u ON u.codigo = $codigoOperador
-                                        WHERE p.etapa IN (4)
-                                        AND p.estatus IN (1, 2)
-                                        AND ep.codigooperador = $codigo
-                                        AND p.id NOT IN (
-                                            SELECT idproyecto 
-                                            FROM proyectoboms 
-                                            WHERE estatus IN (1, 3) AND idcodigo = $codigo
-                                        )";
-
-                        $resultboming = mysqli_query($con, $sqlboming);
-
-                        if ($resultboming && $resultboming->num_rows > 0) {
-                            while ($ingenieria = $resultboming->fetch_assoc()) {
-                    ?>
-                                <li style="width: 400px;padding:0px 15px;">
-                                    <a href="anteproyectos.php" style="color:#000;">
-                                        <div class="row">
-                                            <div class="col-3"><img style="width: 100%;border-radius:5px;height:75px;object-fit: cover;object-position: top;" src="<?php echo $ingenieria['medio']; ?>" alt="Foto solara"></div>
-                                            <div class="col-9">
-                                                <small class="bg-info mb-1" style="text-transform: uppercase; font-size: 10px;color:#ffffff;border-radius:5px;padding:2px 10px;">Aviso anteproyectos</small>
-                                                <p>Carga el BOM Diseño/Control para el anteproyecto: <?php echo $ingenieria['nombre']; ?></p>
-                                            </div>
-                                        </div>
-                                    </a>
-                                </li>
-                                <hr style="color: #fcfcfc;" class="dropdown-divider" />
-                    <?php
-                            }
-                        }
-                    }
-                    ?>
-
-                </ul>
-
+                <a class="nav-link sn-bell-btn" id="snBellBtn" href="#" role="button" data-bs-toggle="dropdown" data-bs-auto-close="outside" aria-expanded="false" title="Centro de notificaciones">
+                    <i class="bi bi-bell-fill"></i>
+                    <span class="sn-badge" id="snBellBadge" style="display:none;">0</span>
+                </a>
+
+                <div class="dropdown-menu dropdown-menu-end sn-dropdown" id="snDropdownPanel" aria-labelledby="snBellBtn">
+                    <div class="sn-header">
+                        <div>
+                            <h6 class="sn-header-title">
+                                <i class="bi bi-bell-fill text-warning"></i>
+                                Centro de notificaciones
+                            </h6>
+                            <div class="sn-header-sub" id="snHeaderSub">Sincronizando...</div>
+                        </div>
+                        <div class="sn-header-actions">
+                            <button type="button" class="sn-icon-btn" id="snMarkAllBtn" title="Marcar visibles como vistas en esta sesión" style="display:none;">
+                                <i class="bi bi-check2-all"></i> Vistas
+                            </button>
+                            <button type="button" class="sn-icon-btn" id="snRefreshBtn" title="Actualizar ahora">
+                                <i class="bi bi-arrow-clockwise"></i>
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="sn-inline-feedback" id="snInlineFeedback"></div>
+
+                    <div class="sn-controls">
+                        <div id="snSearchWrap" style="display:none;">
+                            <input type="search" id="snSearchInput" class="sn-search-input" placeholder="Filtrar alertas por proyecto, persona o tipo...">
+                        </div>
+                        <div class="sn-tabs" id="snTabs"></div>
+                    </div>
+
+                    <div class="sn-list" id="snList">
+                        <div class="sn-empty">
+                            <i class="bi bi-arrow-repeat sn-spin fs-4 d-block mb-2"></i>
+                            Cargando notificaciones...
+                        </div>
+                    </div>
+
+                    <div class="sn-footer">
+                        <button type="button" class="btn btn-link btn-sm p-0 text-decoration-none text-secondary" id="snToggleHiddenBtn" style="display:none;font-size:0.75rem;"></button>
+                        <a href="dashboard.php" class="ms-auto">Ir al Dashboard <i class="bi bi-arrow-right-short"></i></a>
+                    </div>
+                </div>
             </li>
+
             <li class="m-1">
                 <button type="button" style="color:#fff;padding:6px 7px;border-radius:5px;max-height:30px;" class="btn nav-link btn-primary" name="save" data-bs-toggle="modal" data-bs-target="#exampleModalMensaje">
                     <i style="max-height:30px;" class="bi bi-chat-left-dots-fill"></i>
@@ -755,16 +93,6 @@ if (isset($_POST['save'])) {
                     <i class="bi bi-box-arrow-right"></i> Salir
                 </a>
             </li>
-            <!-- <li class="nav-item dropdown m-1">
-                <a style="background-color:#363636;padding:3px 7px;border-radius:5px;" class="nav-link dropdown-toggle" id="navbarDropdown" href="#" role="button" data-bs-toggle="dropdown" aria-expanded="false">
-                    <i class="bi bi-person-fill"></i>
-                </a>
-                <ul class="dropdown-menu dropdown-menu-end" aria-labelledby="navbarDropdown">
-                    <li><a class="dropdown-item" href="soporte.php">Soporte</a></li>
-                    <hr class="dropdown-divider" />
-                    <li><a class="dropdown-item" href="logout.php">Salir</a></li>
-                </ul>
-            </li> -->
         </ul>
     </nav>
     <div id="layoutSidenav">
@@ -813,7 +141,6 @@ if (isset($_POST['save'])) {
 
                         <?php
                         if (isset($_SESSION['rol']) && in_array($_SESSION['rol'], [1, 2, 3, 5, 9, 13])) {
-                            // Mostrar el enlace HTML solo si la condición se cumple
                             echo '<a class="nav-link collapsed" href="#" data-bs-toggle="collapse" data-bs-target="#collapseProjects" aria-expanded="false" aria-controls="collapseProjects">
                             <div class="sb-nav-link-icon"><i class="bi bi-shield-fill-check"></i></div>
                             Proyectos
@@ -824,9 +151,7 @@ if (isset($_POST['save'])) {
                         <div class="collapse" id="collapseProjects" aria-labelledby="headingOne" data-bs-parent="#sidenavAccordion">
                             <nav class="sb-sidenav-menu-nested nav">
                                 <?php
-                                // Verificar si existe la sesión 'rol' y si el valor es 1, 2, 3 o 7
                                 if (isset($_SESSION['rol']) && in_array($_SESSION['rol'], [1, 2, 5, 9, 13])) {
-                                    // Mostrar el enlace HTML solo si la condición se cumple
                                     echo '<a class="nav-link" href="anteproyectos.php">Anteproyectos</a>
                                     <a class="nav-link" href="proyectos.php">Proyectos</a>
                                     <a class="nav-link" href="ingenieria.php">Ingeniería</a>';
@@ -837,7 +162,6 @@ if (isset($_POST['save'])) {
 
                         <?php
                         if (isset($_SESSION['rol']) && in_array($_SESSION['rol'], [1, 2, 3, 4, 5, 8, 9, 13])) {
-                            // Mostrar el enlace HTML solo si la condición se cumple
                             echo '<a class="nav-link collapsed" href="#" data-bs-toggle="collapse" data-bs-target="#collapseLayouts" aria-expanded="false" aria-controls="collapseLayouts">
                             <div class="sb-nav-link-icon"><i class="bi bi-shield-fill-check"></i></div>
                             Procesos
@@ -848,21 +172,16 @@ if (isset($_POST['save'])) {
                         <div class="collapse" id="collapseLayouts" aria-labelledby="headingOne" data-bs-parent="#sidenavAccordion">
                             <nav class="sb-sidenav-menu-nested nav">
                                 <?php
-                                // Verificar si existe la sesión 'rol' y si el valor es 1, 2, 3 o 7
                                 if (isset($_SESSION['rol']) && in_array($_SESSION['rol'], [1, 2, 8, 5, 9, 13])) {
-                                    // Mostrar el enlace HTML solo si la condición se cumple
                                     echo '<a class="nav-link" href="maquinados.php">Maquinados</a>';
                                 }
                                 if (isset($_SESSION['rol']) && in_array($_SESSION['rol'], [1, 2, 4, 5, 9, 13])) {
-                                    // Mostrar el enlace HTML solo si la condición se cumple
                                     echo '<a class="nav-link" href="ensamble.php">Ensamble</a>';
                                 }
                                 if (isset($_SESSION['rol']) && in_array($_SESSION['rol'], [1, 2, 5, 9, 13])) {
-                                    // Mostrar el enlace HTML solo si la condición se cumple
                                     echo '<a class="nav-link" href="bom.php">BOM</a>';
                                 }
                                 if (isset($_SESSION['rol']) && in_array($_SESSION['rol'], [1, 2, 5, 9, 10, 13])) {
-                                    // Mostrar el enlace HTML solo si la condición se cumple
                                     echo '<a class="nav-link" href="estadisticas.php">Estadisticas</a>';
                                 }
                                 ?>
@@ -899,7 +218,6 @@ if (isset($_POST['save'])) {
                         <div class="sb-sidenav-menu-heading">Panel de control</div>
                         <?php
                         if (isset($_SESSION['rol']) && in_array($_SESSION['rol'], [1, 2])) {
-                            // Mostrar el enlace HTML solo si la condición se cumple
                             echo '<a class="nav-link" href="motivos.php">
                             <div class="sb-nav-link-icon"><i class="bi bi-sign-stop"></i></div>
                             Motivos
@@ -921,10 +239,10 @@ if (isset($_POST['save'])) {
                 <div class="sb-sidenav-footer">
                     <?php
                     if (isset($_SESSION['codigo'])) {
-                        $registro_id = $_SESSION['codigo'];
+                        $registro_id = mysqli_real_escape_string($con, (string)$_SESSION['codigo']);
                         $query = "SELECT usuarios.medio, usuarios.nombre, usuarios.apellidop, usuarios.apellidom, usuarios.rol FROM usuarios WHERE codigo='$registro_id' AND estatus = 1";
                         $query_run = mysqli_query($con, $query);
-                        if (mysqli_num_rows($query_run) > 0) {
+                        if ($query_run && mysqli_num_rows($query_run) > 0) {
                             $registro = mysqli_fetch_array($query_run);
                     ?>
                             <div class="row">
@@ -995,13 +313,14 @@ if (isset($_POST['save'])) {
 
                             <div class="form-check col-12 mt-3 m-3" id="usuariosContainer">
                                 <?php
-                                $query = "SELECT usuarios.codigo, usuarios.rol, usuarios.estatus, usuarios.nombre, usuarios.apellidop, usuarios.apellidom FROM usuarios WHERE codigo <> $codigo AND rol <> 12 AND estatus = 1";
+                                $codigoSidenav = mysqli_real_escape_string($con, (string)($_SESSION['codigo'] ?? ''));
+                                $query = "SELECT usuarios.codigo, usuarios.rol, usuarios.estatus, usuarios.nombre, usuarios.apellidop, usuarios.apellidom FROM usuarios WHERE codigo <> '$codigoSidenav' AND rol <> 12 AND estatus = 1";
                                 $result = mysqli_query($con, $query);
 
-                                if (mysqli_num_rows($result) > 0) {
+                                if ($result && mysqli_num_rows($result) > 0) {
                                     while ($usuario = mysqli_fetch_assoc($result)) {
-                                        $nombreCompleto = $usuario['nombre'] . " " . $usuario['apellidop'] . " " . $usuario['apellidom'];
-                                        $idUsuario = $usuario['codigo'];
+                                        $nombreCompleto = e($usuario['nombre'] . " " . $usuario['apellidop'] . " " . $usuario['apellidom']);
+                                        $idUsuario = e($usuario['codigo']);
 
                                         echo "<input class='form-check-input' type='checkbox' id='codigooperador_$idUsuario' name='codigooperador[]' value='$idUsuario'>";
                                         echo "<label class='form-check-label' for='codigooperador_$idUsuario'>$nombreCompleto</label><br>";
@@ -1016,22 +335,19 @@ if (isset($_POST['save'])) {
                             $query = "SELECT m.mensaje, m.fecha, m.hora, u.nombre, u.apellidop 
                              FROM mensajes m
                              INNER JOIN usuarios u ON m.idcodigo = u.codigo
-                             WHERE m.emisor = '$codigo'
+                             WHERE m.emisor = '$codigoSidenav'
                              ORDER BY m.fecha DESC, m.hora DESC LIMIT 20";
 
-                            // Ejecutar la consulta
                             $query_run = mysqli_query($con, $query);
 
-                            if (mysqli_num_rows($query_run) > 0) {
-                                // Mostrar cada mensaje con el nombre del receptor
+                            if ($query_run && mysqli_num_rows($query_run) > 0) {
                                 while ($row = mysqli_fetch_assoc($query_run)) {
-                                    $mensaje = $row['mensaje'];
-                                    $nombre_receptor = $row['nombre'];
-                                    $apellido_receptor = $row['apellidop'];
-                                    $fecha = $row['fecha'];
-                                    $hora = $row['hora'];
+                                    $mensaje = e($row['mensaje']);
+                                    $nombre_receptor = e($row['nombre']);
+                                    $apellido_receptor = e($row['apellidop']);
+                                    $fecha = e($row['fecha']);
+                                    $hora = e($row['hora']);
 
-                                    // Mostrar mensaje en un <p> junto con el nombre y apellido del receptor
                                     echo "<p><strong>Enviado a:</strong> $nombre_receptor $apellido_receptor <br><strong>Mensaje:</strong> $mensaje <br><strong>Fecha:</strong> $fecha <br><strong>Hora:</strong> $hora</p><hr>";
                                 }
                             } else {
@@ -1054,3 +370,4 @@ if (isset($_POST['save'])) {
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jquery/3.7.1/jquery.min.js"></script>
 <script src="js/sidenav.js"></script>
+<script src="js/notificaciones.js?v=1"></script>

@@ -7,19 +7,32 @@ $codigoUsuario = (string)($_SESSION['codigo'] ?? '');
 $rolUsuario    = (int)($_SESSION['rol'] ?? 0);
 $esAdminOGerencia = in_array($rolUsuario, [1, 2], true);
 
-// Deep-link desde notificaciones de sidenav.php (?proyecto_id= / ?internas_id=)
+// Deep-link desde notificaciones (?proyecto_id= / ?internas_id= / ?focus_id= / ?filter=)
 $deepLink = null;
 if (isset($_GET['proyecto_id'])) {
     $deepLink = [
-        'id'      => (int)$_GET['proyecto_id'],
-        'etapa'   => 13,
-        'mensaje' => 'Actualiza la etapa a "Construcción del equipo"',
+        'id'         => (int)$_GET['proyecto_id'],
+        'etapa'      => 13,
+        'openStages' => true,
+        'mensaje'    => 'Actualiza la etapa a "Construcción del equipo"',
     ];
 } elseif (isset($_GET['internas_id'])) {
     $deepLink = [
-        'id'      => (int)$_GET['internas_id'],
-        'etapa'   => 14,
-        'mensaje' => 'Actualiza la etapa a "Pruebas internas iniciales"',
+        'id'         => (int)$_GET['internas_id'],
+        'etapa'      => 14,
+        'openStages' => true,
+        'mensaje'    => 'Actualiza la etapa a "Pruebas internas iniciales"',
+    ];
+} elseif (isset($_GET['focus_id'])) {
+    $deepLink = [
+        'id'         => (int)$_GET['focus_id'],
+        'etapa'      => null,
+        'openStages' => !empty($_GET['open_stages']),
+        'mensaje'    => !empty($_GET['open_stages']) ? 'Selecciona la etapa actual de este proyecto' : '',
+    ];
+} elseif (isset($_GET['filter']) && in_array($_GET['filter'], ['todos', 'alertas', 'mios', 'construccion', 'vencidos'], true)) {
+    $deepLink = [
+        'filter' => (string)$_GET['filter'],
     ];
 }
 
