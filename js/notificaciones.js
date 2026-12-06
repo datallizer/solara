@@ -180,11 +180,11 @@
     // Filtrado y Renderizado
     // -------------------------------------------------------------------------
     function getActiveItems() {
-        return state.items.filter(it => state.showHidden || !state.dismissed.has(it.id));
+        return state.items.filter(it => it.noDescartable || state.showHidden || !state.dismissed.has(it.id));
     }
 
     function getUnreadItems() {
-        return state.items.filter(it => !state.dismissed.has(it.id));
+        return state.items.filter(it => it.noDescartable || !state.dismissed.has(it.id));
     }
 
     function getFilteredItems() {
@@ -203,11 +203,20 @@
 
     function renderBadge() {
         const badge = document.getElementById('snBellBadge');
+        const bellBtn = document.getElementById('snBellBtn');
         if (!badge) return;
 
         const unread = getUnreadItems();
         const unreadCount = unread.length;
         const unreadCrit = unread.filter(i => i.prioridad === 'critica').length;
+        const hasEmergencia = unread.some(i => Boolean(i.emergencia));
+
+        if (bellBtn) {
+            bellBtn.classList.toggle('sn-bell-emergencia', hasEmergencia);
+            bellBtn.title = hasEmergencia
+                ? 'ALERTA CRÍTICA: Sensor biométrico desconectado o sin registro de asistencia'
+                : 'Centro de notificaciones';
+        }
 
         if (unreadCount === 0) {
             badge.style.display = 'none';
@@ -314,7 +323,8 @@
         }
 
         listEl.innerHTML = filtered.map(it => {
-            const isHidden = state.dismissed.has(it.id);
+            const isHidden = !it.noDescartable && state.dismissed.has(it.id);
+            const isEmergencia = Boolean(it.emergencia);
             const color = esc(it.badgeColor || 'primary');
             const icon = esc(it.icono || 'bi-bell-fill');
 
@@ -333,14 +343,21 @@
 
             const dismissTitle = isHidden ? 'Restaurar notificación' : 'Marcar como vista en esta sesión';
             const dismissIcon = isHidden ? 'bi-arrow-counterclockwise' : 'bi-check2';
+            const dismissBtnHtml = it.noDescartable
+                ? ''
+                : `<button type="button" class="sn-dismiss-btn" data-sn-toggle-dismiss="${esc(it.id)}" title="${dismissTitle}">
+                       <i class="bi ${dismissIcon}"></i>
+                   </button>`;
 
             return `
-                <div class="sn-item prio-${esc(it.prioridad)} ${isHidden ? 'sn-is-hidden' : ''}" data-sn-id="${esc(it.id)}">
+                <div class="sn-item prio-${esc(it.prioridad)} ${isEmergencia ? 'prio-emergencia' : ''} ${isHidden ? 'sn-is-hidden' : ''}" data-sn-id="${esc(it.id)}">
                     <div class="sn-media">${mediaHtml}</div>
                     <div class="sn-body">
                         <div class="sn-meta-top">
                             <span class="sn-tag c-${color}">${esc(it.etiqueta)}</span>
-                            ${it.prioridad === 'critica' ? '<span class="sn-prio-dot"><i class="bi bi-exclamation-circle-fill me-1"></i>Prioritaria</span>' : ''}
+                            ${isEmergencia
+                                ? '<span class="sn-prio-dot"><i class="bi bi-shield-exclamation me-1"></i>MÁXIMA PRIORIDAD</span>'
+                                : (it.prioridad === 'critica' ? '<span class="sn-prio-dot"><i class="bi bi-exclamation-circle-fill me-1"></i>Prioritaria</span>' : '')}
                         </div>
                         <a href="${esc(it.url)}" class="sn-item-link">
                             <p class="sn-item-title">${esc(it.titulo)}</p>
@@ -348,9 +365,7 @@
                         </a>
                         ${quickActionHtml}
                     </div>
-                    <button type="button" class="sn-dismiss-btn" data-sn-toggle-dismiss="${esc(it.id)}" title="${dismissTitle}">
-                        <i class="bi ${dismissIcon}"></i>
-                    </button>
+                    ${dismissBtnHtml}
                 </div>
             `;
         }).join('');
@@ -422,7 +437,9 @@
         if (markAllBtn) {
             markAllBtn.addEventListener('click', (e) => {
                 e.stopPropagation();
-                getFilteredItems().forEach(it => state.dismissed.add(it.id));
+                getFilteredItems().forEach(it => {
+                    if (!it.noDescartable) state.dismissed.add(it.id);
+                });
                 saveDismissed();
                 renderAll();
             });

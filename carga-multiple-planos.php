@@ -81,7 +81,6 @@ if (!empty($messageWarning) || !empty($message)) {
 
 <body class="sb-nav-fixed">
     <?php include 'sidenav.php'; ?>
-    <?php include 'mensajes.php'; ?>
     <?php include 'modales.php'; ?>
     <div id="layoutSidenav">
         <div id="layoutSidenav_content">

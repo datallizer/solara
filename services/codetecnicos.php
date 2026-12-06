@@ -35,18 +35,6 @@ if (isset($_POST['control'])) {
         if ($stmtPlano) {
             mysqli_stmt_bind_param($stmtPlano, 'ii', $idplano, $codigoOperador);
             mysqli_stmt_execute($stmtPlano);
-
-            $fecha_actual = date("Y-m-d"); // Obtener fecha actual en formato Año-Mes-Día
-            $hora_actual = date("H:i"); // Obtener hora actual en formato Hora:Minutos:Segundos
-            $mensaje = 'Tienes un nuevo ensamble asignado';
-
-            $idcodigo = $codigoOperador;
-
-            $emisor = $_SESSION['codigo'];
-            $estatus = '1';
-
-            $querymensajes = "INSERT INTO mensajes (mensaje, idcodigo, emisor, fecha, hora, estatus) VALUES ('$mensaje', '$idcodigo', '$emisor', '$fecha_actual', '$hora_actual', '$estatus')";
-            $querymensajes_run = mysqli_query($con, $querymensajes);
         } else {
             $_SESSION['message'] = "Error al asignar técnico en control al proyecto, contacte a soporte";
             header("Location: ../ensamble.php");
@@ -68,18 +56,6 @@ if (isset($_POST['plano'])) {
         if ($stmtPlano) {
             mysqli_stmt_bind_param($stmtPlano, 'ii', $idplano, $codigoOperador);
             mysqli_stmt_execute($stmtPlano);
-
-            $fecha_actual = date("Y-m-d"); // Obtener fecha actual en formato Año-Mes-Día
-            $hora_actual = date("H:i"); // Obtener hora actual en formato Hora:Minutos:Segundos
-            $mensaje = 'Tienes un nuevo maquinado asignado';
-
-            $idcodigo = $codigoOperador;
-
-            $emisor = $_SESSION['codigo'];
-            $estatus = '1';
-
-            $querymensajes = "INSERT INTO mensajes (mensaje, idcodigo, emisor, fecha, hora, estatus) VALUES ('$mensaje', '$idcodigo', '$emisor', '$fecha_actual', '$hora_actual', '$estatus')";
-            $querymensajes_run = mysqli_query($con, $querymensajes);
         } else {
             $_SESSION['message'] = "Error al asignar operador(es) a maquinado, contacte a soporte";
             header("Location: ../maquinados.php");
@@ -101,18 +77,6 @@ if (isset($_POST['ingeniero'])) {
         if ($stmtPlano) {
             mysqli_stmt_bind_param($stmtPlano, 'ii', $idplano, $codigoOperador);
             mysqli_stmt_execute($stmtPlano);
-
-            $fecha_actual = date("Y-m-d"); // Obtener fecha actual en formato Año-Mes-Día
-            $hora_actual = date("H:i"); // Obtener hora actual en formato Hora:Minutos:Segundos
-            $mensaje = 'Tienes una nueva actividad de ingeniería';
-
-            $idcodigo = $codigoOperador;
-
-            $emisor = $_SESSION['codigo'];
-            $estatus = '1';
-
-            $querymensajes = "INSERT INTO mensajes (mensaje, idcodigo, emisor, fecha, hora, estatus) VALUES ('$mensaje', '$idcodigo', '$emisor', '$fecha_actual', '$hora_actual', '$estatus')";
-            $querymensajes_run = mysqli_query($con, $querymensajes);
         } else {
             $_SESSION['message'] = "Error al asignar la actividad, contacte a soporte";
             header("Location: ../ingenieria.php");
@@ -145,18 +109,6 @@ if (isset($_POST['proyecto'])) {
         if ($stmtPlano) {
             mysqli_stmt_bind_param($stmtPlano, 'ii', $idproyecto, $codigoOperador);
             mysqli_stmt_execute($stmtPlano);
-
-            $fecha_actual = date("Y-m-d"); // Obtener fecha actual en formato Año-Mes-Día
-            $hora_actual = date("H:i"); // Obtener hora actual en formato Hora:Minutos:Segundos
-            $mensaje = 'Tienes un nuevo proyecto asignado ' . $nombre;
-
-            $idcodigo = $codigoOperador;
-
-            $emisor = $_SESSION['codigo'];
-            $estatus = '1';
-
-            $querymensajes = "INSERT INTO mensajes (mensaje, idcodigo, emisor, fecha, hora, estatus) VALUES ('$mensaje', '$idcodigo', '$emisor', '$fecha_actual', '$hora_actual', '$estatus')";
-            $querymensajes_run = mysqli_query($con, $querymensajes);
         } else {
             $_SESSION['message'] = "Error al asignar encargado(s) de proyecto, contacte a soporte";
             header("Location: ../proyectos.php");

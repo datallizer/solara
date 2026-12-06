@@ -33,6 +33,78 @@ function solara_obtener_notificaciones(mysqli $con, int $rolUsuario, string $cod
     $esAdminOGerencia = in_array($rolUsuario, [1, 2], true);
 
     // =========================================================================
+    // 0. [MÁXIMA PRIORIDAD #1] Estado en vivo del Lector Biométrico de Asistencia
+    // =========================================================================
+    $bioAlertaTitulo  = '';
+    $bioAlertaMensaje = '';
+    $bioAlertaId      = 'emergencia-biometrico-offline';
+
+    $sqlBio = "SELECT valor, updated_at, TIMESTAMPDIFF(SECOND, updated_at, NOW()) AS segs
+               FROM configuracion_sistema
+               WHERE clave = 'biometrico_estado'
+               LIMIT 1";
+    $resBio = mysqli_query($con, $sqlBio);
+    $bioRow = ($resBio && mysqli_num_rows($resBio) > 0) ? mysqli_fetch_assoc($resBio) : null;
+
+    if (!$bioRow) {
+        $bioAlertaTitulo  = 'BIOMÉTRICO SIN CONEXIÓN';
+        $bioAlertaMensaje = 'No hay ningún lector biométrico reportando estado al servidor. No se está registrando asistencia.';
+    } else {
+        $segs = isset($bioRow['segs']) ? (int)$bioRow['segs'] : 99999;
+        $bioData = json_decode((string)$bioRow['valor'], true);
+        if (!is_array($bioData)) {
+            $bioData = [];
+        }
+        $connected = !empty($bioData['connected']);
+        $host      = trim((string)($bioData['host'] ?? ''));
+        $hostTxt   = $host !== '' ? " ($host)" : '';
+        $msgEstado = trim((string)($bioData['msg'] ?? ''));
+        $templates = isset($bioData['templates']) ? (int)$bioData['templates'] : -1;
+
+        if ($segs > 60) {
+            $mins = max(1, (int)round($segs / 60));
+            $tiempoTxt = $mins < 60
+                ? ($mins === 1 ? 'hace 1 min' : "hace $mins min")
+                : ('desde ' . $bioRow['updated_at']);
+            $bioAlertaId      = 'emergencia-biometrico-timeout';
+            $bioAlertaTitulo  = 'BIOMÉTRICO SIN CONEXIÓN';
+            $bioAlertaMensaje = "El servicio de asistencia biométrica{$hostTxt} no responde ({$tiempoTxt}). No se está registrando asistencia.";
+        } elseif (!$connected) {
+            $bioAlertaId      = 'emergencia-biometrico-desconectado';
+            $bioAlertaTitulo  = 'SENSOR BIOMÉTRICO DESCONECTADO';
+            $detalle          = $msgEstado !== '' ? " · {$msgEstado}" : '';
+            $bioAlertaMensaje = "El lector USB está desconectado{$hostTxt}. No se está registrando asistencia{$detalle}";
+        } elseif ($templates === 0) {
+            $bioAlertaId      = 'emergencia-biometrico-sin-huellas';
+            $bioAlertaTitulo  = 'BIOMÉTRICO SIN HUELLAS CARGADAS';
+            $bioAlertaMensaje = "El lector{$hostTxt} está conectado pero no tiene huellas activas cargadas para registrar asistencia.";
+        }
+    }
+
+    if ($bioAlertaTitulo !== '') {
+        $bioUrl = in_array($rolUsuario, [1, 2, 10], true)
+            ? 'asistencia.php'
+            : ('asistenciapersonal.php?id=' . urlencode($codigoUsuario));
+
+        $items[] = [
+            'id'            => $bioAlertaId,
+            'categoria'     => 'rrhh',
+            'etiqueta'      => 'ALERTA CRÍTICA · BIOMÉTRICO',
+            'badgeColor'    => 'danger',
+            'prioridad'     => 'critica',
+            'emergencia'    => true,
+            'noDescartable' => true,
+            'peso'          => 999,
+            'titulo'        => $bioAlertaTitulo,
+            'mensaje'       => $bioAlertaMensaje,
+            'url'           => $bioUrl,
+            'avatar'        => '',
+            'icono'         => 'bi-fingerprint',
+            'esNueva'       => true,
+        ];
+    }
+
+    // =========================================================================
     // 1. [ORIGINAL] Aviso Proyectos: Etapa desactualizada -> Construcción (13)
     // =========================================================================
     if (in_array($rolUsuario, [1, 2, 5, 9, 13], true)) {

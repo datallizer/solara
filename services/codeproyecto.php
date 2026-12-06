@@ -82,27 +82,6 @@ if (isset($_POST['aprobar'])) {
     $query_run = mysqli_query($con, $query);
 
     if ($query_run) {
-        $fecha_actual = date("Y-m-d");
-        $hora_actual = date("H:i");
-        $mensaje = 'Se te asigno un nuevo proyecto: ' . $nombre;
-        $emisor = '999';
-        $estatus = '1';
-
-        // Obtener todos los `codigooperador` asociados al `idproyecto`
-        $query_codigos = "SELECT DISTINCT codigooperador FROM encargadoproyecto WHERE idproyecto = '$id'";
-        $result_codigos = mysqli_query($con, $query_codigos);
-
-        if (mysqli_num_rows($result_codigos) > 0) {
-            while ($row = mysqli_fetch_assoc($result_codigos)) {
-                $idcodigo = $row['codigooperador']; // ID al que se enviará el mensaje
-
-                // Insertar mensaje para cada código encontrado
-                $querymensajes = "INSERT INTO mensajes (mensaje, idcodigo, emisor, fecha, hora, estatus) 
-                                  VALUES ('$mensaje', '$idcodigo', '$emisor', '$fecha_actual', '$hora_actual', '$estatus')";
-                mysqli_query($con, $querymensajes);
-            }
-        }
-
         $_SESSION['message'] = "Proyecto aprobado exitosamente";
         header("Location: ../editarproyecto.php?id=$id");
         exit(0);
@@ -185,18 +164,6 @@ if (isset($_POST['save'])) {
                 if ($stmtPlano) {
                     mysqli_stmt_bind_param($stmtPlano, 'ii', $idproyecto, $codigoOperador);
                     mysqli_stmt_execute($stmtPlano);
-
-                    $fecha_actual = date("Y-m-d"); // Obtener fecha actual en formato Año-Mes-Día
-                    $hora_actual = date("H:i"); // Obtener hora actual en formato Hora:Minutos:Segundos
-                    $mensaje = 'Tienes un nuevo proyecto asignado, Nombre: ' . $nombre . ' Detalles: ' . $detalles  . ' Prioridad: ' . $prioridad;
-
-                    $idcodigo = $codigoOperador;
-
-                    $emisor = $_SESSION['codigo'];
-                    $estatus = '1';
-
-                    $querymensajes = "INSERT INTO mensajes (mensaje, idcodigo, emisor, fecha, hora, estatus) VALUES ('$mensaje', '$idcodigo', '$emisor', '$fecha_actual', '$hora_actual', '$estatus')";
-                    $querymensajes_run = mysqli_query($con, $querymensajes);
                 } else {
                     $_SESSION['message'] = "Error al crear el proyecto, contacte a soporte";
                     header("Location: ../proyectos.php");
@@ -238,18 +205,6 @@ if (isset($_POST['anteproyecto'])) {
                 if ($stmtPlano) {
                     mysqli_stmt_bind_param($stmtPlano, 'ii', $idproyecto, $codigoOperador);
                     mysqli_stmt_execute($stmtPlano);
-
-                    $fecha_actual = date("Y-m-d"); // Obtener fecha actual en formato Año-Mes-Día
-                    $hora_actual = date("H:i"); // Obtener hora actual en formato Hora:Minutos:Segundos
-                    $mensaje = 'Tienes un nuevo anteproyecto asignado, Nombre: ' . $nombre . ' Cliente: ' . $cliente;
-
-                    $idcodigo = $codigoOperador;
-
-                    $emisor = $_SESSION['codigo'];
-                    $estatus = '1';
-
-                    $querymensajes = "INSERT INTO mensajes (mensaje, idcodigo, emisor, fecha, hora, estatus) VALUES ('$mensaje', '$idcodigo', '$emisor', '$fecha_actual', '$hora_actual', '$estatus')";
-                    $querymensajes_run = mysqli_query($con, $querymensajes);
                 } else {
                     $_SESSION['message'] = "Error al crear el anteproyecto, contacte a soporte";
                     header("Location: ../anteproyectos.php");
@@ -597,20 +552,10 @@ if (isset($_POST['aprobarBom'])) {
         $count_result_encargado = mysqli_query($con, $count_query_encargado);
         $count_data_encargado = mysqli_fetch_assoc($count_result_encargado);
 
-        // Si el número de registros es igual en ambas tablas, actualizar la etapa a 4 en la tabla proyecto
+        // Si el número de registros es igual en ambas tablas, actualizar la etapa a 5 en la tabla proyecto
         if ($count_data_boms['total'] == $count_data_encargado['total']) {
             $update_etapa_query = "UPDATE `proyecto` SET `etapa` = '5' WHERE `id` = '$idproyecto'";
             mysqli_query($con, $update_etapa_query);
-
-            $fecha_actual = date("Y-m-d"); // Obtener fecha actual en formato Año-Mes-Día
-            $hora_actual = date("H:i"); // Obtener hora actual en formato Hora:Minutos:Segundos
-            $mensaje = 'Tienes un anteproyecto en la etapa "Cotización"';
-            $idcodigo = $_SESSION['codigo'];
-            $emisor = '999';
-            $estatus = '1';
-
-            $querymensajes = "INSERT INTO mensajes (mensaje, idcodigo, emisor, fecha, hora, estatus) VALUES ('$mensaje', '$idcodigo', '$emisor', '$fecha_actual', '$hora_actual', '$estatus')";
-            $querymensajes_run = mysqli_query($con, $querymensajes);
         }
 
         $_SESSION['message'] = "Aprobado exitosamente";

@@ -4,7 +4,6 @@ require_once __DIR__ . '/dbcon.php';
 
 <link rel="stylesheet" href="css/sidenav.css">
 <link rel="stylesheet" href="css/notificaciones.css?v=1">
-<link rel="stylesheet" href="css/mensajes_chat.css?v=1">
 
 <body class="sb-nav-fixed">
     <nav class="sb-topnav navbar navbar-expand navbar-dark bg-dark" style="min-height: 80px;">
@@ -61,12 +60,6 @@ require_once __DIR__ . '/dbcon.php';
             </li>
 
             <li class="m-1">
-                <button type="button" class="btn nav-link btn-primary sm-nav-btn" data-bs-toggle="modal" data-bs-target="#exampleModalMensaje" title="Centro de mensajería interna">
-                    <i class="bi bi-chat-left-dots-fill"></i>
-                    <span class="sm-nav-badge" id="smNavBadge" style="display:none;">0</span>
-                </button>
-            </li>
-            <li class="m-1">
                 <a style="color:#000;padding:3px 7px;border-radius:5px;" class="nav-link btn-warning" href="logout.php" role="button">
                     <i class="bi bi-box-arrow-right"></i> Salir
                 </a>
@@ -77,41 +70,123 @@ require_once __DIR__ . '/dbcon.php';
         <div id="layoutSidenav_nav">
             <nav class="sb-sidenav accordion sb-sidenav-dark" id="sidenavAccordion">
                 <div class="sb-sidenav-menu">
+                    <?php
+                    $paginaActual = strtolower(basename($_SERVER['PHP_SELF'] ?? ''));
+
+                    // Mapa de páginas (incluyendo vistas de edición/detalle/finalizados) -> [módulo, acordeón]
+                    $mapaSidenav = [
+                        'dashboard.php'                      => ['inicio', null],
+
+                        'usuarios.php'                       => ['usuarios', 'rrhh'],
+                        'editarusuario.php'                  => ['usuarios', 'rrhh'],
+                        'asistencia.php'                     => ['asistencia', 'rrhh'],
+                        'asistenciageneral.php'              => ['asistencia', 'rrhh'],
+                        'asistenciapersonal.php'             => ['asistencia', 'rrhh'],
+                        'solicitudesrechazadasasistencia.php'=> ['asistencia', 'rrhh'],
+                        'nomina.php'                         => ['nomina', 'rrhh'],
+                        'nominapersonal.php'                 => ['nomina', 'rrhh'],
+                        'editarnomina.php'                   => ['nomina', 'rrhh'],
+                        'sesiones.php'                       => ['sesiones', 'rrhh'],
+                        'movimientos.php'                    => ['movimientos', 'rrhh'],
+                        'permisos.php'                       => ['permisos', 'rrhh'],
+                        'historialpermisos.php'              => ['permisos', 'rrhh'],
+                        'permisosrechazados.php'             => ['permisos', 'rrhh'],
+
+                        'anteproyectos.php'                  => ['anteproyectos', 'proyectos'],
+                        'anteproyectosfinalizados.php'       => ['anteproyectos', 'proyectos'],
+                        'proyectos.php'                      => ['proyectos', 'proyectos'],
+                        'proyectosfinalizados.php'           => ['proyectos', 'proyectos'],
+                        'editarproyecto.php'                 => ['proyectos', 'proyectos'],
+                        'encargadoproyecto.php'              => ['proyectos', 'proyectos'],
+                        'ingenieria.php'                     => ['ingenieria', 'proyectos'],
+                        'ingenieriafinalizados.php'          => ['ingenieria', 'proyectos'],
+                        'editaringenieria.php'               => ['ingenieria', 'proyectos'],
+
+                        'maquinados.php'                     => ['maquinados', 'procesos'],
+                        'maquinadosfinalizados.php'          => ['maquinados', 'procesos'],
+                        'editarmaquinado.php'                => ['maquinados', 'procesos'],
+                        'carga-multiple-planos.php'          => ['maquinados', 'procesos'],
+                        'inicioactividades.php'              => ['maquinados', 'procesos'],
+                        'verplano.php'                       => ['maquinados', 'procesos'],
+                        'imprimirplano.php'                  => ['maquinados', 'procesos'],
+                        'ensamble.php'                       => ['ensamble', 'procesos'],
+                        'ensamblesfinalizados.php'           => ['ensamble', 'procesos'],
+                        'editardiagrama.php'                 => ['ensamble', 'procesos'],
+                        'inicioactividadesensamble.php'      => ['ensamble', 'procesos'],
+                        'verdiagrama.php'                    => ['ensamble', 'procesos'],
+                        'bom.php'                            => ['bom', 'procesos'],
+                        'estadisticas.php'                   => ['estadisticas', 'procesos'],
+                        'estadisticacontrol.php'             => ['estadisticas', 'procesos'],
+                        'estadisticaensamble.php'            => ['estadisticas', 'procesos'],
+                        'estadisticaoperadores.php'          => ['estadisticas', 'procesos'],
+                        'estadisticaplano.php'               => ['estadisticas', 'procesos'],
+                        'estadisticasplano.php'              => ['estadisticas', 'procesos'],
+
+                        'inventario.php'                     => ['inventario', 'almacen'],
+                        'editarinventario.php'               => ['inventario', 'almacen'],
+                        'reorden.php'                        => ['reorden', 'almacen'],
+                        'editarreorden.php'                  => ['reorden', 'almacen'],
+                        'quotes.php'                         => ['quotes', 'almacen'],
+                        'editarquote.php'                    => ['quotes', 'almacen'],
+                        'vercotizacion.php'                  => ['quotes', 'almacen'],
+                        'compras.php'                        => ['compras', 'almacen'],
+                        'comprasfinalizadas.php'             => ['compras', 'almacen'],
+                        'vercompra.php'                      => ['compras', 'almacen'],
+
+                        'motivos.php'                        => ['motivos', null],
+                        'editarmotivo.php'                   => ['motivos', null],
+                        'editarmotivoensamble.php'           => ['motivos', null],
+                        'editarmotivoinicio.php'             => ['motivos', null],
+                        'actividades.php'                    => ['actividades', null],
+                        'editaractividadcontrol.php'         => ['actividades', null],
+                        'editaractividadmecanica.php'        => ['actividades', null],
+                        'soporte.php'                        => ['soporte', null],
+                    ];
+
+                    $moduloActivo   = $mapaSidenav[$paginaActual][0] ?? '';
+                    $acordeonActivo = $mapaSidenav[$paginaActual][1] ?? null;
+
+                    $navCls = function (string $mod) use ($moduloActivo): string {
+                        return $moduloActivo === $mod ? 'nav-link active' : 'nav-link';
+                    };
+                    $accBtnCls = function (string $acc) use ($acordeonActivo): string {
+                        return $acordeonActivo === $acc ? 'nav-link sb-parent-active' : 'nav-link collapsed';
+                    };
+                    $accExpanded = function (string $acc) use ($acordeonActivo): string {
+                        return $acordeonActivo === $acc ? 'true' : 'false';
+                    };
+                    $accPanelCls = function (string $acc) use ($acordeonActivo): string {
+                        return $acordeonActivo === $acc ? 'collapse show' : 'collapse';
+                    };
+                    ?>
                     <div class="nav">
                         <div class="sb-sidenav-menu-heading">Principal</div>
-                        <a class="nav-link" href="dashboard.php">
+                        <a class="<?= $navCls('inicio'); ?>" href="dashboard.php">
                             <div class="sb-nav-link-icon"><i class="bi bi-speedometer2"></i></div>
                             Inicio
                         </a>
                         <div class="sb-sidenav-menu-heading">Modulos</div>
-                        <a class="nav-link collapsed" href="#" data-bs-toggle="collapse" data-bs-target="#collapsePagesFour" aria-expanded="false" aria-controls="collapsePagesFour">
+                        <a class="<?= $accBtnCls('rrhh'); ?>" href="#" data-bs-toggle="collapse" data-bs-target="#collapsePagesFour" aria-expanded="<?= $accExpanded('rrhh'); ?>" aria-controls="collapsePagesFour">
                             <div class="sb-nav-link-icon"><i class="bi bi-person-arms-up"></i></div>
                             RRHH
                             <div class="sb-sidenav-collapse-arrow"><i class="bi bi-chevron-down"></i></div>
                         </a>
-                        <div class="collapse" id="collapsePagesFour" aria-labelledby="headingTwo" data-bs-parent="#sidenavAccordion">
-                            <nav class="sb-sidenav-menu-nested nav accordion" id="sidenavAccordionPages">
+                        <div class="<?= $accPanelCls('rrhh'); ?>" id="collapsePagesFour" aria-labelledby="headingTwo" data-bs-parent="#sidenavAccordion">
+                            <nav class="sb-sidenav-menu-nested nav accordion" id="sidenavAccordionRRHH">
                                 <?php
                                 if (isset($_SESSION['rol']) && in_array($_SESSION['rol'], [1, 2])) {
-                                    echo '
-                                    <a class="nav-link" href="usuarios.php">Usuarios</a>';
+                                    echo '<a class="' . $navCls('usuarios') . '" href="usuarios.php">Usuarios</a>';
                                 }
-                                ?>
-                                <?php
                                 if (isset($_SESSION['rol']) && in_array($_SESSION['rol'], [1, 2, 10])) {
-                                    echo '
-                                    <a class="nav-link" href="asistencia.php">Asistencia</a>
-                                    <a class="nav-link" href="nomina.php">Nómina</a>
-                                    <a class="nav-link" href="sesiones.php">Sesiones</a>
-                                    <a class="nav-link" href="movimientos.php">Movimientos</a>
-                                    <a class="nav-link" href="permisos.php">Permisos</a>
-                                    ';
+                                    echo '<a class="' . $navCls('asistencia') . '" href="asistencia.php">Asistencia</a>';
+                                    echo '<a class="' . $navCls('nomina') . '" href="nomina.php">Nómina</a>';
+                                    echo '<a class="' . $navCls('sesiones') . '" href="sesiones.php">Sesiones</a>';
+                                    echo '<a class="' . $navCls('movimientos') . '" href="movimientos.php">Movimientos</a>';
+                                    echo '<a class="' . $navCls('permisos') . '" href="permisos.php">Permisos</a>';
                                 } else if (isset($_SESSION['rol']) && in_array($_SESSION['rol'], [3, 4, 5, 6, 7, 8, 9, 13])) {
-                                    echo '
-                                    <a class="nav-link" href="asistenciapersonal.php?id=' . $_SESSION['codigo'] . '">Asistencia</a>
-                                    <a class="nav-link" href="dashboard.php">Movimientos</a>
-                                    <a class="nav-link" href="permisos.php">Permisos</a>
-                                ';
+                                    echo '<a class="' . $navCls('asistencia') . '" href="asistenciapersonal.php?id=' . e($_SESSION['codigo']) . '">Asistencia</a>';
+                                    echo '<a class="' . $navCls('movimientos') . '" href="dashboard.php">Movimientos</a>';
+                                    echo '<a class="' . $navCls('permisos') . '" href="permisos.php">Permisos</a>';
                                 }
                                 ?>
                             </nav>
@@ -119,20 +194,20 @@ require_once __DIR__ . '/dbcon.php';
 
                         <?php
                         if (isset($_SESSION['rol']) && in_array($_SESSION['rol'], [1, 2, 3, 5, 9, 13])) {
-                            echo '<a class="nav-link collapsed" href="#" data-bs-toggle="collapse" data-bs-target="#collapseProjects" aria-expanded="false" aria-controls="collapseProjects">
+                            echo '<a class="' . $accBtnCls('proyectos') . '" href="#" data-bs-toggle="collapse" data-bs-target="#collapseProjects" aria-expanded="' . $accExpanded('proyectos') . '" aria-controls="collapseProjects">
                             <div class="sb-nav-link-icon"><i class="bi bi-shield-fill-check"></i></div>
                             Proyectos
                             <div class="sb-sidenav-collapse-arrow"><i class="bi bi-chevron-down"></i></div>
                         </a>';
                         }
                         ?>
-                        <div class="collapse" id="collapseProjects" aria-labelledby="headingOne" data-bs-parent="#sidenavAccordion">
+                        <div class="<?= $accPanelCls('proyectos'); ?>" id="collapseProjects" aria-labelledby="headingOne" data-bs-parent="#sidenavAccordion">
                             <nav class="sb-sidenav-menu-nested nav">
                                 <?php
                                 if (isset($_SESSION['rol']) && in_array($_SESSION['rol'], [1, 2, 5, 9, 13])) {
-                                    echo '<a class="nav-link" href="anteproyectos.php">Anteproyectos</a>
-                                    <a class="nav-link" href="proyectos.php">Proyectos</a>
-                                    <a class="nav-link" href="ingenieria.php">Ingeniería</a>';
+                                    echo '<a class="' . $navCls('anteproyectos') . '" href="anteproyectos.php">Anteproyectos</a>';
+                                    echo '<a class="' . $navCls('proyectos') . '" href="proyectos.php">Proyectos</a>';
+                                    echo '<a class="' . $navCls('ingenieria') . '" href="ingenieria.php">Ingeniería</a>';
                                 }
                                 ?>
                             </nav>
@@ -140,54 +215,49 @@ require_once __DIR__ . '/dbcon.php';
 
                         <?php
                         if (isset($_SESSION['rol']) && in_array($_SESSION['rol'], [1, 2, 3, 4, 5, 8, 9, 13])) {
-                            echo '<a class="nav-link collapsed" href="#" data-bs-toggle="collapse" data-bs-target="#collapseLayouts" aria-expanded="false" aria-controls="collapseLayouts">
+                            echo '<a class="' . $accBtnCls('procesos') . '" href="#" data-bs-toggle="collapse" data-bs-target="#collapseLayouts" aria-expanded="' . $accExpanded('procesos') . '" aria-controls="collapseLayouts">
                             <div class="sb-nav-link-icon"><i class="bi bi-shield-fill-check"></i></div>
                             Procesos
                             <div class="sb-sidenav-collapse-arrow"><i class="bi bi-chevron-down"></i></div>
                         </a>';
                         }
                         ?>
-                        <div class="collapse" id="collapseLayouts" aria-labelledby="headingOne" data-bs-parent="#sidenavAccordion">
+                        <div class="<?= $accPanelCls('procesos'); ?>" id="collapseLayouts" aria-labelledby="headingOne" data-bs-parent="#sidenavAccordion">
                             <nav class="sb-sidenav-menu-nested nav">
                                 <?php
                                 if (isset($_SESSION['rol']) && in_array($_SESSION['rol'], [1, 2, 8, 5, 9, 13])) {
-                                    echo '<a class="nav-link" href="maquinados.php">Maquinados</a>';
+                                    echo '<a class="' . $navCls('maquinados') . '" href="maquinados.php">Maquinados</a>';
                                 }
                                 if (isset($_SESSION['rol']) && in_array($_SESSION['rol'], [1, 2, 4, 5, 9, 13])) {
-                                    echo '<a class="nav-link" href="ensamble.php">Ensamble</a>';
+                                    echo '<a class="' . $navCls('ensamble') . '" href="ensamble.php">Ensamble</a>';
                                 }
                                 if (isset($_SESSION['rol']) && in_array($_SESSION['rol'], [1, 2, 5, 9, 13])) {
-                                    echo '<a class="nav-link" href="bom.php">BOM</a>';
+                                    echo '<a class="' . $navCls('bom') . '" href="bom.php">BOM</a>';
                                 }
                                 if (isset($_SESSION['rol']) && in_array($_SESSION['rol'], [1, 2, 5, 9, 10, 13])) {
-                                    echo '<a class="nav-link" href="estadisticas.php">Estadisticas</a>';
+                                    echo '<a class="' . $navCls('estadisticas') . '" href="estadisticas.php">Estadisticas</a>';
                                 }
                                 ?>
                             </nav>
                         </div>
 
-                        <a class="nav-link collapsed" href="#" data-bs-toggle="collapse" data-bs-target="#collapsePages" aria-expanded="false" aria-controls="collapsePages">
+                        <a class="<?= $accBtnCls('almacen'); ?>" href="#" data-bs-toggle="collapse" data-bs-target="#collapsePages" aria-expanded="<?= $accExpanded('almacen'); ?>" aria-controls="collapsePages">
                             <div class="sb-nav-link-icon"><i class="bi bi-book-half"></i></div>
                             Almacen
                             <div class="sb-sidenav-collapse-arrow"><i class="bi bi-chevron-down"></i></div>
                         </a>
-                        <div class="collapse" id="collapsePages" aria-labelledby="headingTwo" data-bs-parent="#sidenavAccordion">
-                            <nav class="sb-sidenav-menu-nested nav accordion" id="sidenavAccordionPages">
+                        <div class="<?= $accPanelCls('almacen'); ?>" id="collapsePages" aria-labelledby="headingTwo" data-bs-parent="#sidenavAccordion">
+                            <nav class="sb-sidenav-menu-nested nav accordion" id="sidenavAccordionAlmacen">
                                 <?php
                                 if (isset($_SESSION['rol']) && in_array($_SESSION['rol'], [1, 2, 4, 5, 6, 7, 8, 9, 13])) {
-                                    echo '
-                                        <a class="nav-link" href="inventario.php">Inventario</a>
-                                ';
+                                    echo '<a class="' . $navCls('inventario') . '" href="inventario.php">Inventario</a>';
                                 }
                                 if (isset($_SESSION['rol']) && in_array($_SESSION['rol'], [1, 2, 6, 7])) {
-                                    echo '<a class="nav-link" href="reorden.php">Reorden</a>';
+                                    echo '<a class="' . $navCls('reorden') . '" href="reorden.php">Reorden</a>';
                                 }
                                 if (isset($_SESSION['rol']) && in_array($_SESSION['rol'], [1, 2, 4, 5, 6, 7, 9, 13])) {
-                                    echo '
-                                            <a class="nav-link" href="quotes.php">Quotes</a>
-                                            <a class="nav-link" href="compras.php">Compras</a>
-                                    
-                                ';
+                                    echo '<a class="' . $navCls('quotes') . '" href="quotes.php">Quotes</a>';
+                                    echo '<a class="' . $navCls('compras') . '" href="compras.php">Compras</a>';
                                 }
                                 ?>
                             </nav>
@@ -196,19 +266,18 @@ require_once __DIR__ . '/dbcon.php';
                         <div class="sb-sidenav-menu-heading">Panel de control</div>
                         <?php
                         if (isset($_SESSION['rol']) && in_array($_SESSION['rol'], [1, 2])) {
-                            echo '<a class="nav-link" href="motivos.php">
+                            echo '<a class="' . $navCls('motivos') . '" href="motivos.php">
                             <div class="sb-nav-link-icon"><i class="bi bi-sign-stop"></i></div>
                             Motivos
                         </a>
-                        
-                        <a class="nav-link" href="actividades.php">
+                        <a class="' . $navCls('actividades') . '" href="actividades.php">
                             <div class="sb-nav-link-icon"><i class="bi bi-check2-circle"></i></div>
                             Actividades
                         </a>';
                         }
                         ?>
 
-                        <a class="nav-link" href="soporte.php">
+                        <a class="<?= $navCls('soporte'); ?>" href="soporte.php">
                             <div class="sb-nav-link-icon"><i class="bi bi-headset"></i></div>
                             Soporte
                         </a>
@@ -271,108 +340,6 @@ require_once __DIR__ . '/dbcon.php';
     </div>
 </body>
 
-<!-- Modal Centro de Mensajería Interna (carga dinámica vía AJAX) -->
-<div class="modal fade sm-modal" id="exampleModalMensaje" tabindex="-1" aria-labelledby="smModalTitle" aria-hidden="true">
-    <div class="modal-dialog modal-xl modal-dialog-centered">
-        <div class="modal-content">
-            <div class="modal-header sm-modal-header">
-                <div class="d-flex align-items-center gap-2">
-                    <i class="bi bi-chat-left-dots-fill text-primary fs-5"></i>
-                    <div>
-                        <h5 class="modal-title fw-bold mb-0" id="smModalTitle">MENSAJERÍA INTERNA</h5>
-                        <div class="small text-white-50">Envía avisos rápidos y consulta tus mensajes recientes y relevantes</div>
-                    </div>
-                </div>
-                <div class="d-flex align-items-center gap-2">
-                    <button type="button" class="btn btn-sm btn-outline-light" id="smRefreshBtn" title="Actualizar mensajes">
-                        <i class="bi bi-arrow-clockwise"></i>
-                    </button>
-                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Cerrar"></button>
-                </div>
-            </div>
-
-            <div class="modal-body p-0">
-                <div class="sm-layout">
-                    <!-- Panel Izquierdo: Redactar y seleccionar destinatarios -->
-                    <div class="sm-compose-pane">
-                        <div class="sm-inline-alert" id="smInlineAlert"></div>
-
-                        <div class="sm-reply-banner" id="smReplyBanner"></div>
-
-                        <div>
-                            <div class="sm-section-label">
-                                <span><i class="bi bi-pencil-fill me-1"></i>Nuevo mensaje</span>
-                                <span class="sm-char-counter" id="smCharCounter">0 / 200</span>
-                            </div>
-                            <textarea class="form-control sm-textarea" id="smMessageInput" rows="3" maxlength="200" placeholder="Escribe tu mensaje aquí... (Ctrl + Enter para enviar)"></textarea>
-                            <div class="sm-templates mt-2" id="smTemplates"></div>
-                        </div>
-
-                        <div class="flex-grow-1 d-flex flex-column min-h-0">
-                            <div class="sm-section-label">
-                                <span><i class="bi bi-people-fill me-1"></i>Destinatarios</span>
-                                <span class="text-primary fw-bold" id="smSelectedCount">Ninguno seleccionado</span>
-                            </div>
-
-                            <input type="search" class="form-control form-control-sm mb-2" id="smRecipientSearch" placeholder="Buscar por nombre, puesto o módulo...">
-
-                            <div class="sm-group-pills">
-                                <button type="button" class="sm-group-btn" data-sm-group="todos">Todos</button>
-                                <button type="button" class="sm-group-btn" data-sm-group="direccion">Dirección</button>
-                                <button type="button" class="sm-group-btn" data-sm-group="ingenieria">Ingeniería</button>
-                                <button type="button" class="sm-group-btn" data-sm-group="taller">Taller</button>
-                                <button type="button" class="sm-group-btn" data-sm-group="compras">Compras/Alm.</button>
-                                <button type="button" class="sm-group-btn text-danger" data-sm-group="limpiar">Limpiar</button>
-                            </div>
-
-                            <div class="sm-recipients-list" id="smRecipientsList">
-                                <div class="sm-empty py-3">Cargando destinatarios...</div>
-                            </div>
-                        </div>
-
-                        <div class="d-grid pt-1">
-                            <button type="button" class="btn btn-primary fw-semibold" id="smSendBtn" disabled>
-                                <i class="bi bi-send-fill me-1"></i>Enviar mensaje
-                            </button>
-                        </div>
-                    </div>
-
-                    <!-- Panel Derecho: Mensajes recientes y relevantes -->
-                    <div class="sm-feed-pane">
-                        <div class="sm-feed-toolbar">
-                            <div class="sm-feed-tabs">
-                                <div class="sm-tab-group">
-                                    <button type="button" class="sm-tab-btn active" data-sm-tab="relevantes">
-                                        <i class="bi bi-stars text-warning"></i> Relevantes
-                                        <span class="sm-tab-pill unread" id="smTabUnreadCount" style="display:none;">0</span>
-                                    </button>
-                                    <button type="button" class="sm-tab-btn" data-sm-tab="recibidos">
-                                        Recibidos <span class="sm-tab-pill" id="smTabRecCount">0</span>
-                                    </button>
-                                    <button type="button" class="sm-tab-btn" data-sm-tab="enviados">
-                                        Enviados <span class="sm-tab-pill" id="smTabEnvCount">0</span>
-                                    </button>
-                                </div>
-
-                                <button type="button" class="btn btn-sm btn-outline-primary py-0 px-2" id="smMarkAllReadBtn" style="display:none;font-size:0.75rem;">
-                                    <i class="bi bi-check2-all me-1"></i>Marcar todos leídos
-                                </button>
-                            </div>
-
-                            <input type="search" class="form-control form-control-sm" id="smFeedSearch" placeholder="Buscar en mensajes recientes por texto o remitente...">
-                        </div>
-
-                        <div class="sm-feed-list" id="smFeedList">
-                            <div class="sm-empty">Cargando mensajes recientes...</div>
-                        </div>
-                    </div>
-                </div>
-            </div>
-        </div>
-    </div>
-</div>
-
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jquery/3.7.1/jquery.min.js"></script>
 <script src="js/sidenav.js"></script>
 <script src="js/notificaciones.js?v=1"></script>
-<script src="js/mensajes_chat.js?v=1"></script>

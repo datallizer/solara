@@ -67,11 +67,10 @@ $initialPayload = [
 
 <body class="sb-nav-fixed">
     <?php include 'sidenav.php'; ?>
-    <?php include 'mensajes.php'; ?>
 
     <div id="layoutSidenav">
         <div id="layoutSidenav_content" class="sd-page">
-            <div class="container-fluid px-3 px-md-4 pt-4">
+            <div class="container-fluid px-3 px-md-4 pt-5">
 
                 <!-- Encabezado y controles de actualización en vivo -->
                 <div class="sd-header">

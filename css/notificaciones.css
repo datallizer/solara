@@ -22,6 +22,18 @@
     color: #ffffff !important;
 }
 
+.sn-bell-btn.sn-bell-emergencia {
+    background-color: #b91c1c !important;
+    border-color: #fca5a5 !important;
+    animation: snEmergenciaBell 1.6s infinite;
+}
+
+@keyframes snEmergenciaBell {
+    0%   { box-shadow: 0 0 0 0 rgba(239, 68, 68, 0.75); }
+    70%  { box-shadow: 0 0 0 9px rgba(239, 68, 68, 0); }
+    100% { box-shadow: 0 0 0 0 rgba(239, 68, 68, 0); }
+}
+
 .sn-bell-btn::after {
     display: none !important;
 }
@@ -210,6 +222,29 @@
 .sn-item.prio-critica { border-left-color: #dc2626; background-color: #fffafa; }
 .sn-item.prio-alta    { border-left-color: #f59e0b; }
 .sn-item.prio-normal  { border-left-color: #94a3b8; }
+
+.sn-item.prio-emergencia {
+    border-left: 5px solid #b91c1c;
+    border-bottom: 2px solid #fca5a5;
+    background: linear-gradient(135deg, #fef2f2 0%, #fee2e2 100%) !important;
+}
+
+.sn-item.prio-emergencia .sn-item-title {
+    color: #991b1b;
+    font-size: 0.86rem;
+    letter-spacing: 0.01em;
+}
+
+.sn-item.prio-emergencia .sn-item-msg {
+    color: #7f1d1d;
+    font-weight: 500;
+}
+
+.sn-item.prio-emergencia .sn-avatar-icon {
+    background: #dc2626;
+    color: #ffffff;
+    animation: snBadgePulse 1.8s infinite;
+}
 
 .sn-item.sn-is-hidden {
     opacity: 0.6;
@@ -405,4 +440,32 @@
 .sn-spin {
     display: inline-block;
     animation: snSpin 0.8s linear infinite;
+}
+
+/* Estado activo y acordeón abierto en el Sidenav */
+.sb-sidenav-dark .sb-sidenav-menu .nav-link.active {
+    color: #ffffff !important;
+    font-weight: 600;
+    background: linear-gradient(90deg, rgba(59, 130, 246, 0.24) 0%, rgba(59, 130, 246, 0.06) 100%);
+    border-left: 3px solid #3b82f6;
+    border-radius: 0 6px 6px 0;
+}
+
+.sb-sidenav-dark .sb-sidenav-menu .nav-link.active .sb-nav-link-icon {
+    color: #60a5fa !important;
+}
+
+.sb-sidenav-dark .sb-sidenav-menu .nav-link.sb-parent-active {
+    color: #ffffff !important;
+    font-weight: 600;
+    background-color: rgba(255, 255, 255, 0.06);
+}
+
+.sb-sidenav-dark .sb-sidenav-menu .nav-link.sb-parent-active .sb-nav-link-icon {
+    color: #60a5fa !important;
+}
+
+.sb-sidenav-dark .sb-sidenav-menu .sb-sidenav-menu-nested .nav-link.active {
+    padding-left: 0.75rem;
+    margin-left: -0.75rem;
 }

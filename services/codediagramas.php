@@ -130,13 +130,6 @@ if (isset($_POST['save'])) {
 
                                 $querydos = "INSERT INTO historial SET idcodigo='$idcodigo', detalles='Subió un nuevo ensamble: $nombreplano', hora='$hora_actual', fecha='$fecha_actual'";
                                 mysqli_query($con, $querydos);
-
-                                $mensaje = 'Tienes un nuevo ensamble, Nombre: ' . $nombreplano . ' Actividad: ' . $actividad  . ' Prioridad: ' . $nivel;
-                                $emisor = $_SESSION['codigo'];
-                                $estatus = '1';
-
-                                $querymensajes = "INSERT INTO mensajes (mensaje, idcodigo, emisor, fecha, hora, estatus) VALUES ('$mensaje', '$codigoOperador', '$emisor', '$fecha_actual', '$hora_actual', '$estatus')";
-                                mysqli_query($con, $querymensajes);
                             }
                         }
                     }
@@ -189,13 +182,6 @@ if (isset($_POST['save'])) {
  
                          $querydos = "INSERT INTO historial SET idcodigo='$idcodigo', detalles='Subio un nuevo diagrama: $nombreplano', hora='$hora_actual', fecha='$fecha_actual'";
                          mysqli_query($con, $querydos);
- 
-                         $mensaje = 'Tienes un nuevo diagrama, Nombre: ' . $nombreplano . ' Actividad: ' . $actividad  . ' Prioridad: ' . $nivel;
-                         $emisor = $_SESSION['codigo'];
-                         $estatus = '1';
- 
-                         $querymensajes = "INSERT INTO mensajes (mensaje, idcodigo, emisor, fecha, hora, estatus) VALUES ('$mensaje', '$codigoOperador', '$emisor', '$fecha_actual', '$hora_actual', '$estatus')";
-                         mysqli_query($con, $querymensajes);
                      }
                  }
              }
