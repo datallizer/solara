@@ -1,35 +1,36 @@
 <?php
-// Modal actualizar proyecto al presionar link de notificacioes
+$ubicacion_pagina = 'Dashboard';
+require_once __DIR__ . '/includes/auth.php';
+
+// Modal actualizar proyecto al presionar link de notificaciones
 $modalId = '';
 $selectValue = '';
 $message = '';
 
 if (isset($_GET['proyecto_id'])) {
-    $modalId = htmlspecialchars($_GET['proyecto_id']);
+    $modalId = (string)(int)$_GET['proyecto_id'];
     $selectValue = '13'; // Valor para el select de proyecto
     $message = 'Actualiza la etapa a "Construcción del equipo"';
 } elseif (isset($_GET['internas_id'])) {
-    $modalId = htmlspecialchars($_GET['internas_id']);
+    $modalId = (string)(int)$_GET['internas_id'];
     $selectValue = '14'; // Valor para el select de internas
     $message = 'Actualiza la etapa a "Pruebas internas iniciales"';
 }
 
 if ($modalId) {
+    $_SESSION['message'] = $message;
 ?>
     <script>
-        // Espera a que el DOM esté completamente cargado
         document.addEventListener("DOMContentLoaded", function() {
-            // Abre el modal correspondiente al proyecto usando el ID
-            var modal = new bootstrap.Modal(document.getElementById('pdfModal<?php echo $modalId; ?>'));
-            modal.show();
-
-            // Selecciona automáticamente la opción en el select con id="etapa"
-            var selectEtapa = document.getElementById("etapa<?php echo $modalId; ?>");
+            var el = document.getElementById('pdfModal<?= $modalId; ?>');
+            if (el) {
+                var modal = new bootstrap.Modal(el);
+                modal.show();
+            }
+            var selectEtapa = document.getElementById("etapa<?= $modalId; ?>");
             if (selectEtapa) {
-                selectEtapa.value = "<?php echo $selectValue; ?>";
-
-                // Obtener la opción correspondiente y aplicarle el fondo amarillo
-                var optionToHighlight = selectEtapa.querySelector('option[value="<?php echo $selectValue; ?>"]');
+                selectEtapa.value = "<?= $selectValue; ?>";
+                var optionToHighlight = selectEtapa.querySelector('option[value="<?= $selectValue; ?>"]');
                 if (optionToHighlight) {
                     optionToHighlight.style.backgroundColor = 'yellow';
                 }
@@ -37,105 +38,7 @@ if ($modalId) {
         });
     </script>
 <?php
-    $_SESSION['message'] = $message; // Establece el mensaje de sesión
 }
-
-
-
-$ubicacion_pagina = 'Dashboard';
-require_once __DIR__ . '/includes/auth.php';
-
-use PHPMailer\PHPMailer\PHPMailer;
-use PHPMailer\PHPMailer\Exception;
-
-require 'PHPMailer/src/PHPMailer.php';
-require 'PHPMailer/src/SMTP.php';
-require 'PHPMailer/src/Exception.php';
-
-// Configuracion SMTP desde includes/config.local.php
-$smtpCfg  = solara_config('smtp');
-$host     = $smtpCfg['host'];
-$port     = (int)$smtpCfg['port'];
-$username = $smtpCfg['username'];
-$password = $smtpCfg['password'];
-$security = $smtpCfg['security'];
-
-$query = "SELECT * FROM inventario WHERE tipo = 'Consumible'";
-$query_run = mysqli_query($con, $query);
-
-while ($registro = mysqli_fetch_assoc($query_run)) {
-    // Obtener valores
-    $cantidad = $registro['cantidad'];
-    $minimo = $registro['minimo'];
-    $maximo = $registro['maximo'];
-
-    // Evaluar si la cantidad es menor o igual al mínimo y reorden es igual a "1"
-    if ($cantidad <= $minimo && $registro['reorden'] == 1) {
-
-        // Crear instancia PHPMailer
-        $mail = new PHPMailer(true);
-
-
-        // Configurar SMTP
-        $mail->isSMTP();
-        $mail->Host = $host;
-        $mail->Port = $port;
-        $mail->SMTPAuth = true;
-        $mail->Username = $username;
-        $mail->Password = $password;
-        $mail->SMTPSecure = $security;
-        //$mail->SMTPDebug = 2;
-
-
-
-        // Configurar correo
-        $mail->setFrom('solarasystemai@gmail.com', 'SOLARA AI');
-        $mail->addAddress('storage@solara-industries.com');
-        $mail->Subject = 'Reorden: Inventario de ID ' . $registro['id'] . ' ' . $registro['nombre'] . ' bajo en stock';
-        $mail->CharSet = 'UTF-8';
-        $mail->isHTML(true);
-        // Cuerpo del mensaje
-        $body = '
-            <!DOCTYPE html>
-            <html lang="en">
-            <head>
-                <meta charset="UTF-8">
-                <meta name="viewport" content="width=device-width, initial-scale=1.0">
-            </head>
-            <body style="background-color: #e7e7e7;display: flex;justify-content: center;">
-            <div style="max-width: 500px;background-color: #ffffff;padding: 15px;">
-            <img style="width:100%;" src="https://datallizer.com/images/solarasuperior.jpg" alt="">
-            <h1 style="font-size:25px;margin-top:30px;text-align:left;margin-bottom:30px;"><b>REORDEN</b></h1>
-            <p>El producto id ' . $registro['id'] . ' ' . $registro['nombre'] . ' tiene un stock bajo.</p>
-            <p><b>Cantidad actual:</b> ' . $cantidad . '</p>
-            <p><b>Minimo recomendado:</b> ' . $minimo . '</p>
-            <p><b>Maximo recomendado:</b> ' . $maximo . '</p>
-
-            <p style="margin-top:30px;"><b>Detalles</b></p>
-            <p><b>Proveedor:</b> ' . $registro['proveedor'] . '</p>
-            <p><b>Parte:</b> ' . $registro['parte'] . '</p>
-            <p><b>Marca:</b> ' . $registro['marca'] . '</p>
-            <p><b>Condición:</b> ' . $registro['condicion'] . '</p>
-            <p><b>Costo:</b> $' . $registro['costo'] . '</p>
-
-            <p style="font-size:10px;">Este es un email enviado automaticamente por el sistema de planificación de recursos empresariales SOLARA AI, la información previa a sido generada utilizando datos históricos almacenados en la base de datos de SOLARA, es importante tener en cuenta que las cantidades, materiales u otros detalles presentados en esta propuesta podrían estar desactualizados, descontinuados o contener errores. Le recomendamos verificar la precisión de la información presentada antes de tomar decisiones basadas en estos datos desde los submódulos "Inventario" y "Reorden".</p>
-            </div>
-            </body>
-            </html>
-            ';
-        $mail->Body = $body;
-
-        // Enviar correo
-        if ($mail->send()) {
-            mysqli_query($con, "UPDATE inventario SET reorden = 0 WHERE id = " . $registro['id']);
-        } else {
-            $_SESSION['message'] = "Error al solicitar reorden";
-        }
-    } elseif ($cantidad > $minimo && $registro['reorden'] == 0) {
-        mysqli_query($con, "UPDATE inventario SET reorden = 1 WHERE id = " . $registro['id']);
-    }
-}
-
 ?>
 
 <!DOCTYPE html>

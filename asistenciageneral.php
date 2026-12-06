@@ -30,6 +30,30 @@ require_once __DIR__ . '/includes/auth.php';
                             ASISTENCIA GLOBAL
                             <a href="asistencia.php" class="btn btn-primary btn-sm float-end">Regresar</a>
                         </h3>
+                        <?php
+                        $verTodosAsist = isset($_GET['todos']) && $_GET['todos'] === '1';
+                        $fechaDesdeAsist = isset($_GET['desde']) && preg_match('/^\d{4}-\d{2}-\d{2}$/', $_GET['desde'])
+                            ? $_GET['desde']
+                            : date('Y-m-d', strtotime('-30 days'));
+                        $fechaHastaAsist = isset($_GET['hasta']) && preg_match('/^\d{4}-\d{2}-\d{2}$/', $_GET['hasta'])
+                            ? $_GET['hasta']
+                            : date('Y-m-d');
+                        $whereFechaAsist = $verTodosAsist ? "" : " WHERE asistencia.fecha BETWEEN '$fechaDesdeAsist' AND '$fechaHastaAsist'";
+                        ?>
+                        <form method="GET" class="row g-2 align-items-end justify-content-end my-2">
+                            <div class="col-auto">
+                                <label class="form-label small mb-0">Desde</label>
+                                <input type="date" name="desde" class="form-control form-control-sm" value="<?= e($fechaDesdeAsist); ?>">
+                            </div>
+                            <div class="col-auto">
+                                <label class="form-label small mb-0">Hasta</label>
+                                <input type="date" name="hasta" class="form-control form-control-sm" value="<?= e($fechaHastaAsist); ?>">
+                            </div>
+                            <div class="col-auto">
+                                <button type="submit" class="btn btn-primary btn-sm">Filtrar</button>
+                                <a href="asistenciageneral.php?todos=1" class="btn btn-outline-secondary btn-sm">Ver todo</a>
+                            </div>
+                        </form>
                     </div>
                     <div class="col-md-6">
                         <div class="card">
@@ -58,7 +82,7 @@ require_once __DIR__ . '/includes/auth.php';
             MIN(entrada) AS entrada_earliest, 
             MAX(salida) AS salida_latest, 
             SEC_TO_TIME(SUM(TIME_TO_SEC(TIMEDIFF(salida, entrada)))) AS horas_trabajadas_total 
-          FROM asistencia INNER JOIN usuarios ON asistencia.idcodigo = usuarios.codigo GROUP BY 
+          FROM asistencia INNER JOIN usuarios ON asistencia.idcodigo = usuarios.codigo $whereFechaAsist GROUP BY 
             fecha, idcodigo";
                                         $query_run = mysqli_query($con, $query);
                                         if (mysqli_num_rows($query_run) > 0) {
@@ -135,12 +159,12 @@ require_once __DIR__ . '/includes/auth.php';
                                         <?php
                                         $fecha_actual = date('Y-m-d'); // Obtiene la fecha actual en formato 'YYYY-MM-DD'
 
-                                        $query = "SELECT asistencia.*, usuarios.nombre, usuarios.apellidop 
+                                        $query = "SELECT asistencia.id, asistencia.idcodigo, asistencia.entrada, asistencia.salida, asistencia.fecha, asistencia.estatus, usuarios.nombre, usuarios.apellidop 
           FROM asistencia 
-          INNER JOIN usuarios ON asistencia.idcodigo = usuarios.codigo";
+          INNER JOIN usuarios ON asistencia.idcodigo = usuarios.codigo $whereFechaAsist";
                                         $query_run = mysqli_query($con, $query);
 
-                                        if (mysqli_num_rows($query_run) > 0) {
+                                        if ($query_run && mysqli_num_rows($query_run) > 0) {
                                             foreach ($query_run as $registro) {
                                         ?>
                                                 <tr>
@@ -152,61 +176,26 @@ require_once __DIR__ . '/includes/auth.php';
                                                     </td>
                                                     <td>
                                                         <?php
-                                                        // Compara la fecha del registro con la fecha actual
                                                         if ($registro['fecha'] < $fecha_actual && $registro['salida'] === NULL) {
+                                                            $esPropio = ($registro['idcodigo'] == $codigo) ? '1' : '0';
                                                         ?>
-                                                            <button type="button" class="btn btn-warning" data-bs-toggle="modal" data-bs-target="#exampleModal<?= e($registro['id']); ?>">Completar</button>
-                                                            <!-- Modal para solicitud de salida -->
-                                                            <div class="modal fade" id="exampleModal<?= e($registro['id']); ?>" tabindex="-1" aria-labelledby="exampleModalLabel<?= e($registro['id']); ?>" aria-hidden="true">
-                                                                <div class="modal-dialog">
-                                                                    <div class="modal-content">
-                                                                        <div class="modal-header">
-                                                                            <h1 class="modal-title fs-5" id="exampleModalLabel<?= e($registro['id']); ?>">ACTUALIZAR HORA DE SALIDA</h1>
-                                                                            <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
-                                                                        </div>
-                                                                        <div class="modal-body">
-                                                                            <form id="asistenciaForm<?= e($registro['id']); ?>" action="services/codeasistencia.php" method="POST" class="row">
-                                                                                <input type="hidden" id="id<?= e($registro['id']); ?>" name="id" value="<?= e($registro['id']); ?>">
-                                                                                <input type="hidden" id="codigo<?= e($registro['id']); ?>" name="codigo" value="<?= e($registro['idcodigo']); ?>">
-                                                                                <div class="form-floating col-12 mb-3">
-                                                                                    <input type="text" class="form-control" id="fechadetail<?= e($registro['id']); ?>" value="<?= e($registro['fecha']); ?>" placeholder="Fecha" autocomplete="off" disabled>
-                                                                                    <label for="fechadetail<?= e($registro['id']); ?>">Fecha <span class="small">(YYYY/MM/DD)</span></label>
-                                                                                </div>
-                                                                                <div class="form-floating col-12 mb-3">
-                                                                                    <input type="time" class="form-control" id="entradadetail<?= e($registro['id']); ?>" value="<?= e($registro['entrada']); ?>" placeholder="Entrada" autocomplete="off" disabled>
-                                                                                    <label for="entradadetail<?= e($registro['id']); ?>">Hora de entrada</label>
-                                                                                </div>
-                                                                                <div class="form-floating col-12 mb-3">
-                                                                                    <input style="background-color:#ffffff;" type="time" class="form-control" name="salidadetail" id="salidadetail<?= e($registro['id']); ?>" placeholder="Salida" autocomplete="off" required>
-                                                                                    <label for="salidadetail<?= e($registro['id']); ?>">Ingresa la hora de salida</label>
-                                                                                </div>
-                                                                                <div class="col-12">
-                                                                                    <p id="duracionJornada<?= e($registro['id']); ?>">La jornada será de: </p>
-                                                                                </div>
-
-                                                                                <div class="modal-footer">
-                                                                                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cerrar</button>
-                                                                                    <?php if ($registro['idcodigo'] == $codigo) { ?>
-                                                                                        <button type="submit" class="btn btn-primary" name="propio">Actualizar</button>
-                                                                                    <?php } else { ?>
-                                                                                        <button type="submit" class="btn btn-primary" name="solicitar">Solicitar</button>
-                                                                                    <?php } ?>
-                                                                                </div>
-                                                                            </form>
-                                                                        </div>
-                                                                    </div>
-                                                                </div>
-                                                            </div>
-
+                                                            <button type="button"
+                                                                class="btn btn-warning btn-completar-salida"
+                                                                data-id="<?= e($registro['id']); ?>"
+                                                                data-codigo="<?= e($registro['idcodigo']); ?>"
+                                                                data-fecha="<?= e($registro['fecha']); ?>"
+                                                                data-entrada="<?= e($registro['entrada']); ?>"
+                                                                data-propio="<?= $esPropio; ?>">
+                                                                Completar
+                                                            </button>
                                                         <?php
                                                         } else {
                                                             if ($registro['estatus'] == 0) {
-                                                                echo "<p>" . $registro['salida'] . "</p>";
+                                                                echo "<p>" . e($registro['salida']) . "</p>";
                                                             } else {
                                                                 echo 'En revisión';
                                                             }
                                                         }
-
                                                         ?>
                                                     </td>
                                                     <td>
@@ -218,8 +207,6 @@ require_once __DIR__ . '/includes/auth.php';
                                                 </tr>
                                         <?php
                                             }
-                                        } else {
-                                            echo "<tr><td colspan='5'><p>No se encontró ningún registro</p></td></tr>";
                                         }
                                         ?>
                                     </tbody>
@@ -227,6 +214,43 @@ require_once __DIR__ . '/includes/auth.php';
                                 </table>
                             </div>
                         </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Modal único reutilizable para completar hora de salida -->
+        <div class="modal fade" id="modalCompletarSalida" tabindex="-1" aria-hidden="true">
+            <div class="modal-dialog">
+                <div class="modal-content">
+                    <div class="modal-header">
+                        <h1 class="modal-title fs-5">ACTUALIZAR HORA DE SALIDA</h1>
+                        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                    </div>
+                    <div class="modal-body">
+                        <form action="services/codeasistencia.php" method="POST" class="row">
+                            <input type="hidden" id="mcsId" name="id">
+                            <input type="hidden" id="mcsCodigo" name="codigo">
+                            <div class="form-floating col-12 mb-3">
+                                <input type="text" class="form-control" id="mcsFecha" placeholder="Fecha" disabled>
+                                <label for="mcsFecha">Fecha <span class="small">(YYYY/MM/DD)</span></label>
+                            </div>
+                            <div class="form-floating col-12 mb-3">
+                                <input type="time" class="form-control" id="mcsEntrada" placeholder="Entrada" disabled>
+                                <label for="mcsEntrada">Hora de entrada</label>
+                            </div>
+                            <div class="form-floating col-12 mb-3">
+                                <input style="background-color:#ffffff;" type="time" class="form-control" name="salidadetail" id="mcsSalida" placeholder="Salida" autocomplete="off" required>
+                                <label for="mcsSalida">Ingresa la hora de salida</label>
+                            </div>
+                            <div class="col-12">
+                                <p id="mcsDuracion">La jornada será de: </p>
+                            </div>
+                            <div class="modal-footer">
+                                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cerrar</button>
+                                <button type="submit" class="btn btn-primary" id="mcsSubmitBtn" name="solicitar">Solicitar</button>
+                            </div>
+                        </form>
                     </div>
                 </div>
             </div>
@@ -247,29 +271,34 @@ require_once __DIR__ . '/includes/auth.php';
                 
 
 
-                <?php foreach ($query_run as $registro) { ?>
-                    $('#exampleModal<?= e($registro['id']); ?>').on('shown.bs.modal', function() {
-                        $("#salidadetail<?= e($registro['id']); ?>").on("input", function() {
-                            calcularDuracionJornada("<?= e($registro['id']); ?>");
-                        });
-                    });
-
-                    function calcularDuracionJornada(registroId) {
-                        var entrada = $("#entradadetail" + registroId).val();
-                        var salida = $("#salidadetail" + registroId).val();
-
-                        if (entrada && salida) {
-                            var entradaHora = new Date("2000-01-01 " + entrada);
-                            var salidaHora = new Date("2000-01-01 " + salida);
-                            var duracionMs = salidaHora - entradaHora;
-
-                            var duracionHoras = Math.floor(duracionMs / (1000 * 60 * 60));
-                            var duracionMinutos = Math.floor((duracionMs % (1000 * 60 * 60)) / (1000 * 60));
-
-                            $("#duracionJornada" + registroId).html("La jornada será de: " + duracionHoras + " horas y " + duracionMinutos + " minutos.");
-                        }
+                $(document).on('click', '.btn-completar-salida', function() {
+                    const btn = $(this);
+                    $('#mcsId').val(btn.data('id'));
+                    $('#mcsCodigo').val(btn.data('codigo'));
+                    $('#mcsFecha').val(btn.data('fecha'));
+                    $('#mcsEntrada').val(btn.data('entrada'));
+                    $('#mcsSalida').val('');
+                    $('#mcsDuracion').text('La jornada será de: ');
+                    if (String(btn.data('propio')) === '1') {
+                        $('#mcsSubmitBtn').attr('name', 'propio').text('Actualizar');
+                        $('#mcsSalida').attr('name', 'salida');
+                    } else {
+                        $('#mcsSubmitBtn').attr('name', 'solicitar').text('Solicitar');
+                        $('#mcsSalida').attr('name', 'salidadetail');
                     }
-                <?php } ?>
+                    new bootstrap.Modal(document.getElementById('modalCompletarSalida')).show();
+                });
+
+                $('#mcsSalida').on('input', function() {
+                    const entrada = $('#mcsEntrada').val();
+                    const salida = $(this).val();
+                    if (entrada && salida) {
+                        const duracionMs = new Date('2000-01-01 ' + salida) - new Date('2000-01-01 ' + entrada);
+                        const h = Math.floor(duracionMs / 3600000);
+                        const m = Math.floor((duracionMs % 3600000) / 60000);
+                        $('#mcsDuracion').text('La jornada será de: ' + h + ' horas y ' + m + ' minutos.');
+                    }
+                });
 
                 $('#generalEx').click(function() {
                     // Crear una nueva hoja de cálculo

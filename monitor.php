@@ -5,18 +5,17 @@ require_once __DIR__ . '/includes/auth.php';
 
 // Lógica para manejar las actualizaciones de las sesiones en tiempo real
 if ($_SERVER['REQUEST_METHOD'] === 'GET' && isset($_GET['action']) && $_GET['action'] === 'get_sessions') {
+    session_write_close();
     $response = array();
 
     $fecha_actual = date("Y-m-d");
-    $hora_actual = date("H:i");
 
     $query = "SELECT u.nombre, u.apellidop, u.apellidom, u.rol, u.estatus, u.ubicacion,
           (CASE WHEN EXISTS (
-              SELECT 1 
-              FROM asistencia a 
-              WHERE a.idcodigo = u.codigo 
-              AND DATE(a.fecha) = '$fecha_actual' 
-              AND TIME(a.fecha) <= '$hora_actual' 
+              SELECT 1
+              FROM asistencia a
+              WHERE a.idcodigo = u.codigo
+              AND a.fecha = '$fecha_actual'
               AND a.salida IS NULL
               AND u.ubicacion <> 'Fin de jornada laboral'
           ) THEN '1' ELSE '0' END) AS activo
@@ -355,7 +354,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'GET' && isset($_GET['action']) && $_GET['act
             // $('#miTabla').DataTable();
             // $('#miTablaDos').DataTable();
 
-            setInterval(getSessions, 1000);
+            setInterval(getSessions, 5000);
 
             function getRoleName($roleId) {
                 switch ($roleId) {
@@ -399,7 +398,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'GET' && isset($_GET['action']) && $_GET['act
             }
 
             // Llamar a la función para actualizar los datos cada 5 segundos
-            setInterval(updateTotals, 1000);
+            setInterval(updateTotals, 5000);
 
             // Llamar la primera vez al cargar la página
             updateTotals();
@@ -421,7 +420,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'GET' && isset($_GET['action']) && $_GET['act
             }
 
             // Llamar a la función para actualizar los datos cada 5 segundos
-            setInterval(updateEnsambles, 1000);
+            setInterval(updateEnsambles, 5000);
 
             // Llamar la primera vez al cargar la página
             updateEnsambles();
@@ -482,7 +481,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'GET' && isset($_GET['action']) && $_GET['act
             }
 
             // Actualiza la tabla cada 5 segundos
-            setInterval(actualizarTabla, 1000);
+            setInterval(actualizarTabla, 5000);
 
 
             actualizarTabla();

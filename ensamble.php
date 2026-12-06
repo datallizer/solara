@@ -22,7 +22,6 @@ if (mysqli_num_rows($result) > 0) {
     $duracion_jornada = $entrada_dt->diff($salida_dt)->format('%H:%I'); // Formato horas:minutos
 ?>
     <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.9/js/bootstrap.bundle.min.js"></script>
     <script>
         $(document).ready(function() {
             $('#revision').modal('show');
@@ -161,73 +160,90 @@ if (mysqli_num_rows($result) > 0) {
                                                 ORDER BY proyecto.prioridad asc";
                                         }
                                         $query_run = mysqli_query($con, $query);
-                                        if (mysqli_num_rows($query_run) > 0) {
-                                            $habilitarBoton = true; // Bandera para habilitar el botón
+                                        if ($query_run && mysqli_num_rows($query_run) > 0) {
+                                            // Pre-cargar asignaciones, motivos y conteo en progreso UNA sola vez (elimina N+1)
+                                            $asignacionesPorDiagrama = [];
+                                            $resAsigDiag = mysqli_query(
+                                                $con,
+                                                "SELECT a.id AS id_encargado, a.idplano, u.nombre, u.apellidop, u.apellidom, u.codigo
+                                                 FROM asignaciondiagrama a
+                                                 INNER JOIN usuarios u ON a.codigooperador = u.codigo
+                                                 INNER JOIN diagrama d ON d.id = a.idplano
+                                                 WHERE d.estatusplano IN (1, 2, 3)"
+                                            );
+                                            if ($resAsigDiag) {
+                                                while ($asRow = mysqli_fetch_assoc($resAsigDiag)) {
+                                                    $asignacionesPorDiagrama[(int)$asRow['idplano']][] = $asRow;
+                                                }
+                                            }
+
+                                            $motivosOptions = "";
+                                            $motivosResult = mysqli_query($con, "SELECT motivo FROM motivosinicio");
+                                            if ($motivosResult) {
+                                                while ($mRow = mysqli_fetch_assoc($motivosResult)) {
+                                                    $motVal = e($mRow['motivo']);
+                                                    $motivosOptions .= '<option value="' . $motVal . '">' . $motVal . '</option>';
+                                                }
+                                            }
+
+                                            $planosConEstatus3 = 0;
+                                            if (isset($_SESSION['rol']) && in_array($_SESSION['rol'], [4])) {
+                                                $codigoInt = (int)$codigo;
+                                                $countResult = mysqli_query(
+                                                    $con,
+                                                    "SELECT COUNT(*) AS count
+                                                     FROM diagrama
+                                                     JOIN asignaciondiagrama ON asignaciondiagrama.idplano = diagrama.id
+                                                     WHERE asignaciondiagrama.codigooperador = $codigoInt AND diagrama.estatusplano = 3"
+                                                );
+                                                if ($countResult) {
+                                                    $planosConEstatus3 = (int)(mysqli_fetch_assoc($countResult)['count'] ?? 0);
+                                                }
+                                            }
+
+                                            $habilitarBoton = true;
                                             $prevPrioridad = null;
                                             $prevNivel = null;
                                             foreach ($query_run as $registro) {
+                                                $asigLista = $asignacionesPorDiagrama[(int)$registro['id']] ?? [];
                                         ?>
                                                 <tr>
                                                     <td><?= e($registro['nombre']); ?></td>
                                                     <td>
-                                                        <?php
-                                                        if (empty($registro['medio'])) {
-                                                        ?>
+                                                        <?php if (empty($registro['medio'])) { ?>
                                                             <p><b><?= e($registro['nombreplano']); ?>:</b> <?= e($registro['actividad']); ?></p>
-                                                        <?php
-                                                        } else {
-                                                        ?>
-                                                            <button style="width: 100%;" type="button" class="btn btn-outline-dark btn-sm" data-bs-toggle="modal" data-bs-target="#pdfModal<?= e($registro['id']); ?>"><i class="bi bi-file-pdf"></i> Diagrama <?= e($registro['nombreplano']); ?></button>
-                                                            <div style="95vh" class="modal fade" id="pdfModal<?= e($registro['id']); ?>" tabindex="-1" aria-labelledby="pdfModalLabel" aria-hidden="true">
-                                                                <div class="modal-dialog modal-lg">
-                                                                    <div class="modal-content">
-                                                                        <div class="modal-header">
-                                                                            <h5 class="modal-title" id="pdfModalLabel"><?= e($registro['nombreplano']); ?></h5>
-                                                                            <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
-                                                                        </div>
-                                                                        <div class="modal-body">
-                                                                            <iframe src="<?= e($registro['medio']); ?>" width="100%" height="480px"></iframe>
-                                                                        </div>
-                                                                    </div>
-                                                                </div>
-                                                            </div>
-                                                        <?php
-                                                        }
-                                                        ?>
+                                                        <?php } else { ?>
+                                                            <button style="width: 100%;" type="button"
+                                                                class="btn btn-outline-dark btn-sm btn-ver-pdf-ensamble"
+                                                                data-title="<?= e($registro['nombreplano']); ?>"
+                                                                data-pdf="<?= e($registro['medio']); ?>">
+                                                                <i class="bi bi-file-pdf"></i> Diagrama <?= e($registro['nombreplano']); ?>
+                                                            </button>
+                                                        <?php } ?>
                                                     </td>
                                                     <?php
                                                     if (isset($_SESSION['rol']) && in_array($_SESSION['rol'], [1, 2,5,9,13])) {
                                                     ?>
                                                         <td>
                                                             <?php
-                                                            $queryAsignacion = "SELECT asignaciondiagrama.*, asignaciondiagrama.id AS id_encargado, usuarios.nombre, usuarios.apellidop, usuarios.apellidom, usuarios.codigo
-                                                        FROM asignaciondiagrama
-                                                        JOIN usuarios ON asignaciondiagrama.codigooperador = usuarios.codigo 
-                                                        WHERE asignaciondiagrama.idplano = " . $registro['id'];
-                                                            $query_run_asignacion = mysqli_query($con, $queryAsignacion);
-                                                            if (mysqli_num_rows($query_run_asignacion) > 0) {
-                                                                foreach ($query_run_asignacion as $asignacion) {
+                                                            if (!empty($asigLista)) {
+                                                                foreach ($asigLista as $asignacion) {
                                                                     if (isset($_SESSION['rol']) && in_array($_SESSION['rol'], [1, 2, 5, 9])) {
-
                                                                         if ($registro['estatusplano'] === '1') {
                                                             ?>
                                                                             <form class="deleteForm" action="services/codencargados.php" method="post">
                                                                                 <div style="display: flex; align-items: center;">
-                                                                                    <p style="margin: 0;"><?= $asignacion['nombre']; ?> <?= $asignacion['apellidop']; ?> <?= $asignacion['apellidom']; ?></p>
-                                                                                    <button type="button" class="deleteButton" name="deletecontrol" style="border: none;" class="btn btn-sm" data-id="<?= $asignacion['id_encargado']; ?>">
+                                                                                    <p style="margin: 0;"><?= e($asignacion['nombre']); ?> <?= e($asignacion['apellidop']); ?> <?= e($asignacion['apellidom']); ?></p>
+                                                                                    <button type="button" class="deleteButton" name="deletecontrol" style="border: none;" data-id="<?= e($asignacion['id_encargado']); ?>">
                                                                                         <i style="color: #d41111;" class="bi bi-x-lg"></i>
                                                                                     </button>
                                                                                 </div>
                                                                             </form>
-                                                                        <?php
-                                                                        } else {
-                                                                        ?>
-                                                                            <p style="margin: 0;"><?= $asignacion['nombre']; ?> <?= $asignacion['apellidop']; ?> <?= $asignacion['apellidom']; ?></p>
-                                                                        <?php
-                                                                        }
-                                                                    } else if (isset($_SESSION['rol']) && in_array($_SESSION['rol'], [4, 13])) {
-                                                                        ?>
-                                                                        <p style="margin: 0;"><?= $asignacion['nombre']; ?> <?= $asignacion['apellidop']; ?> <?= $asignacion['apellidom']; ?></p>
+                                                                        <?php } else { ?>
+                                                                            <p style="margin: 0;"><?= e($asignacion['nombre']); ?> <?= e($asignacion['apellidop']); ?> <?= e($asignacion['apellidom']); ?></p>
+                                                                        <?php }
+                                                                    } else if (isset($_SESSION['rol']) && in_array($_SESSION['rol'], [4, 13])) { ?>
+                                                                        <p style="margin: 0;"><?= e($asignacion['nombre']); ?> <?= e($asignacion['apellidop']); ?> <?= e($asignacion['apellidom']); ?></p>
                                                             <?php
                                                                     }
                                                                 }
@@ -236,9 +252,7 @@ if (mysqli_num_rows($result) > 0) {
                                                             }
                                                             ?>
                                                         </td>
-                                                    <?php
-                                                    }
-                                                    ?>
+                                                    <?php } ?>
                                                     <td class="text-center"><?= e($registro['piezas']); ?></td>
                                                     <td class="text-center"><?= e($registro['prioridad']); ?></td>
                                                     <?php
@@ -272,20 +286,7 @@ if (mysqli_num_rows($result) > 0) {
                                                     ?>
                                                     <td>
                                                         <?php
-                                                        $motivosQuery = "SELECT motivo FROM motivosinicio";
-                                                        $motivosResult = mysqli_query($con, $motivosQuery);
-                                                        $motivosOptions = "";
-                                                        while ($row = mysqli_fetch_assoc($motivosResult)) {
-                                                            $motivosOptions .= '<option value="' . $row['motivo'] . '">' . $row['motivo'] . '</option>';
-                                                        }
                                                         if (isset($_SESSION['rol']) && in_array($_SESSION['rol'], [4])) {
-                                                            $countQuery = "SELECT COUNT(*) as count
-        FROM diagrama
-        JOIN asignaciondiagrama ON asignaciondiagrama.idplano = diagrama.id
-        WHERE asignaciondiagrama.codigooperador = $codigo AND diagrama.estatusplano = 3";
-                                                            $countResult = mysqli_query($con, $countQuery);
-                                                            $countRow = mysqli_fetch_assoc($countResult);
-                                                            $planosConEstatus3 = $countRow['count'];
                                                             $id = $registro['id'];
                                                             if ($planosConEstatus3 >= 1) {
                                                                 if ($registro['estatusplano'] === '3') {
@@ -439,7 +440,7 @@ if (mysqli_num_rows($result) > 0) {
                         <div class="form-check col-12 mt-3 m-3">
                             <p class="mb-1">Técnicos en control</p>
                             <?php
-                            $query = "SELECT * FROM usuarios WHERE rol = 4 or rol = 13 AND estatus = 1";
+                            $query = "SELECT id, nombre, apellidop, apellidom, rol, codigo, estatus, medio, ubicacion, nomina, email FROM usuarios WHERE rol = 4 or rol = 13 AND estatus = 1";
                             $result = mysqli_query($con, $query);
                             if (mysqli_num_rows($result) > 0) {
                                 while ($usuario = mysqli_fetch_assoc($result)) {
@@ -505,7 +506,7 @@ if (mysqli_num_rows($result) > 0) {
                         <div class="form-check col-12 mt-3 m-3" id="usuariosContainer">
                             <p class="mb-1">Técnicos en control</p>
                             <?php
-                            $query = "SELECT * FROM usuarios WHERE rol = 4 OR rol = 13 AND estatus = 1";
+                            $query = "SELECT id, nombre, apellidop, apellidom, rol, codigo, estatus, medio, ubicacion, nomina, email FROM usuarios WHERE rol = 4 OR rol = 13 AND estatus = 1";
                             $result = mysqli_query($con, $query);
 
                             if (mysqli_num_rows($result) > 0) {
@@ -757,7 +758,32 @@ if (mysqli_num_rows($result) > 0) {
             });
 
         }
+
+        // Modal único lazy-load para visualizar PDFs bajo demanda
+        $(document).on('click', '.btn-ver-pdf-ensamble', function() {
+            const btn = $(this);
+            $('#modalPdfEnsTitle').text(btn.data('title') || 'Diagrama');
+            $('#iframePdfEnsamble').attr('src', btn.data('pdf') || '');
+            new bootstrap.Modal(document.getElementById('modalPdfEnsamble')).show();
+        });
+        document.getElementById('modalPdfEnsamble')?.addEventListener('hidden.bs.modal', function() {
+            $('#iframePdfEnsamble').attr('src', '');
+        });
     </script>
+    <!-- Modal único reutilizable para vista previa de PDF -->
+    <div style="max-height: 95vh;" class="modal fade" id="modalPdfEnsamble" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog modal-lg">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="modalPdfEnsTitle">Diagrama</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body">
+                    <iframe id="iframePdfEnsamble" src="" width="100%" height="480px"></iframe>
+                </div>
+            </div>
+        </div>
+    </div>
     <?php include 'includes/alerts.php'; ?>
 </body>
 

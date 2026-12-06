@@ -64,7 +64,7 @@ require_once __DIR__ . '/includes/auth.php';
                             </thead>
                             <tbody>
                                 <?php
-                                $query = "SELECT * FROM usuarios WHERE estatus=1 AND rol<> 1 AND rol <> 12 ORDER BY id DESC";
+                                $query = "SELECT id, nombre, apellidop, apellidom, rol, codigo, estatus, medio, ubicacion, nomina, email FROM usuarios WHERE estatus=1 AND rol<> 1 AND rol <> 12 ORDER BY id DESC";
                                 $query_run = mysqli_query($con, $query);
                                 if (mysqli_num_rows($query_run) > 0) {
                                     foreach ($query_run as $registro) {

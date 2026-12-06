@@ -175,124 +175,126 @@ require_once __DIR__ . '/includes/auth.php';
     <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.8.4/jspdf.plugin.autotable.min.js"></script>
 
     <script>
-     $(document).ready(function() {
-    // Inicializamos DataTables
-    const table = 
+        $(document).ready(function() {
 
-    // Variable para saber si ya se ha aplicado el filtro
-    let isFiltered = false;
+            // Variable para saber si ya se ha aplicado el filtro
+            let isFiltered = false;
 
-    // Escuchar el evento de seleccionar un checkbox
-    $(document).on('change', '.select-row', function() {
-        const nombre = $(this).data('nombre');
-        const isChecked = $(this).prop('checked');
+            // Escuchar el evento de seleccionar un checkbox
+            $(document).on('change', '.select-row', function() {
+                const nombre = $(this).data('nombre');
+                const isChecked = $(this).prop('checked');
 
-        if (isChecked) {
-            // Si el checkbox está marcado, aplicar filtro y seleccionar todas las filas con el mismo nombre
-            if (!isFiltered) {
-                // Aplicar filtro en la búsqueda de DataTables
-                table.search(nombre).draw();
-                isFiltered = true;
-            }
+                if (isChecked) {
+                    // Si el checkbox está marcado, aplicar filtro y seleccionar todas las filas con el mismo nombre
+                    if (!isFiltered) {
+                        // Aplicar filtro en la búsqueda de DataTables
+                        table.search(nombre).draw();
+                        isFiltered = true;
+                    }
 
-            // Marcar todas las filas que coincidan con el nombre
-            table.rows({ search: 'applied' }).every(function() {
-                const rowNode = this.node();
-                const rowNombre = $(rowNode).find('.select-row').data('nombre');
+                    // Marcar todas las filas que coincidan con el nombre
+                    table.rows({
+                        search: 'applied'
+                    }).every(function() {
+                        const rowNode = this.node();
+                        const rowNombre = $(rowNode).find('.select-row').data('nombre');
 
-                // Si el nombre coincide, marcar la fila
-                if (rowNombre === nombre) {
-                    $(rowNode).find('.select-row').prop('checked', true);
+                        // Si el nombre coincide, marcar la fila
+                        if (rowNombre === nombre) {
+                            $(rowNode).find('.select-row').prop('checked', true);
+                        }
+                    });
+                } else {
+                    // Si el checkbox está desmarcado, permitir desmarcar la fila
+                    if ($('.select-row:checked').length === 0) {
+                        // Si no hay más checkboxes seleccionados, restablecer el filtro
+                        table.search('').draw();
+                        isFiltered = false;
+                    }
                 }
             });
-        } else {
-            // Si el checkbox está desmarcado, permitir desmarcar la fila
-            if ($('.select-row:checked').length === 0) {
-                // Si no hay más checkboxes seleccionados, restablecer el filtro
-                table.search('').draw();
-                isFiltered = false;
-            }
-        }
-    });
 
-    // Generar el PDF cuando se hace clic en el botón
-    $('#generatePDF').on('click', function() {
-        let selectedRows = [];
+            // Generar el PDF cuando se hace clic en el botón
+            $('#generatePDF').on('click', function() {
+                let selectedRows = [];
 
-        // Recoger todas las filas seleccionadas
-        $('.select-row:checked').each(function() {
-            selectedRows.push({
-                id: $(this).data('id'),
-                nombre: $(this).data('nombre'),
-                cotizacion: $(this).data('cotizacion'),
-                monto: $(this).data('monto'),
-                nota: $(this).data('nota')
+                // Recoger todas las filas seleccionadas
+                $('.select-row:checked').each(function() {
+                    selectedRows.push({
+                        id: $(this).data('id'),
+                        nombre: $(this).data('nombre'),
+                        cotizacion: $(this).data('cotizacion'),
+                        monto: $(this).data('monto'),
+                        nota: $(this).data('nota')
+                    });
+                });
+
+                if (selectedRows.length > 0) {
+                    // Llamar a la función para generar el PDF
+                    generatePDF(selectedRows);
+                } else {
+                    alert('Por favor selecciona al menos una fila.');
+                }
             });
+
+            function generatePDF(rows) {
+                const {
+                    jsPDF
+                } = window.jspdf;
+                const doc = new jsPDF();
+
+                // La URL de la imagen o base64 de la imagen (ejemplo de base64)
+                const imgData = 'images/logolateral.png'; // Reemplaza esto con tu imagen base64
+
+                // Añadir la imagen en la parte superior derecha
+                const margin = 10; // Margen desde el borde derecho
+                const imgWidth = 38; // Ancho de la imagen
+                const imgHeight = 15; // Alto de la imagen
+                const pageWidth = doc.internal.pageSize.width; // Ancho de la página
+                doc.addImage(imgData, 'PNG', pageWidth - imgWidth - margin, margin, imgWidth, imgHeight);
+
+                // Título del PDF
+                const nombreUpper = rows.length > 0 ? rows[0].nombre.toUpperCase() : '';
+                doc.text(`COMPRAS ${nombreUpper}`, 10, 30); // Ajusta la posición Y si es necesario
+
+                // Definir las columnas de la tabla
+                const head = [
+                    ['#', 'Cotización', 'Notas', 'Monto']
+                ];
+
+                // Definir las filas de la tabla con los datos seleccionados
+                const body = rows.map((row, index) => [
+                    index + 1,
+                    row.cotizacion,
+                    row.nota,
+                    `$${parseFloat(row.monto || 0).toFixed(2)}` // Manejar valores vacíos o indefinidos
+                ]);
+
+                // Calcular el total de los montos
+                const totalMonto = rows.reduce((total, row) => {
+                    const monto = typeof row.monto === 'string' ?
+                        parseFloat(row.monto.replace(/[$,]/g, '')) || 0 :
+                        parseFloat(row.monto) || 0;
+
+                    return total + monto;
+                }, 0);
+
+                // Añadir una fila de total al final de la tabla
+                body.push(['', '', 'Total', `$${totalMonto.toFixed(2)}`]);
+
+                // Crear la tabla usando autoTable
+                doc.autoTable({
+                    head: head,
+                    body: body,
+                    startY: 40 // Iniciar la tabla después del título y la imagen
+                });
+
+                // Guardar el PDF
+                doc.save(`COMPRAS_${nombreUpper}.pdf`);
+            }
+
         });
-
-        if (selectedRows.length > 0) {
-            // Llamar a la función para generar el PDF
-            generatePDF(selectedRows);
-        } else {
-            alert('Por favor selecciona al menos una fila.');
-        }
-    });
-
-    function generatePDF(rows) {
-    const { jsPDF } = window.jspdf;
-    const doc = new jsPDF();
-
-    // La URL de la imagen o base64 de la imagen (ejemplo de base64)
-    const imgData = 'images/logolateral.png'; // Reemplaza esto con tu imagen base64
-
-    // Añadir la imagen en la parte superior derecha
-    const margin = 10; // Margen desde el borde derecho
-    const imgWidth = 38; // Ancho de la imagen
-    const imgHeight = 15; // Alto de la imagen
-    const pageWidth = doc.internal.pageSize.width; // Ancho de la página
-    doc.addImage(imgData, 'PNG', pageWidth - imgWidth - margin, margin, imgWidth, imgHeight);
-
-    // Título del PDF
-    const nombreUpper = rows.length > 0 ? rows[0].nombre.toUpperCase() : '';
-    doc.text(`COMPRAS ${nombreUpper}`, 10, 30); // Ajusta la posición Y si es necesario
-
-    // Definir las columnas de la tabla
-    const head = [
-        ['#', 'Cotización', 'Notas', 'Monto']
-    ];
-
-    // Definir las filas de la tabla con los datos seleccionados
-    const body = rows.map((row, index) => [
-        index + 1,
-        row.cotizacion,
-        row.nota,
-        `$${parseFloat(row.monto || 0).toFixed(2)}` // Manejar valores vacíos o indefinidos
-    ]);
-
-    // Calcular el total de los montos
-    const totalMonto = rows.reduce((total, row) => {
-        const monto = typeof row.monto === 'string'
-            ? parseFloat(row.monto.replace(/[$,]/g, '')) || 0
-            : parseFloat(row.monto) || 0;
-        
-        return total + monto;
-    }, 0);
-
-    // Añadir una fila de total al final de la tabla
-    body.push(['', '', 'Total', `$${totalMonto.toFixed(2)}`]);
-
-    // Crear la tabla usando autoTable
-    doc.autoTable({
-        head: head,
-        body: body,
-        startY: 40 // Iniciar la tabla después del título y la imagen
-    });
-
-    // Guardar el PDF
-    doc.save(`COMPRAS_${nombreUpper}.pdf`);
-}
-
-});
 
 
         const deleteButtons = document.querySelectorAll('.deletebtn');

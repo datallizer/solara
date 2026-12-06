@@ -27,228 +27,168 @@ if (isset($_POST['save'])) {
 ?>
 
 <link rel="stylesheet" href="css/sidenav.css">
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.13.2/font/bootstrap-icons.min.css">
-<script src="https://use.fontawesome.com/releases/v6.7.2/js/all.js" crossorigin="anonymous"></script>
 
 <body class="sb-nav-fixed">
     <nav class="sb-topnav navbar navbar-expand navbar-dark bg-dark" style="min-height: 80px;">
         <a class="navbar-brand" href="dashboard.php"><img style="width: 200px;margin-left:15px;" src="images/logolateral.png" alt=""></a>
-        <button class="btn btn-link btn-sm order-1 order-lg-0 me-4 me-lg-0" id="sidebarToggle" href="#!"><i class="fas fa-bars"></i></button>
+        <button class="btn btn-link btn-sm order-1 order-lg-0 me-4 me-lg-0" id="sidebarToggle" href="#!"><i class="bi bi-list fs-4"></i></button>
         <ul class="navbar-nav ms-auto ms-md-12 me-3 me-lg-12">
             <li class="nav-item dropdown m-1">
                 <?php
-                // Numero de planos asignados
-                $queryUsuarios = "SELECT COUNT(*) as numUsuarios
-                                    FROM (
-                                        SELECT usuarios.codigo, COUNT(plano.id) as cuenta
-                                        FROM usuarios
-                                        LEFT JOIN asignacionplano ON asignacionplano.codigooperador = usuarios.codigo
-                                        LEFT JOIN plano ON asignacionplano.idplano = plano.id AND plano.estatusplano IN (1, 2, 3)
-                                        WHERE usuarios.rol = 8  AND usuarios.estatus = 1
-                                        GROUP BY usuarios.codigo
-                                        HAVING cuenta <= 3
-                                    ) as subquery";
+                $codigoOperador = (int)$_SESSION['codigo'];
+                $rolUsuario     = (int)$_SESSION['rol'];
 
-                $resultado = mysqli_query($con, $queryUsuarios);
-                $usuarioData = mysqli_fetch_assoc($resultado);
-                $numUsuarios = $usuarioData['numUsuarios'];
-
-                //Numero de ensambles asignados
-                $queryControl = "SELECT COUNT(*) as numEnsambles
-                                FROM (
-                                    SELECT usuarios.codigo, COUNT(diagrama.id) as cuenta
-                                    FROM usuarios
-                                    LEFT JOIN asignaciondiagrama ON asignaciondiagrama.codigooperador = usuarios.codigo
-                                    LEFT JOIN diagrama ON asignaciondiagrama.idplano = diagrama.id AND diagrama.estatusplano IN (1, 2, 3)
-                                    WHERE usuarios.rol = 4  AND usuarios.estatus = 1
-                                    GROUP BY usuarios.codigo
-                                    HAVING cuenta <= 3
-                                ) as subquery";
-
-
-                $resultado = mysqli_query($con, $queryControl);
-                $usuarioData = mysqli_fetch_assoc($resultado);
-                $numEnsambles = $usuarioData['numEnsambles'];
-
-                // Numero de cotizaciones nuevas
-                $queryAprobar = "SELECT COUNT(*) as numQuotes
-                                    FROM (
-                                    SELECT estatusq FROM quotes WHERE estatusq = 1
-                                    ) as subquery";
-
-                $resultado = mysqli_query($con, $queryAprobar);
-                $usuarioData = mysqli_fetch_assoc($resultado);
-                $numQuotes = $usuarioData['numQuotes'];
-
-                // Numero de compras nuevas
-                $queryBuy = "SELECT COUNT(*) as numBuy
-                                FROM (
-                                SELECT estatusq FROM quotes WHERE estatusq = 0
-                                ) as subquery";
-
-                $resultado = mysqli_query($con, $queryBuy);
-                $usuarioData = mysqli_fetch_assoc($resultado);
-                $numBuy = $usuarioData['numBuy'];
-
-                $codigoOperador = $_SESSION['codigo'];
-                $rolUsuario = $_SESSION['rol'];
-
-                // Numero de proyectos desactualizados
-                if (in_array($rolUsuario, [1, 2])) {
-                    $queryProyectoContador = "SELECT COUNT(DISTINCT proyecto.id) AS numProyectos
-                              FROM proyecto
-                              LEFT JOIN plano ON proyecto.id = plano.idproyecto
-                              LEFT JOIN diagrama ON proyecto.id = diagrama.idproyecto
-                              WHERE (plano.idproyecto IS NOT NULL OR diagrama.idproyecto IS NOT NULL) 
-                              AND estatus = 1
-                              AND proyecto.etapa < 13
-                              AND proyecto.nombre NOT IN ('Cotizaciones y Pruebas', 'Maquinados');";
-                } else {
-                    $queryProyectoContador = "SELECT COUNT(DISTINCT proyecto.id) AS numProyectos
-                              FROM proyecto
-                              LEFT JOIN plano ON proyecto.id = plano.idproyecto
-                              LEFT JOIN diagrama ON proyecto.id = diagrama.idproyecto
-                              LEFT JOIN encargadoproyecto ON proyecto.id = encargadoproyecto.idProyecto
-                              WHERE (plano.idproyecto IS NOT NULL OR diagrama.idproyecto IS NOT NULL) 
-                              AND estatus = 1
-                              AND proyecto.etapa < 13
-                              AND proyecto.nombre NOT IN ('Cotizaciones y Pruebas', 'Maquinados')
-                              AND encargadoproyecto.codigooperador = '$codigoOperador';";
-                }
-                $resultadoContador = mysqli_query($con, $queryProyectoContador);
-                if ($resultadoContador) {
-                    $proyectoData = mysqli_fetch_assoc($resultadoContador);
-                    $numProyectos = $proyectoData['numProyectos'];
-                } else {
-                    echo "Error al obtener el número de proyectos: " . mysqli_error($con);
-                }
-
-                // Nombres de los proyectos desactualizados
-                $queryProyectoNombres = "SELECT DISTINCT proyecto.nombre, proyecto.id
-                       FROM proyecto
-                       LEFT JOIN plano ON proyecto.id = plano.idproyecto
-                       LEFT JOIN diagrama ON proyecto.id = diagrama.idproyecto
-                       WHERE (plano.idproyecto IS NOT NULL OR diagrama.idproyecto IS NOT NULL) 
-                       AND estatus = 1
-                       AND proyecto.etapa < 13
-                       AND proyecto.nombre NOT IN ('Cotizaciones y Pruebas', 'Maquinados');";
-
-                $resultadoNombres = mysqli_query($con, $queryProyectoNombres);
-                $proyectosDesactualizados = mysqli_fetch_all($resultadoNombres, MYSQLI_ASSOC);
-
-                if (in_array($rolUsuario, [1, 2])) {
-                    $queryIniciales = "SELECT p.id, p.nombre 
-                                       FROM proyecto p 
-                                       WHERE p.etapa = 13
-                                       AND (SELECT COUNT(*) FROM plano WHERE idproyecto = p.id AND estatusplano != 0) = 0
-                                       AND (SELECT COUNT(*) FROM diagrama WHERE idproyecto = p.id AND estatusplano != 0) = 0
-                                       GROUP BY p.id, p.nombre";
-                } else {
-                    $queryIniciales = "SELECT p.id, p.nombre 
-                                       FROM proyecto p
-                                       LEFT JOIN encargadoproyecto ep ON p.id = ep.idProyecto
-                                       WHERE p.etapa = 13
-                                       AND (SELECT COUNT(*) FROM plano WHERE idproyecto = p.id AND estatusplano != 0) = 0
-                                       AND (SELECT COUNT(*) FROM diagrama WHERE idproyecto = p.id AND estatusplano != 0) = 0
-                                       AND ep.codigooperador = '$codigoOperador'
-                                       GROUP BY p.id, p.nombre";
-                }
-                $resultado = $con->query($queryIniciales);
-                $numIniciales = $resultado->num_rows;
-
-                //Numero de actividades ingenieria
-                $query_ingenieria = "SELECT COUNT(*) AS numIngenieria
-                                    FROM ingenieria 
-                                    JOIN proyecto ON ingenieria.idproyecto = proyecto.id 
-                                    JOIN asignacioningenieria ON asignacioningenieria.idplano = ingenieria.id 
-                                    JOIN usuarios ON asignacioningenieria.codigooperador = usuarios.codigo
-                                    WHERE asignacioningenieria.codigooperador = $codigoOperador 
-                                    AND ingenieria.estatusplano = 1";
-
-                $resultado_ingenieria = $con->query($query_ingenieria);
-
+                $numUsuarios = 0;
+                $numEnsambles = 0;
+                $numQuotes = 0;
+                $numBuy = 0;
+                $numProyectos = 0;
+                $proyectosDesactualizados = [];
+                $numIniciales = 0;
                 $numIngenieria = 0;
-                if ($resultado_ingenieria) {
-                    $fila = $resultado_ingenieria->fetch_assoc();
-                    $numIngenieria = $fila['numIngenieria'];
-                }
-
-                //Numero de diseño / diagrama a bloques
-                $query_bloques = "SELECT COUNT(*) AS numBloques FROM proyectomedios WHERE estatus = '1'";
-
-                $resultado_bloques = $con->query($query_bloques);
-
                 $numBloques = 0;
-                if ($resultado_bloques) {
-                    $fila = $resultado_bloques->fetch_assoc();
-                    $numBloques = $fila['numBloques'];
-                }
-
-                //Numero de boms diseño / control
-                $query_boms = "SELECT COUNT(*) AS numBoms FROM proyectoboms WHERE estatus = '1'";
-
-                $resultado_boms = $con->query($query_boms);
-
                 $numBoms = 0;
-                if ($resultado_boms) {
-                    $fila = $resultado_boms->fetch_assoc();
-                    $numBoms = $fila['numBoms'];
+                $numAgendado = 0;
+                $numMediosing = 0;
+                $numbomingNum = 0;
+
+                // Solo ejecutar cada consulta si el rol actual realmente utiliza esa notificación
+                if (in_array($rolUsuario, [1, 2, 5, 13], true)) {
+                    $queryUsuarios = "SELECT COUNT(*) as numUsuarios
+                                      FROM (
+                                          SELECT usuarios.codigo, COUNT(plano.id) as cuenta
+                                          FROM usuarios
+                                          LEFT JOIN asignacionplano ON asignacionplano.codigooperador = usuarios.codigo
+                                          LEFT JOIN plano ON asignacionplano.idplano = plano.id AND plano.estatusplano IN (1, 2, 3)
+                                          WHERE usuarios.rol = 8 AND usuarios.estatus = 1
+                                          GROUP BY usuarios.codigo
+                                          HAVING cuenta <= 3
+                                      ) as subquery";
+                    if ($resU = mysqli_query($con, $queryUsuarios)) {
+                        $numUsuarios = (int)(mysqli_fetch_assoc($resU)['numUsuarios'] ?? 0);
+                    }
                 }
 
-                //Numero de anteproyecto con estatus visita
-                $sqlagenda = "SELECT COUNT(*) AS numAgendado
-                FROM proyecto p
-                JOIN encargadoproyecto ep ON p.id = ep.idproyecto
-                LEFT JOIN agendaproyectos a ON p.id = a.idproyecto AND a.estatus = 1
-                WHERE (p.etapa IN (2)) AND (p.estatus IN (1, 2))
-                AND ep.codigooperador = $codigoOperador
-                GROUP BY p.id;
-            ";
-
-                $resultagenda = mysqli_query($con, $sqlagenda);
-
-                $numAgendado = 0; // Valor predeterminado en caso de que no haya registros
-
-                if ($resultagenda && $registro = mysqli_fetch_assoc($resultagenda)) {
-                    $numAgendado = $registro['numAgendado']; // Cuenta de proyectos agendados
+                if (in_array($rolUsuario, [1, 2, 9, 13], true)) {
+                    $queryControl = "SELECT COUNT(*) as numEnsambles
+                                     FROM (
+                                         SELECT usuarios.codigo, COUNT(diagrama.id) as cuenta
+                                         FROM usuarios
+                                         LEFT JOIN asignaciondiagrama ON asignaciondiagrama.codigooperador = usuarios.codigo
+                                         LEFT JOIN diagrama ON asignaciondiagrama.idplano = diagrama.id AND diagrama.estatusplano IN (1, 2, 3)
+                                         WHERE usuarios.rol = 4 AND usuarios.estatus = 1
+                                         GROUP BY usuarios.codigo
+                                         HAVING cuenta <= 3
+                                     ) as subquery";
+                    if ($resC = mysqli_query($con, $queryControl)) {
+                        $numEnsambles = (int)(mysqli_fetch_assoc($resC)['numEnsambles'] ?? 0);
+                    }
                 }
 
-                //Numero de anteproyecto con estatus carga diagrama diseño bloques ingeniero
-                $sqlmediosing = "SELECT COUNT(DISTINCT p.id) AS numMediosing
-                                FROM proyecto p
-                                JOIN encargadoproyecto ep ON p.id = ep.idproyecto
-                                LEFT JOIN proyectomedios a ON p.id = a.idproyecto
-                                WHERE p.etapa = 3 
-                                AND p.estatus IN (1, 2)
-                                AND ep.codigooperador = $codigoOperador
-                                AND a.idproyecto IS NULL;
-                                ";
-
-                $resultmediosing = mysqli_query($con, $sqlmediosing);
-
-                $numMediosing = 0; // Valor predeterminado en caso de que no haya registros
-
-                if ($resultmediosing && $mediosing = mysqli_fetch_assoc($resultmediosing)) {
-                    $numMediosing = $mediosing['numMediosing']; // Cuenta de proyectos agendados
+                if (in_array($rolUsuario, [1, 2, 6, 7, 13], true)) {
+                    $queryQuotesAll = "SELECT SUM(estatusq = 1) AS numQuotes, SUM(estatusq = 0) AS numBuy FROM quotes WHERE estatusq IN (0, 1)";
+                    if ($resQ = mysqli_query($con, $queryQuotesAll)) {
+                        $qRow = mysqli_fetch_assoc($resQ);
+                        $numQuotes = (int)($qRow['numQuotes'] ?? 0);
+                        $numBuy    = (int)($qRow['numBuy'] ?? 0);
+                    }
                 }
 
-                //Numero de anteproyecto con estatus carga BOM diseño/control ingeniero
-                $sqlbomingNum = "SELECT COUNT(DISTINCT p.id) AS numbomingNum
-                                FROM proyecto p
-                                JOIN encargadoproyecto ep ON p.id = ep.idproyecto
-                                LEFT JOIN proyectoboms a ON p.id = a.idproyecto
-                                WHERE p.etapa = 4 
-                                AND p.estatus IN (1, 2)
-                                AND ep.codigooperador = $codigoOperador
-                                AND a.idproyecto IS NULL;
-                                ";
+                if (in_array($rolUsuario, [1, 2, 5, 9, 13], true)) {
+                    if (in_array($rolUsuario, [1, 2], true)) {
+                        $queryProyectoNombres = "SELECT DISTINCT proyecto.nombre, proyecto.id
+                               FROM proyecto
+                               LEFT JOIN plano ON proyecto.id = plano.idproyecto
+                               LEFT JOIN diagrama ON proyecto.id = diagrama.idproyecto
+                               WHERE (plano.idproyecto IS NOT NULL OR diagrama.idproyecto IS NOT NULL)
+                               AND estatus = 1
+                               AND proyecto.etapa < 13
+                               AND proyecto.nombre NOT IN ('Cotizaciones y Pruebas', 'Maquinados')";
+                    } else {
+                        $queryProyectoNombres = "SELECT DISTINCT proyecto.nombre, proyecto.id
+                               FROM proyecto
+                               LEFT JOIN plano ON proyecto.id = plano.idproyecto
+                               LEFT JOIN diagrama ON proyecto.id = diagrama.idproyecto
+                               INNER JOIN encargadoproyecto ON proyecto.id = encargadoproyecto.idProyecto
+                               WHERE (plano.idproyecto IS NOT NULL OR diagrama.idproyecto IS NOT NULL)
+                               AND estatus = 1
+                               AND proyecto.etapa < 13
+                               AND proyecto.nombre NOT IN ('Cotizaciones y Pruebas', 'Maquinados')
+                               AND encargadoproyecto.codigooperador = $codigoOperador";
+                    }
+                    if ($resPN = mysqli_query($con, $queryProyectoNombres)) {
+                        $proyectosDesactualizados = mysqli_fetch_all($resPN, MYSQLI_ASSOC);
+                        $numProyectos = count($proyectosDesactualizados);
+                    }
+                }
 
-                $resultbomingNum = mysqli_query($con, $sqlbomingNum);
+                if (in_array($rolUsuario, [1, 2, 5, 13], true)) {
+                    if (in_array($rolUsuario, [1, 2], true)) {
+                        $queryIniciales = "SELECT COUNT(*) AS cnt FROM proyecto p
+                                           WHERE p.etapa = 13
+                                           AND NOT EXISTS (SELECT 1 FROM plano WHERE idproyecto = p.id AND estatusplano != 0)
+                                           AND NOT EXISTS (SELECT 1 FROM diagrama WHERE idproyecto = p.id AND estatusplano != 0)";
+                    } else {
+                        $queryIniciales = "SELECT COUNT(DISTINCT p.id) AS cnt FROM proyecto p
+                                           INNER JOIN encargadoproyecto ep ON p.id = ep.idProyecto AND ep.codigooperador = $codigoOperador
+                                           WHERE p.etapa = 13
+                                           AND NOT EXISTS (SELECT 1 FROM plano WHERE idproyecto = p.id AND estatusplano != 0)
+                                           AND NOT EXISTS (SELECT 1 FROM diagrama WHERE idproyecto = p.id AND estatusplano != 0)";
+                    }
+                    if ($resIni = mysqli_query($con, $queryIniciales)) {
+                        $numIniciales = (int)(mysqli_fetch_assoc($resIni)['cnt'] ?? 0);
+                    }
+                }
 
-                $numbomingNum = 0; // Valor predeterminado en caso de que no haya registros
+                if (in_array($rolUsuario, [1, 2], true)) {
+                    if ($resBl = mysqli_query($con, "SELECT COUNT(*) AS c FROM proyectomedios WHERE estatus = '1'")) {
+                        $numBloques = (int)(mysqli_fetch_assoc($resBl)['c'] ?? 0);
+                    }
+                    if ($resBm = mysqli_query($con, "SELECT COUNT(*) AS c FROM proyectoboms WHERE estatus = '1'")) {
+                        $numBoms = (int)(mysqli_fetch_assoc($resBm)['c'] ?? 0);
+                    }
+                }
 
-                if ($resultbomingNum && $bomingNum = mysqli_fetch_assoc($resultbomingNum)) {
-                    $numbomingNum = $bomingNum['numbomingNum']; // Cuenta de proyectos agendados
+                if (in_array($rolUsuario, [5, 9, 13], true)) {
+                    $query_ingenieria = "SELECT COUNT(*) AS numIngenieria
+                                         FROM ingenieria
+                                         JOIN asignacioningenieria ON asignacioningenieria.idplano = ingenieria.id
+                                         WHERE asignacioningenieria.codigooperador = $codigoOperador
+                                         AND ingenieria.estatusplano = 1";
+                    if ($resIng = mysqli_query($con, $query_ingenieria)) {
+                        $numIngenieria = (int)(mysqli_fetch_assoc($resIng)['numIngenieria'] ?? 0);
+                    }
+
+                    $sqlagenda = "SELECT COUNT(DISTINCT p.id) AS numAgendado
+                                  FROM proyecto p
+                                  JOIN encargadoproyecto ep ON p.id = ep.idproyecto
+                                  WHERE p.etapa = 2 AND p.estatus IN (1, 2)
+                                  AND ep.codigooperador = $codigoOperador";
+                    if ($resAg = mysqli_query($con, $sqlagenda)) {
+                        $numAgendado = (int)(mysqli_fetch_assoc($resAg)['numAgendado'] ?? 0);
+                    }
+
+                    $sqlmediosing = "SELECT COUNT(DISTINCT p.id) AS numMediosing
+                                     FROM proyecto p
+                                     JOIN encargadoproyecto ep ON p.id = ep.idproyecto
+                                     LEFT JOIN proyectomedios a ON p.id = a.idproyecto
+                                     WHERE p.etapa = 3 AND p.estatus IN (1, 2)
+                                     AND ep.codigooperador = $codigoOperador
+                                     AND a.idproyecto IS NULL";
+                    if ($resMed = mysqli_query($con, $sqlmediosing)) {
+                        $numMediosing = (int)(mysqli_fetch_assoc($resMed)['numMediosing'] ?? 0);
+                    }
+
+                    $sqlbomingNum = "SELECT COUNT(DISTINCT p.id) AS numbomingNum
+                                     FROM proyecto p
+                                     JOIN encargadoproyecto ep ON p.id = ep.idproyecto
+                                     LEFT JOIN proyectoboms a ON p.id = a.idproyecto
+                                     WHERE p.etapa = 4 AND p.estatus IN (1, 2)
+                                     AND ep.codigooperador = $codigoOperador
+                                     AND a.idproyecto IS NULL";
+                    if ($resBomI = mysqli_query($con, $sqlbomingNum)) {
+                        $numbomingNum = (int)(mysqli_fetch_assoc($resBomI)['numbomingNum'] ?? 0);
+                    }
                 }
 
                 $mostrarEnlace = false;
@@ -817,7 +757,7 @@ if (isset($_POST['save'])) {
             </li>
             <!-- <li class="nav-item dropdown m-1">
                 <a style="background-color:#363636;padding:3px 7px;border-radius:5px;" class="nav-link dropdown-toggle" id="navbarDropdown" href="#" role="button" data-bs-toggle="dropdown" aria-expanded="false">
-                    <i class="fas fa-user fa-fw"></i>
+                    <i class="bi bi-person-fill"></i>
                 </a>
                 <ul class="dropdown-menu dropdown-menu-end" aria-labelledby="navbarDropdown">
                     <li><a class="dropdown-item" href="soporte.php">Soporte</a></li>
@@ -834,14 +774,14 @@ if (isset($_POST['save'])) {
                     <div class="nav">
                         <div class="sb-sidenav-menu-heading">Principal</div>
                         <a class="nav-link" href="dashboard.php">
-                            <div class="sb-nav-link-icon"><i class="fas fa-tachometer-alt"></i></div>
+                            <div class="sb-nav-link-icon"><i class="bi bi-speedometer2"></i></div>
                             Inicio
                         </a>
                         <div class="sb-sidenav-menu-heading">Modulos</div>
                         <a class="nav-link collapsed" href="#" data-bs-toggle="collapse" data-bs-target="#collapsePagesFour" aria-expanded="false" aria-controls="collapsePagesFour">
                             <div class="sb-nav-link-icon"><i class="bi bi-person-arms-up"></i></div>
                             RRHH
-                            <div class="sb-sidenav-collapse-arrow"><i class="fas fa-angle-down"></i></div>
+                            <div class="sb-sidenav-collapse-arrow"><i class="bi bi-chevron-down"></i></div>
                         </a>
                         <div class="collapse" id="collapsePagesFour" aria-labelledby="headingTwo" data-bs-parent="#sidenavAccordion">
                             <nav class="sb-sidenav-menu-nested nav accordion" id="sidenavAccordionPages">
@@ -877,7 +817,7 @@ if (isset($_POST['save'])) {
                             echo '<a class="nav-link collapsed" href="#" data-bs-toggle="collapse" data-bs-target="#collapseProjects" aria-expanded="false" aria-controls="collapseProjects">
                             <div class="sb-nav-link-icon"><i class="bi bi-shield-fill-check"></i></div>
                             Proyectos
-                            <div class="sb-sidenav-collapse-arrow"><i class="fas fa-angle-down"></i></div>
+                            <div class="sb-sidenav-collapse-arrow"><i class="bi bi-chevron-down"></i></div>
                         </a>';
                         }
                         ?>
@@ -901,7 +841,7 @@ if (isset($_POST['save'])) {
                             echo '<a class="nav-link collapsed" href="#" data-bs-toggle="collapse" data-bs-target="#collapseLayouts" aria-expanded="false" aria-controls="collapseLayouts">
                             <div class="sb-nav-link-icon"><i class="bi bi-shield-fill-check"></i></div>
                             Procesos
-                            <div class="sb-sidenav-collapse-arrow"><i class="fas fa-angle-down"></i></div>
+                            <div class="sb-sidenav-collapse-arrow"><i class="bi bi-chevron-down"></i></div>
                         </a>';
                         }
                         ?>
@@ -930,9 +870,9 @@ if (isset($_POST['save'])) {
                         </div>
 
                         <a class="nav-link collapsed" href="#" data-bs-toggle="collapse" data-bs-target="#collapsePages" aria-expanded="false" aria-controls="collapsePages">
-                            <div class="sb-nav-link-icon"><i class="fas fa-book-open"></i></div>
+                            <div class="sb-nav-link-icon"><i class="bi bi-book-half"></i></div>
                             Almacen
-                            <div class="sb-sidenav-collapse-arrow"><i class="fas fa-angle-down"></i></div>
+                            <div class="sb-sidenav-collapse-arrow"><i class="bi bi-chevron-down"></i></div>
                         </a>
                         <div class="collapse" id="collapsePages" aria-labelledby="headingTwo" data-bs-parent="#sidenavAccordion">
                             <nav class="sb-sidenav-menu-nested nav accordion" id="sidenavAccordionPages">

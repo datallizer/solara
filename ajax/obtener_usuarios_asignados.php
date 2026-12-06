@@ -1,6 +1,7 @@
 <?php
 $auth_json = true;
 require_once __DIR__ . '/../includes/auth.php';
+session_write_close();
 if (isset($_POST['idplano'])) {
     $idPlano = $_POST['idplano'];
 

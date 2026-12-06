@@ -5,18 +5,17 @@ require_once __DIR__ . '/includes/auth.php';
 
 // Lógica para manejar las actualizaciones de las sesiones en tiempo real
 if ($_SERVER['REQUEST_METHOD'] === 'GET' && isset($_GET['action']) && $_GET['action'] === 'get_sessions') {
+    session_write_close();
     $response = array();
 
     $fecha_actual = date("Y-m-d");
-    $hora_actual = date("H:i");
 
     $query = "SELECT u.nombre, u.apellidop, u.apellidom, u.rol, u.estatus, u.ubicacion,
           (CASE WHEN EXISTS (
-              SELECT 1 
-              FROM asistencia a 
-              WHERE a.idcodigo = u.codigo 
-              AND DATE(a.fecha) = '$fecha_actual' 
-              AND TIME(a.fecha) <= '$hora_actual' 
+              SELECT 1
+              FROM asistencia a
+              WHERE a.idcodigo = u.codigo
+              AND a.fecha = '$fecha_actual'
               AND a.salida IS NULL
               AND u.ubicacion <> 'Fin de jornada laboral'
           ) THEN '1' ELSE '0' END) AS activo

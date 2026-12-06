@@ -38,7 +38,7 @@ require_once __DIR__ . '/includes/auth.php';
 
                                 if (isset($_GET['id'])) {
                                     $registro_id = (int)$_GET['id'];
-                                    $query = "SELECT * FROM usuarios WHERE id='$registro_id' ";
+                                    $query = "SELECT id, nombre, apellidop, apellidom, rol, codigo, estatus, medio, ubicacion, nomina, email, (huella IS NOT NULL) AS huella, huella3 FROM usuarios WHERE id='' LIMIT 1";
                                     $query_run = mysqli_query($con, $query);
 
                                     if (mysqli_num_rows($query_run) > 0) {

@@ -3,97 +3,6 @@ $ubicacion_pagina = 'Dashboard';
 $allowed_roles = [1, 2, 10];
 require_once __DIR__ . '/includes/auth.php';
 
-use PHPMailer\PHPMailer\PHPMailer;
-use PHPMailer\PHPMailer\Exception;
-
-require 'PHPMailer/src/PHPMailer.php';
-require 'PHPMailer/src/SMTP.php';
-require 'PHPMailer/src/Exception.php';
-
-// Configuracion SMTP desde includes/config.local.php
-$smtpCfg  = solara_config('smtp');
-$host     = $smtpCfg['host'];
-$port     = (int)$smtpCfg['port'];
-$username = $smtpCfg['username'];
-$password = $smtpCfg['password'];
-$security = $smtpCfg['security'];
-
-$query = "SELECT * FROM inventario WHERE tipo = 'Consumible'";
-$query_run = mysqli_query($con, $query);
-
-while ($registro = mysqli_fetch_assoc($query_run)) {
-    // Obtener valores
-    $cantidad = $registro['cantidad'];
-    $minimo = $registro['minimo'];
-    $maximo = $registro['maximo'];
-
-    // Evaluar si la cantidad es menor o igual al mínimo y reorden es igual a "1"
-    if ($cantidad <= $minimo && $registro['reorden'] == 1) {
-
-        // Crear instancia PHPMailer
-        $mail = new PHPMailer(true);
-
-
-        // Configurar SMTP
-        $mail->isSMTP();
-        $mail->Host = $host;
-        $mail->Port = $port;
-        $mail->SMTPAuth = true;
-        $mail->Username = $username;
-        $mail->Password = $password;
-        $mail->SMTPSecure = $security;
-        //$mail->SMTPDebug = 2;
-
-
-
-        // Configurar correo
-        $mail->setFrom('solarasystemai@gmail.com', 'SOLARA AI');
-        $mail->addAddress('storage@solara-industries.com');
-        $mail->Subject = 'Reorden: Inventario de ID ' . $registro['id'] . ' ' . $registro['nombre'] . ' bajo en stock';
-        $mail->CharSet = 'UTF-8';
-        $mail->isHTML(true);
-        // Cuerpo del mensaje
-        $body = '
-            <!DOCTYPE html>
-            <html lang="en">
-            <head>
-                <meta charset="UTF-8">
-                <meta name="viewport" content="width=device-width, initial-scale=1.0">
-            </head>
-            <body>
-            <div></div>
-            <img style="width:100%;" src="https://datallizer.com/images/solarasuperior.jpg" alt="">
-            <h1 style="font-size:25px;margin-top:30px;text-align:left;margin-bottom:30px;"><b>REORDEN</b></h1>
-            <p>El producto id ' . $registro['id'] . ' ' . $registro['nombre'] . ' tiene un stock bajo.</p>
-            <p><b>Cantidad actual:</b> ' . $cantidad . '</p>
-            <p><b>Minimo recomendado:</b> ' . $minimo . '</p>
-            <p><b>Maximo recomendado:</b> ' . $maximo . '</p>
-
-            <p style="margin-top:30px;"><b>Detalles</b></p>
-            <p><b>Proveedor:</b> ' . $registro['proveedor'] . '</p>
-            <p><b>Parte:</b> ' . $registro['parte'] . '</p>
-            <p><b>Marca:</b> ' . $registro['marca'] . '</p>
-            <p><b>Condición:</b> ' . $registro['condicion'] . '</p>
-            <p><b>Costo:</b> $' . $registro['costo'] . '</p>
-
-            <p style="font-size:10px;">Este es un email enviado automaticamente por el sistema de planificación de recursos empresariales SOLARA AI, la información previa a sido generada utilizando datos históricos almacenados en la base de datos de SOLARA, es importante tener en cuenta que las cantidades, materiales u otros detalles presentados en esta propuesta podrían estar desactualizados, descontinuados o contener errores. Le recomendamos verificar la precisión de la información presentada antes de tomar decisiones basadas en estos datos desde los submódulos "Inventario" y "Reorden".</p>
-            </div>
-            </body>
-            </html>
-            ';
-        $mail->Body = $body;
-
-        // Enviar correo
-        if ($mail->send()) {
-            mysqli_query($con, "UPDATE inventario SET reorden = 0 WHERE id = " . $registro['id']);
-        } else {
-            $_SESSION['message'] = "Error al solicitar reorden";
-        }
-    } elseif ($cantidad > $minimo && $registro['reorden'] == 0) {
-        mysqli_query($con, "UPDATE inventario SET reorden = 1 WHERE id = " . $registro['id']);
-    }
-}
-
 $sql = "SELECT * FROM asistencia WHERE estatus = 1 AND idcodigo = '$codigo' LIMIT 1";
 $result = mysqli_query($con, $sql);
 
@@ -112,7 +21,6 @@ if (mysqli_num_rows($result) > 0) {
     $duracion_jornada = $entrada_dt->diff($salida_dt)->format('%H:%I'); // Formato horas:minutos
 ?>
     <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.9/js/bootstrap.bundle.min.js"></script>
     <script>
         $(document).ready(function() {
             $('#revision').modal('show');
@@ -188,7 +96,30 @@ if (mysqli_num_rows($result) > 0) {
                     <div class="col-12">
                         <h2 class="mb-3">MOVIMIENTOS DEL SISTEMA</h2>
                     </div>
+                    <?php
+                    $verTodosMov = isset($_GET['todos']) && $_GET['todos'] === '1';
+                    $fechaDesdeMov = isset($_GET['desde']) && preg_match('/^\d{4}-\d{2}-\d{2}$/', $_GET['desde'])
+                        ? $_GET['desde']
+                        : date('Y-m-d', strtotime('-30 days'));
+                    $fechaHastaMov = isset($_GET['hasta']) && preg_match('/^\d{4}-\d{2}-\d{2}$/', $_GET['hasta'])
+                        ? $_GET['hasta']
+                        : date('Y-m-d');
+                    ?>
                     <div class="col-12 p-3 text-center" style="border: 1.5px solid #e7e7e7;">
+                        <form method="GET" class="row g-2 align-items-end justify-content-end mb-3 text-start">
+                            <div class="col-auto">
+                                <label class="form-label small mb-0">Desde</label>
+                                <input type="date" name="desde" class="form-control form-control-sm" value="<?= e($fechaDesdeMov); ?>">
+                            </div>
+                            <div class="col-auto">
+                                <label class="form-label small mb-0">Hasta</label>
+                                <input type="date" name="hasta" class="form-control form-control-sm" value="<?= e($fechaHastaMov); ?>">
+                            </div>
+                            <div class="col-auto">
+                                <button type="submit" class="btn btn-primary btn-sm">Filtrar</button>
+                                <a href="movimientos.php?todos=1" class="btn btn-outline-secondary btn-sm">Ver todo</a>
+                            </div>
+                        </form>
                         <table id="miTabla" class="table table-striped">
                             <thead>
                                 <tr>
@@ -200,29 +131,33 @@ if (mysqli_num_rows($result) > 0) {
                                 </tr>
                             </thead>
                             <tbody>
-                                <?php if (isset($_SESSION['rol']) && in_array($_SESSION['rol'], [1, 2])) {
-                                    $query = "SELECT h.*, u.nombre, u.apellidop, u.apellidom 
-                                    FROM historial h 
-                                    INNER JOIN usuarios u ON h.idcodigo = u.codigo
-                                    ORDER BY h.id DESC";
+                                <?php
+                                $whereFecha = $verTodosMov ? "" : " AND h.fecha BETWEEN '$fechaDesdeMov' AND '$fechaHastaMov'";
+                                if (isset($_SESSION['rol']) && in_array($_SESSION['rol'], [1, 2])) {
+                                    $query = "SELECT h.id, h.detalles, h.hora, h.fecha, u.nombre, u.apellidop, u.apellidom
+                                              FROM historial h
+                                              INNER JOIN usuarios u ON h.idcodigo = u.codigo
+                                              WHERE 1=1 $whereFecha
+                                              ORDER BY h.id DESC";
                                 } else {
-                                    $query = "SELECT h.*, u.nombre, u.apellidop, u.apellidom 
-                                    FROM historial h 
-                                    INNER JOIN usuarios u ON h.idcodigo = u.codigo 
-                                    WHERE u.codigo = $codigo
-                                    ORDER BY h.id DESC";
+                                    $codigoInt = (int)$codigo;
+                                    $query = "SELECT h.id, h.detalles, h.hora, h.fecha, u.nombre, u.apellidop, u.apellidom
+                                              FROM historial h
+                                              INNER JOIN usuarios u ON h.idcodigo = u.codigo
+                                              WHERE u.codigo = $codigoInt $whereFecha
+                                              ORDER BY h.id DESC";
                                 }
 
                                 $query_run = mysqli_query($con, $query);
 
-                                if (mysqli_num_rows($query_run) > 0) {
+                                if ($query_run && mysqli_num_rows($query_run) > 0) {
                                     foreach ($query_run as $registro) {
                                 ?>
                                         <tr>
                                             <td>
                                                 <p><?= e($registro['id']); ?></p>
                                             </td>
-                                            <td><?= $registro['nombre'] . ' ' . $registro['apellidop'] . ' ' . $registro['apellidom']; ?></td>
+                                            <td><?= e($registro['nombre'] . ' ' . $registro['apellidop'] . ' ' . $registro['apellidom']); ?></td>
                                             <td>
                                                 <p><?= e($registro['detalles']); ?></p>
                                             </td>
@@ -235,8 +170,6 @@ if (mysqli_num_rows($result) > 0) {
                                         </tr>
                                 <?php
                                     }
-                                } else {
-                                    echo "<tr><td colspan='5'><p>No se encontró ningún registro</p></td></tr>";
                                 }
                                 ?>
 
@@ -258,7 +191,6 @@ if (mysqli_num_rows($result) > 0) {
     <script>
 
         </script>
-    <?php include 'includes/alerts.php'; ?>
     <?php include 'includes/alerts.php'; ?>
 </body>
 

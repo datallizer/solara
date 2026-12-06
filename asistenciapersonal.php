@@ -35,7 +35,7 @@ $registro_id_seguro = $esGestorAsistencia
                             <?php
                             if ($registro_id_seguro > 0) {
                                 $registro_id = $registro_id_seguro;
-                                $query = "SELECT * FROM usuarios WHERE codigo = $registro_id AND estatus = 1";
+                                $query = "SELECT id, nombre, apellidop, apellidom, rol, codigo, estatus, medio, ubicacion, nomina, email FROM usuarios WHERE codigo = $registro_id AND estatus = 1";
                                 $query_run = mysqli_query($con, $query);
 
                                 if (mysqli_num_rows($query_run) > 0) {
@@ -208,61 +208,26 @@ $registro_id_seguro = $esGestorAsistencia
                                                         <?php
                                                         if ($registro['fecha'] < $fecha_actual && $registro['salida'] === NULL) {
                                                             if (isset($_SESSION['rol']) && in_array($_SESSION['rol'], [1, 2, 10])) {
+                                                                $esPropio = ($registro['idcodigo'] == $codigo) ? '1' : '0';
                                                         ?>
-                                                                <button type="button" class="btn btn-warning" data-bs-toggle="modal" data-bs-target="#exampleModal<?= e($registro['id']); ?>">Completar</button>
-                                                                <!-- Modal para solicitud de salida -->
-                                                                <div class="modal fade" id="exampleModal<?= e($registro['id']); ?>" tabindex="-1" aria-labelledby="exampleModalLabel<?= e($registro['id']); ?>" aria-hidden="true">
-                                                                    <div class="modal-dialog">
-                                                                        <div class="modal-content">
-                                                                            <div class="modal-header">
-                                                                                <h1 class="modal-title fs-5" id="exampleModalLabel<?= e($registro['id']); ?>">ACTUALIZAR HORA DE SALIDA</h1>
-                                                                                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
-                                                                            </div>
-                                                                            <div class="modal-body">
-                                                                                <form id="asistenciaForm<?= e($registro['id']); ?>" action="services/codeasistencia.php" method="POST" class="row">
-                                                                                    <input type="hidden" id="id<?= e($registro['id']); ?>" name="id" value="<?= e($registro['id']); ?>">
-                                                                                    <input type="hidden" id="codigo<?= e($registro['id']); ?>" name="codigo" value="<?= e($registro['idcodigo']); ?>">
-                                                                                    <div class="form-floating col-12 mb-3">
-                                                                                        <input type="text" class="form-control" id="fechadetail<?= e($registro['id']); ?>" value="<?= e($registro['fecha']); ?>" placeholder="Fecha" autocomplete="off" disabled>
-                                                                                        <label for="fechadetail<?= e($registro['id']); ?>">Fecha <span class="small">(YYYY/MM/DD)</span></label>
-                                                                                    </div>
-                                                                                    <div class="form-floating col-12 mb-3">
-                                                                                        <input type="time" class="form-control" id="entradadetail<?= e($registro['id']); ?>" value="<?= e($registro['entrada']); ?>" placeholder="Entrada" autocomplete="off" disabled>
-                                                                                        <label for="entradadetail<?= e($registro['id']); ?>">Hora de entrada</label>
-                                                                                    </div>
-                                                                                    <div class="form-floating col-12 mb-3">
-                                                                                        <input style="background-color:#ffffff;" type="time" class="form-control" name="salidadetail" id="salidadetail<?= e($registro['id']); ?>" placeholder="Salida" autocomplete="off" required>
-                                                                                        <label for="salidadetail<?= e($registro['id']); ?>">Ingresa la hora de salida</label>
-                                                                                    </div>
-                                                                                    <div class="col-12">
-                                                                                        <p id="duracionJornada<?= e($registro['id']); ?>">La jornada será de: </p>
-                                                                                    </div>
-
-                                                                                    <div class="modal-footer">
-                                                                                        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cerrar</button>
-                                                                                        <?php if ($registro['idcodigo'] == $codigo) { ?>
-                                                                                            <button type="submit" class="btn btn-primary" name="propio">Actualizar</button>
-                                                                                        <?php } else { ?>
-                                                                                            <button type="submit" class="btn btn-primary" name="solicitar">Solicitar</button>
-                                                                                        <?php } ?>
-                                                                                    </div>
-                                                                                </form>
-                                                                            </div>
-                                                                        </div>
-                                                                    </div>
-                                                                </div>
-
+                                                                <button type="button"
+                                                                    class="btn btn-warning btn-completar-salida"
+                                                                    data-id="<?= e($registro['id']); ?>"
+                                                                    data-codigo="<?= e($registro['idcodigo']); ?>"
+                                                                    data-fecha="<?= e($registro['fecha']); ?>"
+                                                                    data-entrada="<?= e($registro['entrada']); ?>"
+                                                                    data-propio="<?= $esPropio; ?>">
+                                                                    Completar
+                                                                </button>
                                                         <?php
                                                             }
                                                         } else {
                                                             if ($registro['estatus'] == 0) {
-                                                                echo "<p>" . $registro['salida'] . "</p>";
+                                                                echo "<p>" . e($registro['salida']) . "</p>";
                                                             } else {
                                                                 echo 'En revisión';
                                                             }
                                                         }
-
-
                                                         ?>
                                                     </td>
                                                     <td>
@@ -284,6 +249,43 @@ $registro_id_seguro = $esGestorAsistencia
             </div>
         </div>
 
+        <!-- Modal único reutilizable para completar hora de salida -->
+        <div class="modal fade" id="modalCompletarSalida" tabindex="-1" aria-hidden="true">
+            <div class="modal-dialog">
+                <div class="modal-content">
+                    <div class="modal-header">
+                        <h1 class="modal-title fs-5">ACTUALIZAR HORA DE SALIDA</h1>
+                        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                    </div>
+                    <div class="modal-body">
+                        <form action="services/codeasistencia.php" method="POST" class="row">
+                            <input type="hidden" id="mcsId" name="id">
+                            <input type="hidden" id="mcsCodigo" name="codigo">
+                            <div class="form-floating col-12 mb-3">
+                                <input type="text" class="form-control" id="mcsFecha" placeholder="Fecha" disabled>
+                                <label for="mcsFecha">Fecha <span class="small">(YYYY/MM/DD)</span></label>
+                            </div>
+                            <div class="form-floating col-12 mb-3">
+                                <input type="time" class="form-control" id="mcsEntrada" placeholder="Entrada" disabled>
+                                <label for="mcsEntrada">Hora de entrada</label>
+                            </div>
+                            <div class="form-floating col-12 mb-3">
+                                <input style="background-color:#ffffff;" type="time" class="form-control" name="salidadetail" id="mcsSalida" placeholder="Salida" autocomplete="off" required>
+                                <label for="mcsSalida">Ingresa la hora de salida</label>
+                            </div>
+                            <div class="col-12">
+                                <p id="mcsDuracion">La jornada será de: </p>
+                            </div>
+                            <div class="modal-footer">
+                                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cerrar</button>
+                                <button type="submit" class="btn btn-primary" id="mcsSubmitBtn" name="solicitar">Solicitar</button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+
         <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.9/dist/js/bootstrap.bundle.min.js" integrity="sha384-WyOxWvTyr1QaMPfiPJSv76iReVthorl5uWlFtZPyK0IEB0hGzo9y5Bp9mYanr8Bu" crossorigin="anonymous"></script>
         <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
         <script src="https://cdn.datatables.net/2.3.2/js/dataTables.min.js"></script>
@@ -298,29 +300,34 @@ $registro_id_seguro = $esGestorAsistencia
                 
 
 
-                <?php foreach ($query_run as $registro) { ?>
-                    $('#exampleModal<?= e($registro['id']); ?>').on('shown.bs.modal', function() {
-                        $("#salidadetail<?= e($registro['id']); ?>").on("input", function() {
-                            calcularDuracionJornada("<?= e($registro['id']); ?>");
-                        });
-                    });
-
-                    function calcularDuracionJornada(registroId) {
-                        var entrada = $("#entradadetail" + registroId).val();
-                        var salida = $("#salidadetail" + registroId).val();
-
-                        if (entrada && salida) {
-                            var entradaHora = new Date("2000-01-01 " + entrada);
-                            var salidaHora = new Date("2000-01-01 " + salida);
-                            var duracionMs = salidaHora - entradaHora;
-
-                            var duracionHoras = Math.floor(duracionMs / (1000 * 60 * 60));
-                            var duracionMinutos = Math.floor((duracionMs % (1000 * 60 * 60)) / (1000 * 60));
-
-                            $("#duracionJornada" + registroId).html("La jornada será de: " + duracionHoras + " horas y " + duracionMinutos + " minutos.");
-                        }
+                $(document).on('click', '.btn-completar-salida', function() {
+                    const btn = $(this);
+                    $('#mcsId').val(btn.data('id'));
+                    $('#mcsCodigo').val(btn.data('codigo'));
+                    $('#mcsFecha').val(btn.data('fecha'));
+                    $('#mcsEntrada').val(btn.data('entrada'));
+                    $('#mcsSalida').val('');
+                    $('#mcsDuracion').text('La jornada será de: ');
+                    if (String(btn.data('propio')) === '1') {
+                        $('#mcsSubmitBtn').attr('name', 'propio').text('Actualizar');
+                        $('#mcsSalida').attr('name', 'salida');
+                    } else {
+                        $('#mcsSubmitBtn').attr('name', 'solicitar').text('Solicitar');
+                        $('#mcsSalida').attr('name', 'salidadetail');
                     }
-                <?php } ?>
+                    new bootstrap.Modal(document.getElementById('modalCompletarSalida')).show();
+                });
+
+                $('#mcsSalida').on('input', function() {
+                    const entrada = $('#mcsEntrada').val();
+                    const salida = $(this).val();
+                    if (entrada && salida) {
+                        const duracionMs = new Date('2000-01-01 ' + salida) - new Date('2000-01-01 ' + entrada);
+                        const h = Math.floor(duracionMs / 3600000);
+                        const m = Math.floor((duracionMs % 3600000) / 60000);
+                        $('#mcsDuracion').text('La jornada será de: ' + h + ' horas y ' + m + ' minutos.');
+                    }
+                });
 
                 $('#generalEx').click(function() {
                     // Crear una nueva hoja de cálculo

@@ -22,7 +22,6 @@ if (mysqli_num_rows($result) > 0) {
     $duracion_jornada = $entrada_dt->diff($salida_dt)->format('%H:%I'); // Formato horas:minutos
 ?>
     <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.9/js/bootstrap.bundle.min.js"></script>
     <script>
         $(document).ready(function() {
             $('#revision').modal('show');
@@ -305,7 +304,7 @@ if (mysqli_num_rows($result) > 0) {
                         <div class="col-5">
                             <div class="form-check mt-3 m-3">
                                 <?php
-                                $query = "SELECT * FROM usuarios WHERE rol = 5 OR rol = 9 OR rol = 13 AND estatus = 1";
+                                $query = "SELECT id, nombre, apellidop, apellidom, rol, codigo, estatus, medio, ubicacion, nomina, email FROM usuarios WHERE rol = 5 OR rol = 9 OR rol = 13 AND estatus = 1";
                                 $result = mysqli_query($con, $query);
 
                                 if (mysqli_num_rows($result) > 0) {
@@ -374,7 +373,7 @@ if (mysqli_num_rows($result) > 0) {
 
                         <div class="form-check col-12 mt-3 m-3" id="usuariosContainer">
                             <?php
-                            $query = "SELECT * FROM usuarios WHERE rol = 5 OR rol = 9 OR rol = 13 AND estatus = 1";
+                            $query = "SELECT id, nombre, apellidop, apellidom, rol, codigo, estatus, medio, ubicacion, nomina, email FROM usuarios WHERE rol = 5 OR rol = 9 OR rol = 13 AND estatus = 1";
                             $result = mysqli_query($con, $query);
 
                             if (mysqli_num_rows($result) > 0) {

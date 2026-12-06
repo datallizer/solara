@@ -1,6 +1,7 @@
 <?php
 $allowed_roles = [1, 2, 4, 5, 6, 7, 8, 9, 13];
 require_once __DIR__ . '/../includes/auth.php';
+require_once __DIR__ . '/../includes/reorden_mail.php';
 chdir(dirname(__DIR__));
 
 if (isset($_POST['delete'])) {
@@ -21,31 +22,25 @@ if (isset($_POST['delete'])) {
 }
 
 if (isset($_GET['updateId']) && isset($_GET['cantidad']) && isset($_GET['deleteIds'])) {
-    $updateId = $_GET['updateId'];
-    $cantidad = $_GET['cantidad'];
-    $deleteIds = explode(',', $_GET['deleteIds']);
+    $updateId = (int)$_GET['updateId'];
+    $cantidad = (float)$_GET['cantidad'];
+    $deleteIds = array_filter(array_map('intval', explode(',', (string)$_GET['deleteIds'])), function ($v) { return $v > 0; });
 
-    // Actualizar la cantidad del ID seleccionado
-    $sql = "UPDATE inventario SET cantidad = $cantidad WHERE id = $updateId";
-    if ($con->query($sql) === FALSE) {
-        echo "Error al actualizar cantidad: " . $con->error;
+    $stmtUpd = mysqli_prepare($con, "UPDATE inventario SET cantidad = ? WHERE id = ?");
+    mysqli_stmt_bind_param($stmtUpd, "di", $cantidad, $updateId);
+    mysqli_stmt_execute($stmtUpd);
+    mysqli_stmt_close($stmtUpd);
+
+    foreach ($deleteIds as $delId) {
+        $stmtDel = mysqli_prepare($con, "DELETE FROM inventario WHERE id = ?");
+        mysqli_stmt_bind_param($stmtDel, "i", $delId);
+        mysqli_stmt_execute($stmtDel);
+        mysqli_stmt_close($stmtDel);
     }
 
-    // Eliminar los otros IDs
-    foreach ($deleteIds as $id) {
-        $sql = "DELETE FROM inventario WHERE id = $id";
-        if ($con->query($sql) === FALSE) {
-            echo "Error al eliminar ID $id: " . $con->error;
-        }
-    }
-
-    $con->close();
-
-    
+    verificarYEnviarReorden($con, $updateId);
     header("Location: ../inventario.php");
     exit(0);
-} else {
-    echo "Faltan parámetros.";
 }
 
 if (isset($_POST['update'])) {
@@ -72,6 +67,7 @@ if (isset($_POST['update'])) {
     $query_run = mysqli_query($con, $query);
 
     if ($query_run) {
+        verificarYEnviarReorden($con, (int)$id);
         $_SESSION['message'] = "Material editado exitosamente";
         header("Location: ../inventario.php");
         exit(0);
@@ -91,6 +87,7 @@ if (isset($_POST['reorden'])) {
     $query_run = mysqli_query($con, $query);
 
     if ($query_run) {
+        verificarYEnviarReorden($con, (int)$id);
         $_SESSION['message'] = "Reorden editado exitosamente";
         header("Location: ../reorden.php");
         exit(0);
@@ -102,8 +99,8 @@ if (isset($_POST['reorden'])) {
 }
 
 if (isset($_POST['sumar'])) {
-    $id = $_POST['id'];
-    $entrada = $_POST['entrada'];
+    $id = (int)$_POST['id'];
+    $entrada = (float)$_POST['entrada'];
 
     // Consultar la cantidad actual y el nombre del inventario
     $query_actual = "SELECT cantidad, nombre FROM inventario WHERE id = $id";
@@ -128,6 +125,7 @@ if (isset($_POST['sumar'])) {
                 $query_historial = "INSERT INTO historial SET idcodigo='$idcodigo', detalles='Añadiste del inventario $entrada piezas de $nombre', hora='$hora_actual', fecha='$fecha_actual'";
                 $query_run_historial = mysqli_query($con, $query_historial);
 
+                verificarYEnviarReorden($con, $id);
                 $_SESSION['message'] = "Añadiste al inventario $entrada piezas de $nombre";
                 header("Location: ../inventario.php");
                 exit();
@@ -149,8 +147,8 @@ if (isset($_POST['sumar'])) {
 }
 
 if (isset($_POST['restar'])) {
-    $id = $_POST['id'];
-    $salida = $_POST['salida'];
+    $id = (int)$_POST['id'];
+    $salida = (float)$_POST['salida'];
 
     // Consultar la cantidad actual y el nombre del inventario
     $query_actual = "SELECT cantidad, nombre FROM inventario WHERE id = $id";
@@ -175,6 +173,7 @@ if (isset($_POST['restar'])) {
                 $query_historial = "INSERT INTO historial SET idcodigo='$idcodigo', detalles='Retiro del inventario $salida piezas de $nombre', hora='$hora_actual', fecha='$fecha_actual'";
                 $query_run_historial = mysqli_query($con, $query_historial);
 
+                verificarYEnviarReorden($con, $id);
                 $_SESSION['message'] = "Retiraste del inventario $salida piezas de $nombre";
                 header("Location: ../inventario.php");
                 exit();
@@ -218,6 +217,8 @@ if (isset($_POST['save'])) {
 
     $query_run = mysqli_query($con, $query);
     if ($query_run) {
+        $nuevoInvId = (int)mysqli_insert_id($con);
+        verificarYEnviarReorden($con, $nuevoInvId);
         $idcodigo = $_SESSION['codigo'];
         $fecha_actual = date("Y-m-d"); // Obtener fecha actual en formato Año-Mes-Día
         $hora_actual = date("H:i"); // Obtener hora actual en formato Hora:Minutos:Segundos

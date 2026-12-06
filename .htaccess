@@ -17,3 +17,19 @@ Options -Indexes
     RewriteEngine On
     RewriteRule ^(\.git|includes|vendor|PHPMailer)(/|$) - [F,L,NC]
 </IfModule>
+
+# Compresión Gzip para acelerar transferencia en red local
+<IfModule mod_deflate.c>
+    AddOutputFilterByType DEFLATE text/html text/plain text/css text/javascript application/javascript application/json image/svg+xml
+</IfModule>
+
+# Caché en navegador para activos estáticos
+<IfModule mod_expires.c>
+    ExpiresActive On
+    ExpiresByType image/jpeg "access plus 7 days"
+    ExpiresByType image/png "access plus 7 days"
+    ExpiresByType image/gif "access plus 7 days"
+    ExpiresByType image/x-icon "access plus 30 days"
+    ExpiresByType text/css "access plus 7 days"
+    ExpiresByType application/javascript "access plus 7 days"
+</IfModule>

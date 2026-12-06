@@ -1,27 +1,20 @@
 <?php
 $auth_json = true;
 require_once __DIR__ . '/../includes/auth.php';
+session_write_close();
+header('Content-Type: application/json; charset=utf-8');
 
-
-$totals = [];
-
-// Total de planos asignados
-$query = "SELECT COUNT(*) as total_planos FROM diagrama WHERE estatusplano = '1'";
+$query = "SELECT
+            SUM(estatusplano = '1') AS asignados,
+            SUM(estatusplano = '3') AS progreso,
+            SUM(estatusplano = '2') AS pausados
+          FROM diagrama
+          WHERE estatusplano IN ('1', '2', '3')";
 $result = mysqli_query($con, $query);
-$row = mysqli_fetch_assoc($result);
-$totals['asignados'] = $row['total_planos'];
+$row = $result ? mysqli_fetch_assoc($result) : [];
 
-// Total de planos en progreso
-$query = "SELECT COUNT(*) as total_planos FROM diagrama WHERE estatusplano = '3'";
-$result = mysqli_query($con, $query);
-$row = mysqli_fetch_assoc($result);
-$totals['progreso'] = $row['total_planos'];
-
-// Total de planos pausados
-$query = "SELECT COUNT(*) as total_planos FROM diagrama WHERE estatusplano = '2'";
-$result = mysqli_query($con, $query);
-$row = mysqli_fetch_assoc($result);
-$totals['pausados'] = $row['total_planos'];
-
-echo json_encode($totals);
-?>
+echo json_encode([
+    'asignados' => (int)($row['asignados'] ?? 0),
+    'progreso'  => (int)($row['progreso'] ?? 0),
+    'pausados'  => (int)($row['pausados'] ?? 0),
+]);

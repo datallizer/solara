@@ -1,4 +1,5 @@
 <?php
+
 /**
  * Configuración central de Solara.
  * Las credenciales reales deben vivir en includes/config.local.php (excluido en .gitignore).

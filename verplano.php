@@ -28,7 +28,6 @@ if (isset($_GET['id'])) {
                 <title>Ver plano | Solara</title>
                 <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.9/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-yEPZ7jP9S0QKiUQ0m3jjsO4ProIW7wvR9gXkI7JOGa2XVsw53Yke2bsdkBbjmmiX" crossorigin="anonymous">
                 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.13.2/font/bootstrap-icons.min.css">
-                <link rel="stylesheet" href="https://cdn.datatables.net/2.3.2/css/dataTables.bootstrap5.min.css">
                 <link rel="shortcut icon" type="image/x-icon" href="images/ics.png" />
                 <link rel="stylesheet" href="css/styles.css">
             </head>

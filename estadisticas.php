@@ -189,10 +189,62 @@ require_once __DIR__ . '/includes/auth.php';
                                 </thead>
                                 <tbody>
                                     <?php
+                                    // Pre-cargar agregados por proyecto en 3 consultas agrupadas (elimina 3N consultas en bucle)
+                                    $piezasTotalesMap = [];
+                                    $resTotMap = mysqli_query($con, "
+                                        SELECT idproyecto, SUM(piezas) AS total FROM (
+                                            SELECT idproyecto, piezas FROM plano
+                                            UNION ALL
+                                            SELECT idproyecto, piezas FROM archivoplano
+                                        ) t GROUP BY idproyecto");
+                                    if ($resTotMap) {
+                                        while ($r = mysqli_fetch_assoc($resTotMap)) {
+                                            $piezasTotalesMap[(int)$r['idproyecto']] = (int)$r['total'];
+                                        }
+                                    }
+
+                                    $piezasAsigMap = [];
+                                    $resAsigMap = mysqli_query($con, "
+                                        SELECT p.idproyecto, SUM(p.piezas) AS total
+                                        FROM plano p
+                                        INNER JOIN (SELECT DISTINCT idplano FROM asignacionplano) a ON p.id = a.idplano
+                                        GROUP BY p.idproyecto");
+                                    if ($resAsigMap) {
+                                        while ($r = mysqli_fetch_assoc($resAsigMap)) {
+                                            $piezasAsigMap[(int)$r['idproyecto']] = (int)$r['total'];
+                                        }
+                                    }
+
+                                    $piezasTermMap = [];
+                                    $resTermMap = mysqli_query($con, "
+                                        SELECT idproyecto, SUM(piezas) AS total
+                                        FROM archivoplano
+                                        WHERE estatusplano = 0
+                                        GROUP BY idproyecto");
+                                    if ($resTermMap) {
+                                        while ($r = mysqli_fetch_assoc($resTermMap)) {
+                                            $piezasTermMap[(int)$r['idproyecto']] = (int)$r['total'];
+                                        }
+                                    }
+
+                                    $prioridadColores = [
+                                        1 => "#ff0000", 2 => "#ff1a1a", 3 => "#ff3333", 4 => "#ff4d4d", 5 => "#ff6666",
+                                        6 => "#ff8080", 7 => "#ff9999", 8 => "#ffb2b2", 9 => "#ffcccc", 10 => "#ffe5e5",
+                                        11 => "#ffffb3", 12 => "#ffff99", 13 => "#ffff80", 14 => "#ffff66", 15 => "#ffff4d",
+                                        16 => "#ffff33", 17 => "#ffff1a", 18 => "#ffff00", 19 => "#ffff00", 20 => "#e5e500",
+                                        21 => "#c6e500", 22 => "#a8e500", 23 => "#89e500", 24 => "#67e500", 25 => "#58e500",
+                                        26 => "#39e500", 27 => "#26e500", 28 => "#00e500", 29 => "#00e51b", 30 => "#00e539"
+                                    ];
+
                                     $query = "SELECT * FROM proyecto WHERE estatus = 1 ORDER BY prioridad ASC";
                                     $query_run = mysqli_query($con, $query);
                                     if (mysqli_num_rows($query_run) > 0) {
                                         foreach ($query_run as $registro) {
+                                            $idProyecto = (int)$registro['id'];
+                                            $prioridadColor = $prioridadColores[$registro['prioridad']] ?? '#ffffff';
+                                            $sumaPiezas = $piezasTotalesMap[$idProyecto] ?? 0;
+                                            $sumaAsignadas = $piezasAsigMap[$idProyecto] ?? 0;
+                                            $sumaTerminadas = $piezasTermMap[$idProyecto] ?? 0;
                                     ?>
                                             <tr class="text-center">
                                                 <td style="width: 10px;">
@@ -201,108 +253,10 @@ require_once __DIR__ . '/includes/auth.php';
                                                 <td>
                                                     <p class="text-center"><?= e($registro['nombre']); ?></p>
                                                 </td>
-                                                <?php
-                                                // Color de la prioridad
-                                                $prioridadColor = [
-                                                    1 => "#ff0000",
-                                                    2 => "#ff1a1a",
-                                                    3 => "#ff3333",
-                                                    4 => "#ff4d4d",
-                                                    5 => "#ff6666",
-                                                    6 => "#ff8080",
-                                                    7 => "#ff9999",
-                                                    8 => "#ffb2b2",
-                                                    9 => "#ffcccc",
-                                                    10 => "#ffe5e5",
-                                                    11 => "#ffffb3",
-                                                    12 => "#ffff99",
-                                                    13 => "#ffff80",
-                                                    14 => "#ffff66",
-                                                    15 => "#ffff4d",
-                                                    16 => "#ffff33",
-                                                    17 => "#ffff1a",
-                                                    18 => "#ffff00",
-                                                    19 => "#ffff00",
-                                                    20 => "#e5e500",
-                                                    21 => "#c6e500",
-                                                    22 => "#a8e500",
-                                                    23 => "#89e500",
-                                                    24 => "#67e500",
-                                                    25 => "#58e500",
-                                                    26 => "#39e500",
-                                                    27 => "#26e500",
-                                                    28 => "#00e500",
-                                                    29 => "#00e51b",
-                                                    30 => "#00e539"
-                                                ];
-                                                $prioridadColor = $prioridadColor[$registro['prioridad']] ?? '#ffffff';
-                                                echo "<td style='background-color: $prioridadColor;color:#fff;'>" . $registro['prioridad'] . "</td>";
-                                                ?>
-
-                                                <td>
-                                                    <?php
-                                                    // Piezas Totales: Consulta para obtener piezas de planos y archivoplanos
-                                                    $idProyecto = $registro['id'];
-                                                    $querySumaPiezas = "
-                            SELECT SUM(piezas) AS suma_piezas 
-                            FROM (
-                                SELECT piezas FROM plano WHERE idproyecto = $idProyecto
-                                UNION ALL
-                                SELECT piezas FROM archivoplano WHERE idproyecto = $idProyecto
-                            ) AS total_piezas";
-                                                    $querySumaPiezasResult = mysqli_query($con, $querySumaPiezas);
-
-                                                    if ($querySumaPiezasResult) {
-                                                        $sumaPiezas = mysqli_fetch_assoc($querySumaPiezasResult)['suma_piezas'];
-                                                        echo $sumaPiezas;
-                                                    } else {
-                                                        echo "Error al obtener la suma de piezas, contacte a soporte";
-                                                    }
-                                                    ?>
-                                                </td>
-
-                                                <td>
-                                                    <?php
-                                                    // Piezas Asignadas: Sumar piezas asignadas desde la tabla asignacionplano
-                                                    $querySumaAsignadas = "SELECT SUM(p.piezas) AS suma_asignadas
-                                              FROM plano p
-                                              INNER JOIN (
-                                                  SELECT DISTINCT idplano
-                                                  FROM asignacionplano
-                                              ) a ON p.id = a.idplano
-                                              WHERE p.idproyecto = $idProyecto";
-                                                    $querySumaAsignadasResult = mysqli_query($con, $querySumaAsignadas);
-
-                                                    if ($querySumaAsignadasResult) {
-                                                        $sumaAsignadas = mysqli_fetch_assoc($querySumaAsignadasResult)['suma_asignadas'];
-                                                        echo $sumaAsignadas;
-                                                    } else {
-                                                        echo "Error al obtener la suma de piezas asignadas, contacte a soporte";
-                                                    }
-                                                    ?>
-                                                </td>
-
-                                                <td>
-                                                    <?php
-                                                    // Piezas Terminadas: Sumar piezas con estatus de terminado (estatusplano = 0)
-                                                    $querySumaTerminadas = "SELECT SUM(piezas) AS suma_piezas 
-                                                FROM archivoplano 
-                                                WHERE idproyecto = $idProyecto AND estatusplano = 0
-                                                UNION ALL
-                                                SELECT SUM(piezas) AS suma_piezas 
-                                                FROM archivoplano 
-                                                WHERE idproyecto = $idProyecto AND estatusplano = 0";
-                                                    $querySumaTerminadasResult = mysqli_query($con, $querySumaTerminadas);
-
-                                                    if ($querySumaTerminadasResult) {
-                                                        $sumaTerminadas = mysqli_fetch_assoc($querySumaTerminadasResult)['suma_piezas'];
-                                                        echo $sumaTerminadas;
-                                                    } else {
-                                                        echo "Error al obtener la suma de piezas terminadas, contacte a soporte";
-                                                    }
-                                                    ?>
-                                                </td>
-
+                                                <td style="background-color: <?= $prioridadColor; ?>;color:#fff;"><?= e($registro['prioridad']); ?></td>
+                                                <td><?= $sumaPiezas; ?></td>
+                                                <td><?= $sumaAsignadas; ?></td>
+                                                <td><?= $sumaTerminadas; ?></td>
                                                 <td>
                                                     <div class="progreso text-center" style="border: 1px solid #828282;"></div>
                                                 </td>
@@ -500,7 +454,7 @@ require_once __DIR__ . '/includes/auth.php';
                     </div>
                     <div class="col-12 mt-5 slickcard bg-dark" id="operadores" style="border-radius: 5px;">
                         <?php
-                        $query = "SELECT * FROM usuarios WHERE (rol = 8 OR rol = 4) AND estatus = 1 ORDER BY id DESC";
+                        $query = "SELECT id, nombre, apellidop, apellidom, rol, codigo, estatus, medio, ubicacion, nomina, email FROM usuarios WHERE (rol = 8 OR rol = 4) AND estatus = 1 ORDER BY id DESC";
                         $query_run = mysqli_query($con, $query);
                         if (mysqli_num_rows($query_run) > 0) {
                             foreach ($query_run as $registro) {

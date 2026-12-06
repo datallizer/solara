@@ -5,7 +5,8 @@ if (session_status() === PHP_SESSION_NONE) {
     session_start();
 }
 
-$codigouser = $_SESSION['userid'];
+$codigouser = $_SESSION['userid'] ?? $_SESSION['codigo'];
+session_write_close();
 
 // Obtener la solicitud JSON desde el cliente
 $data = json_decode(file_get_contents("php://input"), true);

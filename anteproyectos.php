@@ -416,7 +416,7 @@ require_once __DIR__ . '/includes/auth.php';
                             <div class="form-check mt-3 m-3">
                                 <?php
                                 // Consulta a la base de datos para obtener los usuarios con rol igual a 8
-                                $query = "SELECT * FROM usuarios WHERE rol IN (5,9,13) AND estatus = 1";
+                                $query = "SELECT id, nombre, apellidop, apellidom, rol, codigo, estatus, medio, ubicacion, nomina, email FROM usuarios WHERE rol IN (5,9,13) AND estatus = 1";
                                 $result = mysqli_query($con, $query);
 
                                 // Verificar si hay resultados
@@ -489,7 +489,7 @@ require_once __DIR__ . '/includes/auth.php';
                         <div class="form-check col-12 mt-3">
                             <?php
                             // Consulta a la base de datos para obtener los usuarios con rol igual a 8
-                            $query = "SELECT * FROM usuarios WHERE rol IN (5,9,13) AND estatus = 1";
+                            $query = "SELECT id, nombre, apellidop, apellidom, rol, codigo, estatus, medio, ubicacion, nomina, email FROM usuarios WHERE rol IN (5,9,13) AND estatus = 1";
                             $result = mysqli_query($con, $query);
 
                             // Verificar si hay resultados
