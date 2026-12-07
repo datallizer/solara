@@ -1,0 +1,147 @@
+{
+  "Version": 1,
+  "WorkspaceRootPath": "C:\\Users\\Orope\\Desktop\\SolaraEnrollApp\\",
+  "Documents": [
+    {
+      "AbsoluteMoniker": "D:0:0:{F249FE1F-9E59-4D04-A5CC-6C2000EAE4C3}|SolaraEnrollApp.csproj|c:\\users\\orope\\desktop\\solaraenrollapp\\form1.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "RelativeMoniker": "D:0:0:{F249FE1F-9E59-4D04-A5CC-6C2000EAE4C3}|SolaraEnrollApp.csproj|solutionrelative:form1.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{F249FE1F-9E59-4D04-A5CC-6C2000EAE4C3}|SolaraEnrollApp.csproj|C:\\Users\\Orope\\Desktop\\SolaraEnrollApp\\form1.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}|Form",
+      "RelativeMoniker": "D:0:0:{F249FE1F-9E59-4D04-A5CC-6C2000EAE4C3}|SolaraEnrollApp.csproj|solutionrelative:form1.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}|Form"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{F249FE1F-9E59-4D04-A5CC-6C2000EAE4C3}|SolaraEnrollApp.csproj|C:\\Users\\Orope\\Desktop\\SolaraEnrollApp\\form1.designer.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "RelativeMoniker": "D:0:0:{F249FE1F-9E59-4D04-A5CC-6C2000EAE4C3}|SolaraEnrollApp.csproj|solutionrelative:form1.designer.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{F249FE1F-9E59-4D04-A5CC-6C2000EAE4C3}|SolaraEnrollApp.csproj|C:\\Users\\Orope\\Desktop\\SolaraEnrollApp\\helpers\\bitmapformat.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "RelativeMoniker": "D:0:0:{F249FE1F-9E59-4D04-A5CC-6C2000EAE4C3}|SolaraEnrollApp.csproj|solutionrelative:helpers\\bitmapformat.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{F249FE1F-9E59-4D04-A5CC-6C2000EAE4C3}|SolaraEnrollApp.csproj|C:\\Users\\Orope\\Desktop\\SolaraEnrollApp\\dbconnection.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "RelativeMoniker": "D:0:0:{F249FE1F-9E59-4D04-A5CC-6C2000EAE4C3}|SolaraEnrollApp.csproj|solutionrelative:dbconnection.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{F249FE1F-9E59-4D04-A5CC-6C2000EAE4C3}|SolaraEnrollApp.csproj|C:\\Users\\Orope\\Desktop\\SolaraEnrollApp\\form1.resx||{FF4D6ACA-9352-4A5F-821E-F4D6EBDCAB11}",
+      "RelativeMoniker": "D:0:0:{F249FE1F-9E59-4D04-A5CC-6C2000EAE4C3}|SolaraEnrollApp.csproj|solutionrelative:form1.resx||{FF4D6ACA-9352-4A5F-821E-F4D6EBDCAB11}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{F249FE1F-9E59-4D04-A5CC-6C2000EAE4C3}|SolaraEnrollApp.csproj|C:\\Users\\Orope\\Desktop\\SolaraEnrollApp\\solaraenrollapp.csproj||{FA3CD31E-987B-443A-9B81-186104E8DAC1}|",
+      "RelativeMoniker": "D:0:0:{F249FE1F-9E59-4D04-A5CC-6C2000EAE4C3}|SolaraEnrollApp.csproj|solutionrelative:solaraenrollapp.csproj||{FA3CD31E-987B-443A-9B81-186104E8DAC1}|"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{F249FE1F-9E59-4D04-A5CC-6C2000EAE4C3}|SolaraEnrollApp.csproj|C:\\Users\\Orope\\Desktop\\SolaraEnrollApp\\program.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "RelativeMoniker": "D:0:0:{F249FE1F-9E59-4D04-A5CC-6C2000EAE4C3}|SolaraEnrollApp.csproj|solutionrelative:program.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+    }
+  ],
+  "DocumentGroupContainers": [
+    {
+      "Orientation": 0,
+      "VerticalTabListWidth": 256,
+      "DocumentGroups": [
+        {
+          "DockedWidth": 200,
+          "SelectedChildIndex": 4,
+          "Children": [
+            {
+              "$type": "Document",
+              "DocumentIndex": 3,
+              "Title": "BitmapFormat.cs",
+              "DocumentMoniker": "C:\\Users\\Orope\\Desktop\\SolaraEnrollApp\\Helpers\\BitmapFormat.cs",
+              "RelativeDocumentMoniker": "Helpers\\BitmapFormat.cs",
+              "ToolTip": "C:\\Users\\Orope\\Desktop\\SolaraEnrollApp\\Helpers\\BitmapFormat.cs",
+              "RelativeToolTip": "Helpers\\BitmapFormat.cs",
+              "ViewState": "AQIAAP8AAAAAAAAAAAAqwCIBAAAdAAAA",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
+              "WhenOpened": "2024-04-15T08:49:09.073Z"
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 5,
+              "Title": "Form1.resx",
+              "DocumentMoniker": "C:\\Users\\Orope\\Desktop\\SolaraEnrollApp\\Form1.resx",
+              "RelativeDocumentMoniker": "Form1.resx",
+              "ToolTip": "C:\\Users\\Orope\\Desktop\\SolaraEnrollApp\\Form1.resx",
+              "RelativeToolTip": "Form1.resx",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.001005|",
+              "WhenOpened": "2024-04-13T20:42:34.681Z"
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 6,
+              "Title": "SolaraEnrollApp.csproj",
+              "DocumentMoniker": "C:\\Users\\Orope\\Desktop\\SolaraEnrollApp\\SolaraEnrollApp.csproj",
+              "RelativeDocumentMoniker": "SolaraEnrollApp.csproj",
+              "ToolTip": "C:\\Users\\Orope\\Desktop\\SolaraEnrollApp\\SolaraEnrollApp.csproj",
+              "RelativeToolTip": "SolaraEnrollApp.csproj",
+              "ViewState": "AQIAAAAAAAAAAAAAAAAAAAAAAAAAAAAA",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000758|",
+              "WhenOpened": "2024-04-13T05:20:29.527Z"
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 4,
+              "Title": "dbconnection.cs",
+              "DocumentMoniker": "C:\\Users\\Orope\\Desktop\\SolaraEnrollApp\\dbconnection.cs",
+              "RelativeDocumentMoniker": "dbconnection.cs",
+              "ToolTip": "C:\\Users\\Orope\\Desktop\\SolaraEnrollApp\\dbconnection.cs",
+              "RelativeToolTip": "dbconnection.cs",
+              "ViewState": "AQIAAAAAAAAAAAAAAAAAAAwAAABQAAAA",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
+              "WhenOpened": "2024-04-13T04:44:33.62Z"
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 0,
+              "Title": "Form1.cs",
+              "DocumentMoniker": "C:\\Users\\Orope\\Desktop\\SolaraEnrollApp\\Form1.cs",
+              "RelativeDocumentMoniker": "Form1.cs",
+              "ToolTip": "C:\\Users\\Orope\\Desktop\\SolaraEnrollApp\\Form1.cs",
+              "RelativeToolTip": "Form1.cs",
+              "ViewState": "AQIAAEICAAAAAAAAAAAcwGECAAAbAAAA",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
+              "WhenOpened": "2024-04-13T04:43:10.929Z",
+              "EditorCaption": ""
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 2,
+              "Title": "Form1.Designer.cs",
+              "DocumentMoniker": "C:\\Users\\Orope\\Desktop\\SolaraEnrollApp\\Form1.Designer.cs",
+              "RelativeDocumentMoniker": "Form1.Designer.cs",
+              "ToolTip": "C:\\Users\\Orope\\Desktop\\SolaraEnrollApp\\Form1.Designer.cs",
+              "RelativeToolTip": "Form1.Designer.cs",
+              "ViewState": "AQIAABYAAAAAAAAAAAAAABYAAAAIAAAA",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
+              "WhenOpened": "2024-04-13T04:41:45.772Z"
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 7,
+              "Title": "Program.cs",
+              "DocumentMoniker": "C:\\Users\\Orope\\Desktop\\SolaraEnrollApp\\Program.cs",
+              "RelativeDocumentMoniker": "Program.cs",
+              "ToolTip": "C:\\Users\\Orope\\Desktop\\SolaraEnrollApp\\Program.cs",
+              "RelativeToolTip": "Program.cs",
+              "ViewState": "AQIAAAAAAAAAAAAAAAAAABMAAAABAAAA",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
+              "WhenOpened": "2024-04-13T04:41:13.155Z"
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 1,
+              "Title": "Form1.cs [Dise\u00F1o]",
+              "DocumentMoniker": "C:\\Users\\Orope\\Desktop\\SolaraEnrollApp\\Form1.cs",
+              "RelativeDocumentMoniker": "Form1.cs",
+              "ToolTip": "C:\\Users\\Orope\\Desktop\\SolaraEnrollApp\\Form1.cs [Dise\u00F1o]",
+              "RelativeToolTip": "Form1.cs [Dise\u00F1o]",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
+              "WhenOpened": "2024-04-13T04:40:28.414Z"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

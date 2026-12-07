@@ -3,7 +3,12 @@
  * Permite capturar huellas en 3 pasos con confirmación visual (aceptar o repetir) en cada captura.
  */
 (function (window) {
-    const BRIDGE_URL = 'http://127.0.0.1:5005';
+    function getBridgeUrl() {
+        const raw = (window.SOLARA_BIO_URL && typeof window.SOLARA_BIO_URL === 'string')
+            ? window.SOLARA_BIO_URL
+            : 'http://127.0.0.1:5005';
+        return raw.replace(/\/+$/, '');
+    }
 
     let pollTimer = null;
     let currentMode = null; // 'existing' | 'new'
@@ -30,7 +35,7 @@
             if (window.SOLARA_BIO_KEY) {
                 extraHeaders['X-Solara-Key'] = window.SOLARA_BIO_KEY;
             }
-            const resp = await fetch(`${BRIDGE_URL}${path}`, {
+            const resp = await fetch(`${getBridgeUrl()}${path}`, {
                 ...options,
                 signal: controller.signal,
                 headers: extraHeaders

@@ -38,13 +38,25 @@ function solara_obtener_notificaciones(mysqli $con, int $rolUsuario, string $cod
     $bioAlertaTitulo  = '';
     $bioAlertaMensaje = '';
     $bioAlertaId      = 'emergencia-biometrico-offline';
+    $bioTimeoutSegs   = 60;
 
-    $sqlBio = "SELECT valor, updated_at, TIMESTAMPDIFF(SECOND, updated_at, NOW()) AS segs
+    $sqlBio = "SELECT clave, valor, updated_at, TIMESTAMPDIFF(SECOND, updated_at, NOW()) AS segs
                FROM configuracion_sistema
-               WHERE clave = 'biometrico_estado'
-               LIMIT 1";
+               WHERE clave IN ('biometrico_estado', 'biometrico_offline_timeout_segundos')";
     $resBio = mysqli_query($con, $sqlBio);
-    $bioRow = ($resBio && mysqli_num_rows($resBio) > 0) ? mysqli_fetch_assoc($resBio) : null;
+    $bioRow = null;
+    if ($resBio) {
+        while ($rB = mysqli_fetch_assoc($resBio)) {
+            if ($rB['clave'] === 'biometrico_estado') {
+                $bioRow = $rB;
+            } elseif ($rB['clave'] === 'biometrico_offline_timeout_segundos') {
+                $tVal = (int)$rB['valor'];
+                if ($tVal >= 20 && $tVal <= 600) {
+                    $bioTimeoutSegs = $tVal;
+                }
+            }
+        }
+    }
 
     if (!$bioRow) {
         $bioAlertaTitulo  = 'BIOMÉTRICO SIN CONEXIÓN';
@@ -61,7 +73,7 @@ function solara_obtener_notificaciones(mysqli $con, int $rolUsuario, string $cod
         $msgEstado = trim((string)($bioData['msg'] ?? ''));
         $templates = isset($bioData['templates']) ? (int)$bioData['templates'] : -1;
 
-        if ($segs > 60) {
+        if ($segs > $bioTimeoutSegs) {
             $mins = max(1, (int)round($segs / 60));
             $tiempoTxt = $mins < 60
                 ? ($mins === 1 ? 'hace 1 min' : "hace $mins min")

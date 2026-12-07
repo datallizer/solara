@@ -1,0 +1,16 @@
+{
+  "DbServer": "localhost",
+  "DbPort": 3306,
+  "DbUser": "root",
+  "DbPassword": "",
+  "DbName": "solara",
+  "BridgePort": 5005,
+  "BridgeApiKey": "SolaraBio-LAN-2026-Key",
+  "AllowLanOrigins": true,
+  "AllowedOrigins": [],
+  "CooldownSeconds": 60,
+  "TemplateRefreshSeconds": 60,
+  "MinMatchScore": 50,
+  "EnableSoundFeedback": true,
+  "EnablePopupNotifications": true
+}

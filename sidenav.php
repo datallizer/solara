@@ -140,6 +140,7 @@ require_once __DIR__ . '/dbcon.php';
                         'actividades.php'                    => ['actividades', null],
                         'editaractividadcontrol.php'         => ['actividades', null],
                         'editaractividadmecanica.php'        => ['actividades', null],
+                        'configuraciones.php'                => ['configuraciones', null],
                         'soporte.php'                        => ['soporte', null],
                     ];
 
@@ -273,6 +274,12 @@ require_once __DIR__ . '/dbcon.php';
                         <a class="' . $navCls('actividades') . '" href="actividades.php">
                             <div class="sb-nav-link-icon"><i class="bi bi-check2-circle"></i></div>
                             Actividades
+                        </a>';
+                        }
+                        if (isset($_SESSION['rol']) && (int)$_SESSION['rol'] === 1) {
+                            echo '<a class="' . $navCls('configuraciones') . '" href="configuraciones.php">
+                            <div class="sb-nav-link-icon"><i class="bi bi-sliders2"></i></div>
+                            Configuraciones
                         </a>';
                         }
                         ?>

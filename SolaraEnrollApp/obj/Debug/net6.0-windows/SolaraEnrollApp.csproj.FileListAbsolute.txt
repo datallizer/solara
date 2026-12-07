@@ -1,0 +1,408 @@
+C:\Users\Orope\Desktop\David\SolaraEnrollApp\bin\Debug\net6.0-windows\SolaraEnrollApp.exe
+C:\Users\Orope\Desktop\David\SolaraEnrollApp\bin\Debug\net6.0-windows\SolaraEnrollApp.deps.json
+C:\Users\Orope\Desktop\David\SolaraEnrollApp\bin\Debug\net6.0-windows\SolaraEnrollApp.runtimeconfig.json
+C:\Users\Orope\Desktop\David\SolaraEnrollApp\bin\Debug\net6.0-windows\SolaraEnrollApp.dll
+C:\Users\Orope\Desktop\David\SolaraEnrollApp\bin\Debug\net6.0-windows\SolaraEnrollApp.pdb
+C:\Users\Orope\Desktop\David\SolaraEnrollApp\obj\Debug\net6.0-windows\SolaraEnrollApp.Form1.resources
+C:\Users\Orope\Desktop\David\SolaraEnrollApp\obj\Debug\net6.0-windows\SolaraEnrollApp.csproj.GenerateResource.cache
+C:\Users\Orope\Desktop\David\SolaraEnrollApp\obj\Debug\net6.0-windows\SolaraEnrollApp.GeneratedMSBuildEditorConfig.editorconfig
+C:\Users\Orope\Desktop\David\SolaraEnrollApp\obj\Debug\net6.0-windows\SolaraEnrollApp.AssemblyInfoInputs.cache
+C:\Users\Orope\Desktop\David\SolaraEnrollApp\obj\Debug\net6.0-windows\SolaraEnrollApp.AssemblyInfo.cs
+C:\Users\Orope\Desktop\David\SolaraEnrollApp\obj\Debug\net6.0-windows\SolaraEnrollApp.csproj.CoreCompileInputs.cache
+C:\Users\Orope\Desktop\David\SolaraEnrollApp\obj\Debug\net6.0-windows\SolaraEnrollApp.dll
+C:\Users\Orope\Desktop\David\SolaraEnrollApp\obj\Debug\net6.0-windows\refint\SolaraEnrollApp.dll
+C:\Users\Orope\Desktop\David\SolaraEnrollApp\obj\Debug\net6.0-windows\SolaraEnrollApp.pdb
+C:\Users\Orope\Desktop\David\SolaraEnrollApp\obj\Debug\net6.0-windows\SolaraEnrollApp.genruntimeconfig.cache
+C:\Users\Orope\Desktop\David\SolaraEnrollApp\obj\Debug\net6.0-windows\ref\SolaraEnrollApp.dll
+C:\Users\Orope\Desktop\David\SolaraEnrollApp\bin\Debug\net6.0-windows\BouncyCastle.Cryptography.dll
+C:\Users\Orope\Desktop\David\SolaraEnrollApp\bin\Debug\net6.0-windows\Google.Protobuf.dll
+C:\Users\Orope\Desktop\David\SolaraEnrollApp\bin\Debug\net6.0-windows\K4os.Compression.LZ4.dll
+C:\Users\Orope\Desktop\David\SolaraEnrollApp\bin\Debug\net6.0-windows\K4os.Compression.LZ4.Streams.dll
+C:\Users\Orope\Desktop\David\SolaraEnrollApp\bin\Debug\net6.0-windows\K4os.Hash.xxHash.dll
+C:\Users\Orope\Desktop\David\SolaraEnrollApp\bin\Debug\net6.0-windows\MySql.Data.dll
+C:\Users\Orope\Desktop\David\SolaraEnrollApp\bin\Debug\net6.0-windows\System.Diagnostics.DiagnosticSource.dll
+C:\Users\Orope\Desktop\David\SolaraEnrollApp\bin\Debug\net6.0-windows\System.IO.Pipelines.dll
+C:\Users\Orope\Desktop\David\SolaraEnrollApp\bin\Debug\net6.0-windows\System.Text.Encodings.Web.dll
+C:\Users\Orope\Desktop\David\SolaraEnrollApp\bin\Debug\net6.0-windows\System.Text.Json.dll
+C:\Users\Orope\Desktop\David\SolaraEnrollApp\bin\Debug\net6.0-windows\ZstdSharp.dll
+C:\Users\Orope\Desktop\David\SolaraEnrollApp\bin\Debug\net6.0-windows\runtimes\win-x64\native\comerr64.dll
+C:\Users\Orope\Desktop\David\SolaraEnrollApp\bin\Debug\net6.0-windows\runtimes\win-x64\native\gssapi64.dll
+C:\Users\Orope\Desktop\David\SolaraEnrollApp\bin\Debug\net6.0-windows\runtimes\win-x64\native\k5sprt64.dll
+C:\Users\Orope\Desktop\David\SolaraEnrollApp\bin\Debug\net6.0-windows\runtimes\win-x64\native\krb5_64.dll
+C:\Users\Orope\Desktop\David\SolaraEnrollApp\bin\Debug\net6.0-windows\runtimes\win-x64\native\krbcc64.dll
+C:\Users\Orope\Desktop\David\SolaraEnrollApp\bin\Debug\net6.0-windows\runtimes\browser\lib\net6.0\System.Text.Encodings.Web.dll
+C:\Users\Orope\Desktop\David\SolaraEnrollApp\obj\Debug\net6.0-windows\SolaraEnrollApp.csproj.AssemblyReference.cache
+C:\Users\Orope\Desktop\David\SolaraEnrollApp\obj\Debug\net6.0-windows\SolaraEn.C370340D.Up2Date
+C:\Users\Orope\Desktop\David\SolaraEnrollApp\bin\Debug\net6.0-windows\Azure.Core.dll
+C:\Users\Orope\Desktop\David\SolaraEnrollApp\bin\Debug\net6.0-windows\Azure.Identity.dll
+C:\Users\Orope\Desktop\David\SolaraEnrollApp\bin\Debug\net6.0-windows\Microsoft.Bcl.AsyncInterfaces.dll
+C:\Users\Orope\Desktop\David\SolaraEnrollApp\bin\Debug\net6.0-windows\Microsoft.Data.SqlClient.dll
+C:\Users\Orope\Desktop\David\SolaraEnrollApp\bin\Debug\net6.0-windows\Microsoft.Identity.Client.dll
+C:\Users\Orope\Desktop\David\SolaraEnrollApp\bin\Debug\net6.0-windows\Microsoft.Identity.Client.Extensions.Msal.dll
+C:\Users\Orope\Desktop\David\SolaraEnrollApp\bin\Debug\net6.0-windows\Microsoft.Identity.Client.NativeInterop.dll
+C:\Users\Orope\Desktop\David\SolaraEnrollApp\bin\Debug\net6.0-windows\Microsoft.IdentityModel.Abstractions.dll
+C:\Users\Orope\Desktop\David\SolaraEnrollApp\bin\Debug\net6.0-windows\Microsoft.IdentityModel.JsonWebTokens.dll
+C:\Users\Orope\Desktop\David\SolaraEnrollApp\bin\Debug\net6.0-windows\Microsoft.IdentityModel.Logging.dll
+C:\Users\Orope\Desktop\David\SolaraEnrollApp\bin\Debug\net6.0-windows\Microsoft.IdentityModel.Protocols.dll
+C:\Users\Orope\Desktop\David\SolaraEnrollApp\bin\Debug\net6.0-windows\Microsoft.IdentityModel.Protocols.OpenIdConnect.dll
+C:\Users\Orope\Desktop\David\SolaraEnrollApp\bin\Debug\net6.0-windows\Microsoft.IdentityModel.Tokens.dll
+C:\Users\Orope\Desktop\David\SolaraEnrollApp\bin\Debug\net6.0-windows\Microsoft.SqlServer.Server.dll
+C:\Users\Orope\Desktop\David\SolaraEnrollApp\bin\Debug\net6.0-windows\Microsoft.Web.WebView2.Core.dll
+C:\Users\Orope\Desktop\David\SolaraEnrollApp\bin\Debug\net6.0-windows\Microsoft.Web.WebView2.WinForms.dll
+C:\Users\Orope\Desktop\David\SolaraEnrollApp\bin\Debug\net6.0-windows\Microsoft.Web.WebView2.Wpf.dll
+C:\Users\Orope\Desktop\David\SolaraEnrollApp\bin\Debug\net6.0-windows\System.Configuration.ConfigurationManager.dll
+C:\Users\Orope\Desktop\David\SolaraEnrollApp\bin\Debug\net6.0-windows\System.IdentityModel.Tokens.Jwt.dll
+C:\Users\Orope\Desktop\David\SolaraEnrollApp\bin\Debug\net6.0-windows\System.Memory.Data.dll
+C:\Users\Orope\Desktop\David\SolaraEnrollApp\bin\Debug\net6.0-windows\System.Runtime.Caching.dll
+C:\Users\Orope\Desktop\David\SolaraEnrollApp\bin\Debug\net6.0-windows\de\Microsoft.Data.SqlClient.resources.dll
+C:\Users\Orope\Desktop\David\SolaraEnrollApp\bin\Debug\net6.0-windows\es\Microsoft.Data.SqlClient.resources.dll
+C:\Users\Orope\Desktop\David\SolaraEnrollApp\bin\Debug\net6.0-windows\fr\Microsoft.Data.SqlClient.resources.dll
+C:\Users\Orope\Desktop\David\SolaraEnrollApp\bin\Debug\net6.0-windows\it\Microsoft.Data.SqlClient.resources.dll
+C:\Users\Orope\Desktop\David\SolaraEnrollApp\bin\Debug\net6.0-windows\ja\Microsoft.Data.SqlClient.resources.dll
+C:\Users\Orope\Desktop\David\SolaraEnrollApp\bin\Debug\net6.0-windows\ko\Microsoft.Data.SqlClient.resources.dll
+C:\Users\Orope\Desktop\David\SolaraEnrollApp\bin\Debug\net6.0-windows\pt-BR\Microsoft.Data.SqlClient.resources.dll
+C:\Users\Orope\Desktop\David\SolaraEnrollApp\bin\Debug\net6.0-windows\ru\Microsoft.Data.SqlClient.resources.dll
+C:\Users\Orope\Desktop\David\SolaraEnrollApp\bin\Debug\net6.0-windows\zh-Hans\Microsoft.Data.SqlClient.resources.dll
+C:\Users\Orope\Desktop\David\SolaraEnrollApp\bin\Debug\net6.0-windows\zh-Hant\Microsoft.Data.SqlClient.resources.dll
+C:\Users\Orope\Desktop\David\SolaraEnrollApp\bin\Debug\net6.0-windows\runtimes\unix\lib\net6.0\Microsoft.Data.SqlClient.dll
+C:\Users\Orope\Desktop\David\SolaraEnrollApp\bin\Debug\net6.0-windows\runtimes\win\lib\net6.0\Microsoft.Data.SqlClient.dll
+C:\Users\Orope\Desktop\David\SolaraEnrollApp\bin\Debug\net6.0-windows\runtimes\win-arm\native\Microsoft.Data.SqlClient.SNI.dll
+C:\Users\Orope\Desktop\David\SolaraEnrollApp\bin\Debug\net6.0-windows\runtimes\win-arm64\native\Microsoft.Data.SqlClient.SNI.dll
+C:\Users\Orope\Desktop\David\SolaraEnrollApp\bin\Debug\net6.0-windows\runtimes\win-x64\native\Microsoft.Data.SqlClient.SNI.dll
+C:\Users\Orope\Desktop\David\SolaraEnrollApp\bin\Debug\net6.0-windows\runtimes\win-x86\native\Microsoft.Data.SqlClient.SNI.dll
+C:\Users\Orope\Desktop\David\SolaraEnrollApp\bin\Debug\net6.0-windows\runtimes\win-arm64\native\msalruntime_arm64.dll
+C:\Users\Orope\Desktop\David\SolaraEnrollApp\bin\Debug\net6.0-windows\runtimes\win-x64\native\msalruntime.dll
+C:\Users\Orope\Desktop\David\SolaraEnrollApp\bin\Debug\net6.0-windows\runtimes\win-x86\native\msalruntime_x86.dll
+C:\Users\Orope\Desktop\David\SolaraEnrollApp\bin\Debug\net6.0-windows\runtimes\win-arm64\native\WebView2Loader.dll
+C:\Users\Orope\Desktop\David\SolaraEnrollApp\bin\Debug\net6.0-windows\runtimes\win-x64\native\WebView2Loader.dll
+C:\Users\Orope\Desktop\David\SolaraEnrollApp\bin\Debug\net6.0-windows\runtimes\win-x86\native\WebView2Loader.dll
+C:\Users\Orope\Desktop\David\SolaraEnrollApp\bin\Debug\net6.0-windows\runtimes\win\lib\net6.0\System.Runtime.Caching.dll
+C:\Users\Orope\Desktop\David\SolaraEnrollApp\bin\Debug\net6.0-windows\libzkfpcsharp.dll
+C:\Users\Orope\Desktop\David\SolaraEnrollApp\obj\Debug\net6.0-windows\SolaraEnrollApp.Properties.Resources.resources
+C:\Users\Orope\Desktop\SolaraEnrollApp\bin\Debug\net6.0-windows\SolaraEnrollApp.exe
+C:\Users\Orope\Desktop\SolaraEnrollApp\bin\Debug\net6.0-windows\SolaraEnrollApp.deps.json
+C:\Users\Orope\Desktop\SolaraEnrollApp\bin\Debug\net6.0-windows\SolaraEnrollApp.runtimeconfig.json
+C:\Users\Orope\Desktop\SolaraEnrollApp\bin\Debug\net6.0-windows\SolaraEnrollApp.dll
+C:\Users\Orope\Desktop\SolaraEnrollApp\bin\Debug\net6.0-windows\SolaraEnrollApp.pdb
+C:\Users\Orope\Desktop\SolaraEnrollApp\bin\Debug\net6.0-windows\Azure.Core.dll
+C:\Users\Orope\Desktop\SolaraEnrollApp\bin\Debug\net6.0-windows\Azure.Identity.dll
+C:\Users\Orope\Desktop\SolaraEnrollApp\bin\Debug\net6.0-windows\BouncyCastle.Cryptography.dll
+C:\Users\Orope\Desktop\SolaraEnrollApp\bin\Debug\net6.0-windows\Google.Protobuf.dll
+C:\Users\Orope\Desktop\SolaraEnrollApp\bin\Debug\net6.0-windows\K4os.Compression.LZ4.dll
+C:\Users\Orope\Desktop\SolaraEnrollApp\bin\Debug\net6.0-windows\K4os.Compression.LZ4.Streams.dll
+C:\Users\Orope\Desktop\SolaraEnrollApp\bin\Debug\net6.0-windows\K4os.Hash.xxHash.dll
+C:\Users\Orope\Desktop\SolaraEnrollApp\bin\Debug\net6.0-windows\Microsoft.Bcl.AsyncInterfaces.dll
+C:\Users\Orope\Desktop\SolaraEnrollApp\bin\Debug\net6.0-windows\Microsoft.Data.SqlClient.dll
+C:\Users\Orope\Desktop\SolaraEnrollApp\bin\Debug\net6.0-windows\Microsoft.Identity.Client.dll
+C:\Users\Orope\Desktop\SolaraEnrollApp\bin\Debug\net6.0-windows\Microsoft.Identity.Client.Extensions.Msal.dll
+C:\Users\Orope\Desktop\SolaraEnrollApp\bin\Debug\net6.0-windows\Microsoft.Identity.Client.NativeInterop.dll
+C:\Users\Orope\Desktop\SolaraEnrollApp\bin\Debug\net6.0-windows\Microsoft.IdentityModel.Abstractions.dll
+C:\Users\Orope\Desktop\SolaraEnrollApp\bin\Debug\net6.0-windows\Microsoft.IdentityModel.JsonWebTokens.dll
+C:\Users\Orope\Desktop\SolaraEnrollApp\bin\Debug\net6.0-windows\Microsoft.IdentityModel.Logging.dll
+C:\Users\Orope\Desktop\SolaraEnrollApp\bin\Debug\net6.0-windows\Microsoft.IdentityModel.Protocols.dll
+C:\Users\Orope\Desktop\SolaraEnrollApp\bin\Debug\net6.0-windows\Microsoft.IdentityModel.Protocols.OpenIdConnect.dll
+C:\Users\Orope\Desktop\SolaraEnrollApp\bin\Debug\net6.0-windows\Microsoft.IdentityModel.Tokens.dll
+C:\Users\Orope\Desktop\SolaraEnrollApp\bin\Debug\net6.0-windows\Microsoft.SqlServer.Server.dll
+C:\Users\Orope\Desktop\SolaraEnrollApp\bin\Debug\net6.0-windows\Microsoft.Web.WebView2.Core.dll
+C:\Users\Orope\Desktop\SolaraEnrollApp\bin\Debug\net6.0-windows\Microsoft.Web.WebView2.WinForms.dll
+C:\Users\Orope\Desktop\SolaraEnrollApp\bin\Debug\net6.0-windows\Microsoft.Web.WebView2.Wpf.dll
+C:\Users\Orope\Desktop\SolaraEnrollApp\bin\Debug\net6.0-windows\MySql.Data.dll
+C:\Users\Orope\Desktop\SolaraEnrollApp\bin\Debug\net6.0-windows\System.Configuration.ConfigurationManager.dll
+C:\Users\Orope\Desktop\SolaraEnrollApp\bin\Debug\net6.0-windows\System.Diagnostics.DiagnosticSource.dll
+C:\Users\Orope\Desktop\SolaraEnrollApp\bin\Debug\net6.0-windows\System.IdentityModel.Tokens.Jwt.dll
+C:\Users\Orope\Desktop\SolaraEnrollApp\bin\Debug\net6.0-windows\System.IO.Pipelines.dll
+C:\Users\Orope\Desktop\SolaraEnrollApp\bin\Debug\net6.0-windows\System.Memory.Data.dll
+C:\Users\Orope\Desktop\SolaraEnrollApp\bin\Debug\net6.0-windows\System.Runtime.Caching.dll
+C:\Users\Orope\Desktop\SolaraEnrollApp\bin\Debug\net6.0-windows\System.Text.Encodings.Web.dll
+C:\Users\Orope\Desktop\SolaraEnrollApp\bin\Debug\net6.0-windows\System.Text.Json.dll
+C:\Users\Orope\Desktop\SolaraEnrollApp\bin\Debug\net6.0-windows\ZstdSharp.dll
+C:\Users\Orope\Desktop\SolaraEnrollApp\bin\Debug\net6.0-windows\de\Microsoft.Data.SqlClient.resources.dll
+C:\Users\Orope\Desktop\SolaraEnrollApp\bin\Debug\net6.0-windows\es\Microsoft.Data.SqlClient.resources.dll
+C:\Users\Orope\Desktop\SolaraEnrollApp\bin\Debug\net6.0-windows\fr\Microsoft.Data.SqlClient.resources.dll
+C:\Users\Orope\Desktop\SolaraEnrollApp\bin\Debug\net6.0-windows\it\Microsoft.Data.SqlClient.resources.dll
+C:\Users\Orope\Desktop\SolaraEnrollApp\bin\Debug\net6.0-windows\ja\Microsoft.Data.SqlClient.resources.dll
+C:\Users\Orope\Desktop\SolaraEnrollApp\bin\Debug\net6.0-windows\ko\Microsoft.Data.SqlClient.resources.dll
+C:\Users\Orope\Desktop\SolaraEnrollApp\bin\Debug\net6.0-windows\pt-BR\Microsoft.Data.SqlClient.resources.dll
+C:\Users\Orope\Desktop\SolaraEnrollApp\bin\Debug\net6.0-windows\ru\Microsoft.Data.SqlClient.resources.dll
+C:\Users\Orope\Desktop\SolaraEnrollApp\bin\Debug\net6.0-windows\zh-Hans\Microsoft.Data.SqlClient.resources.dll
+C:\Users\Orope\Desktop\SolaraEnrollApp\bin\Debug\net6.0-windows\zh-Hant\Microsoft.Data.SqlClient.resources.dll
+C:\Users\Orope\Desktop\SolaraEnrollApp\bin\Debug\net6.0-windows\runtimes\unix\lib\net6.0\Microsoft.Data.SqlClient.dll
+C:\Users\Orope\Desktop\SolaraEnrollApp\bin\Debug\net6.0-windows\runtimes\win\lib\net6.0\Microsoft.Data.SqlClient.dll
+C:\Users\Orope\Desktop\SolaraEnrollApp\bin\Debug\net6.0-windows\runtimes\win-arm\native\Microsoft.Data.SqlClient.SNI.dll
+C:\Users\Orope\Desktop\SolaraEnrollApp\bin\Debug\net6.0-windows\runtimes\win-arm64\native\Microsoft.Data.SqlClient.SNI.dll
+C:\Users\Orope\Desktop\SolaraEnrollApp\bin\Debug\net6.0-windows\runtimes\win-x64\native\Microsoft.Data.SqlClient.SNI.dll
+C:\Users\Orope\Desktop\SolaraEnrollApp\bin\Debug\net6.0-windows\runtimes\win-x86\native\Microsoft.Data.SqlClient.SNI.dll
+C:\Users\Orope\Desktop\SolaraEnrollApp\bin\Debug\net6.0-windows\runtimes\win-arm64\native\msalruntime_arm64.dll
+C:\Users\Orope\Desktop\SolaraEnrollApp\bin\Debug\net6.0-windows\runtimes\win-x64\native\msalruntime.dll
+C:\Users\Orope\Desktop\SolaraEnrollApp\bin\Debug\net6.0-windows\runtimes\win-x86\native\msalruntime_x86.dll
+C:\Users\Orope\Desktop\SolaraEnrollApp\bin\Debug\net6.0-windows\runtimes\win-arm64\native\WebView2Loader.dll
+C:\Users\Orope\Desktop\SolaraEnrollApp\bin\Debug\net6.0-windows\runtimes\win-x64\native\WebView2Loader.dll
+C:\Users\Orope\Desktop\SolaraEnrollApp\bin\Debug\net6.0-windows\runtimes\win-x86\native\WebView2Loader.dll
+C:\Users\Orope\Desktop\SolaraEnrollApp\bin\Debug\net6.0-windows\runtimes\win-x64\native\comerr64.dll
+C:\Users\Orope\Desktop\SolaraEnrollApp\bin\Debug\net6.0-windows\runtimes\win-x64\native\gssapi64.dll
+C:\Users\Orope\Desktop\SolaraEnrollApp\bin\Debug\net6.0-windows\runtimes\win-x64\native\k5sprt64.dll
+C:\Users\Orope\Desktop\SolaraEnrollApp\bin\Debug\net6.0-windows\runtimes\win-x64\native\krb5_64.dll
+C:\Users\Orope\Desktop\SolaraEnrollApp\bin\Debug\net6.0-windows\runtimes\win-x64\native\krbcc64.dll
+C:\Users\Orope\Desktop\SolaraEnrollApp\bin\Debug\net6.0-windows\runtimes\win\lib\net6.0\System.Runtime.Caching.dll
+C:\Users\Orope\Desktop\SolaraEnrollApp\bin\Debug\net6.0-windows\runtimes\browser\lib\net6.0\System.Text.Encodings.Web.dll
+C:\Users\Orope\Desktop\SolaraEnrollApp\bin\Debug\net6.0-windows\libzkfpcsharp.dll
+C:\Users\Orope\Desktop\SolaraEnrollApp\obj\Debug\net6.0-windows\SolaraEnrollApp.csproj.AssemblyReference.cache
+C:\Users\Orope\Desktop\SolaraEnrollApp\obj\Debug\net6.0-windows\SolaraEnrollApp.Form1.resources
+C:\Users\Orope\Desktop\SolaraEnrollApp\obj\Debug\net6.0-windows\SolaraEnrollApp.Properties.Resources.resources
+C:\Users\Orope\Desktop\SolaraEnrollApp\obj\Debug\net6.0-windows\SolaraEnrollApp.csproj.GenerateResource.cache
+C:\Users\Orope\Desktop\SolaraEnrollApp\obj\Debug\net6.0-windows\SolaraEnrollApp.GeneratedMSBuildEditorConfig.editorconfig
+C:\Users\Orope\Desktop\SolaraEnrollApp\obj\Debug\net6.0-windows\SolaraEnrollApp.AssemblyInfoInputs.cache
+C:\Users\Orope\Desktop\SolaraEnrollApp\obj\Debug\net6.0-windows\SolaraEnrollApp.AssemblyInfo.cs
+C:\Users\Orope\Desktop\SolaraEnrollApp\obj\Debug\net6.0-windows\SolaraEnrollApp.csproj.CoreCompileInputs.cache
+C:\Users\Orope\Desktop\SolaraEnrollApp\obj\Debug\net6.0-windows\SolaraEn.C370340D.Up2Date
+C:\Users\Orope\Desktop\SolaraEnrollApp\obj\Debug\net6.0-windows\SolaraEnrollApp.dll
+C:\Users\Orope\Desktop\SolaraEnrollApp\obj\Debug\net6.0-windows\refint\SolaraEnrollApp.dll
+C:\Users\Orope\Desktop\SolaraEnrollApp\obj\Debug\net6.0-windows\SolaraEnrollApp.pdb
+C:\Users\Orope\Desktop\SolaraEnrollApp\obj\Debug\net6.0-windows\SolaraEnrollApp.genruntimeconfig.cache
+C:\Users\Orope\Desktop\SolaraEnrollApp\obj\Debug\net6.0-windows\ref\SolaraEnrollApp.dll
+C:\Users\aguil\OneDrive\Documentos\SolaraEnrollApp & Asistencias\SolaraEnrollApp\bin\Debug\net6.0-windows\SolaraEnrollApp.exe
+C:\Users\aguil\OneDrive\Documentos\SolaraEnrollApp & Asistencias\SolaraEnrollApp\bin\Debug\net6.0-windows\SolaraEnrollApp.deps.json
+C:\Users\aguil\OneDrive\Documentos\SolaraEnrollApp & Asistencias\SolaraEnrollApp\bin\Debug\net6.0-windows\SolaraEnrollApp.runtimeconfig.json
+C:\Users\aguil\OneDrive\Documentos\SolaraEnrollApp & Asistencias\SolaraEnrollApp\bin\Debug\net6.0-windows\SolaraEnrollApp.dll
+C:\Users\aguil\OneDrive\Documentos\SolaraEnrollApp & Asistencias\SolaraEnrollApp\bin\Debug\net6.0-windows\SolaraEnrollApp.pdb
+C:\Users\aguil\OneDrive\Documentos\SolaraEnrollApp & Asistencias\SolaraEnrollApp\bin\Debug\net6.0-windows\Azure.Core.dll
+C:\Users\aguil\OneDrive\Documentos\SolaraEnrollApp & Asistencias\SolaraEnrollApp\bin\Debug\net6.0-windows\Azure.Identity.dll
+C:\Users\aguil\OneDrive\Documentos\SolaraEnrollApp & Asistencias\SolaraEnrollApp\bin\Debug\net6.0-windows\BouncyCastle.Cryptography.dll
+C:\Users\aguil\OneDrive\Documentos\SolaraEnrollApp & Asistencias\SolaraEnrollApp\bin\Debug\net6.0-windows\Google.Protobuf.dll
+C:\Users\aguil\OneDrive\Documentos\SolaraEnrollApp & Asistencias\SolaraEnrollApp\bin\Debug\net6.0-windows\K4os.Compression.LZ4.dll
+C:\Users\aguil\OneDrive\Documentos\SolaraEnrollApp & Asistencias\SolaraEnrollApp\bin\Debug\net6.0-windows\K4os.Compression.LZ4.Streams.dll
+C:\Users\aguil\OneDrive\Documentos\SolaraEnrollApp & Asistencias\SolaraEnrollApp\bin\Debug\net6.0-windows\K4os.Hash.xxHash.dll
+C:\Users\aguil\OneDrive\Documentos\SolaraEnrollApp & Asistencias\SolaraEnrollApp\bin\Debug\net6.0-windows\Microsoft.Bcl.AsyncInterfaces.dll
+C:\Users\aguil\OneDrive\Documentos\SolaraEnrollApp & Asistencias\SolaraEnrollApp\bin\Debug\net6.0-windows\Microsoft.Data.SqlClient.dll
+C:\Users\aguil\OneDrive\Documentos\SolaraEnrollApp & Asistencias\SolaraEnrollApp\bin\Debug\net6.0-windows\Microsoft.Identity.Client.dll
+C:\Users\aguil\OneDrive\Documentos\SolaraEnrollApp & Asistencias\SolaraEnrollApp\bin\Debug\net6.0-windows\Microsoft.Identity.Client.Extensions.Msal.dll
+C:\Users\aguil\OneDrive\Documentos\SolaraEnrollApp & Asistencias\SolaraEnrollApp\bin\Debug\net6.0-windows\Microsoft.Identity.Client.NativeInterop.dll
+C:\Users\aguil\OneDrive\Documentos\SolaraEnrollApp & Asistencias\SolaraEnrollApp\bin\Debug\net6.0-windows\Microsoft.IdentityModel.Abstractions.dll
+C:\Users\aguil\OneDrive\Documentos\SolaraEnrollApp & Asistencias\SolaraEnrollApp\bin\Debug\net6.0-windows\Microsoft.IdentityModel.JsonWebTokens.dll
+C:\Users\aguil\OneDrive\Documentos\SolaraEnrollApp & Asistencias\SolaraEnrollApp\bin\Debug\net6.0-windows\Microsoft.IdentityModel.Logging.dll
+C:\Users\aguil\OneDrive\Documentos\SolaraEnrollApp & Asistencias\SolaraEnrollApp\bin\Debug\net6.0-windows\Microsoft.IdentityModel.Protocols.dll
+C:\Users\aguil\OneDrive\Documentos\SolaraEnrollApp & Asistencias\SolaraEnrollApp\bin\Debug\net6.0-windows\Microsoft.IdentityModel.Protocols.OpenIdConnect.dll
+C:\Users\aguil\OneDrive\Documentos\SolaraEnrollApp & Asistencias\SolaraEnrollApp\bin\Debug\net6.0-windows\Microsoft.IdentityModel.Tokens.dll
+C:\Users\aguil\OneDrive\Documentos\SolaraEnrollApp & Asistencias\SolaraEnrollApp\bin\Debug\net6.0-windows\Microsoft.SqlServer.Server.dll
+C:\Users\aguil\OneDrive\Documentos\SolaraEnrollApp & Asistencias\SolaraEnrollApp\bin\Debug\net6.0-windows\Microsoft.Web.WebView2.Core.dll
+C:\Users\aguil\OneDrive\Documentos\SolaraEnrollApp & Asistencias\SolaraEnrollApp\bin\Debug\net6.0-windows\Microsoft.Web.WebView2.WinForms.dll
+C:\Users\aguil\OneDrive\Documentos\SolaraEnrollApp & Asistencias\SolaraEnrollApp\bin\Debug\net6.0-windows\Microsoft.Web.WebView2.Wpf.dll
+C:\Users\aguil\OneDrive\Documentos\SolaraEnrollApp & Asistencias\SolaraEnrollApp\bin\Debug\net6.0-windows\MySql.Data.dll
+C:\Users\aguil\OneDrive\Documentos\SolaraEnrollApp & Asistencias\SolaraEnrollApp\bin\Debug\net6.0-windows\System.Configuration.ConfigurationManager.dll
+C:\Users\aguil\OneDrive\Documentos\SolaraEnrollApp & Asistencias\SolaraEnrollApp\bin\Debug\net6.0-windows\System.Diagnostics.DiagnosticSource.dll
+C:\Users\aguil\OneDrive\Documentos\SolaraEnrollApp & Asistencias\SolaraEnrollApp\bin\Debug\net6.0-windows\System.IdentityModel.Tokens.Jwt.dll
+C:\Users\aguil\OneDrive\Documentos\SolaraEnrollApp & Asistencias\SolaraEnrollApp\bin\Debug\net6.0-windows\System.IO.Pipelines.dll
+C:\Users\aguil\OneDrive\Documentos\SolaraEnrollApp & Asistencias\SolaraEnrollApp\bin\Debug\net6.0-windows\System.Memory.Data.dll
+C:\Users\aguil\OneDrive\Documentos\SolaraEnrollApp & Asistencias\SolaraEnrollApp\bin\Debug\net6.0-windows\System.Runtime.Caching.dll
+C:\Users\aguil\OneDrive\Documentos\SolaraEnrollApp & Asistencias\SolaraEnrollApp\bin\Debug\net6.0-windows\System.Text.Encodings.Web.dll
+C:\Users\aguil\OneDrive\Documentos\SolaraEnrollApp & Asistencias\SolaraEnrollApp\bin\Debug\net6.0-windows\System.Text.Json.dll
+C:\Users\aguil\OneDrive\Documentos\SolaraEnrollApp & Asistencias\SolaraEnrollApp\bin\Debug\net6.0-windows\ZstdSharp.dll
+C:\Users\aguil\OneDrive\Documentos\SolaraEnrollApp & Asistencias\SolaraEnrollApp\bin\Debug\net6.0-windows\de\Microsoft.Data.SqlClient.resources.dll
+C:\Users\aguil\OneDrive\Documentos\SolaraEnrollApp & Asistencias\SolaraEnrollApp\bin\Debug\net6.0-windows\es\Microsoft.Data.SqlClient.resources.dll
+C:\Users\aguil\OneDrive\Documentos\SolaraEnrollApp & Asistencias\SolaraEnrollApp\bin\Debug\net6.0-windows\fr\Microsoft.Data.SqlClient.resources.dll
+C:\Users\aguil\OneDrive\Documentos\SolaraEnrollApp & Asistencias\SolaraEnrollApp\bin\Debug\net6.0-windows\it\Microsoft.Data.SqlClient.resources.dll
+C:\Users\aguil\OneDrive\Documentos\SolaraEnrollApp & Asistencias\SolaraEnrollApp\bin\Debug\net6.0-windows\ja\Microsoft.Data.SqlClient.resources.dll
+C:\Users\aguil\OneDrive\Documentos\SolaraEnrollApp & Asistencias\SolaraEnrollApp\bin\Debug\net6.0-windows\ko\Microsoft.Data.SqlClient.resources.dll
+C:\Users\aguil\OneDrive\Documentos\SolaraEnrollApp & Asistencias\SolaraEnrollApp\bin\Debug\net6.0-windows\pt-BR\Microsoft.Data.SqlClient.resources.dll
+C:\Users\aguil\OneDrive\Documentos\SolaraEnrollApp & Asistencias\SolaraEnrollApp\bin\Debug\net6.0-windows\ru\Microsoft.Data.SqlClient.resources.dll
+C:\Users\aguil\OneDrive\Documentos\SolaraEnrollApp & Asistencias\SolaraEnrollApp\bin\Debug\net6.0-windows\zh-Hans\Microsoft.Data.SqlClient.resources.dll
+C:\Users\aguil\OneDrive\Documentos\SolaraEnrollApp & Asistencias\SolaraEnrollApp\bin\Debug\net6.0-windows\zh-Hant\Microsoft.Data.SqlClient.resources.dll
+C:\Users\aguil\OneDrive\Documentos\SolaraEnrollApp & Asistencias\SolaraEnrollApp\bin\Debug\net6.0-windows\runtimes\unix\lib\net6.0\Microsoft.Data.SqlClient.dll
+C:\Users\aguil\OneDrive\Documentos\SolaraEnrollApp & Asistencias\SolaraEnrollApp\bin\Debug\net6.0-windows\runtimes\win\lib\net6.0\Microsoft.Data.SqlClient.dll
+C:\Users\aguil\OneDrive\Documentos\SolaraEnrollApp & Asistencias\SolaraEnrollApp\bin\Debug\net6.0-windows\runtimes\win-arm\native\Microsoft.Data.SqlClient.SNI.dll
+C:\Users\aguil\OneDrive\Documentos\SolaraEnrollApp & Asistencias\SolaraEnrollApp\bin\Debug\net6.0-windows\runtimes\win-arm64\native\Microsoft.Data.SqlClient.SNI.dll
+C:\Users\aguil\OneDrive\Documentos\SolaraEnrollApp & Asistencias\SolaraEnrollApp\bin\Debug\net6.0-windows\runtimes\win-x64\native\Microsoft.Data.SqlClient.SNI.dll
+C:\Users\aguil\OneDrive\Documentos\SolaraEnrollApp & Asistencias\SolaraEnrollApp\bin\Debug\net6.0-windows\runtimes\win-x86\native\Microsoft.Data.SqlClient.SNI.dll
+C:\Users\aguil\OneDrive\Documentos\SolaraEnrollApp & Asistencias\SolaraEnrollApp\bin\Debug\net6.0-windows\runtimes\win-arm64\native\msalruntime_arm64.dll
+C:\Users\aguil\OneDrive\Documentos\SolaraEnrollApp & Asistencias\SolaraEnrollApp\bin\Debug\net6.0-windows\runtimes\win-x64\native\msalruntime.dll
+C:\Users\aguil\OneDrive\Documentos\SolaraEnrollApp & Asistencias\SolaraEnrollApp\bin\Debug\net6.0-windows\runtimes\win-x86\native\msalruntime_x86.dll
+C:\Users\aguil\OneDrive\Documentos\SolaraEnrollApp & Asistencias\SolaraEnrollApp\bin\Debug\net6.0-windows\runtimes\win-arm64\native\WebView2Loader.dll
+C:\Users\aguil\OneDrive\Documentos\SolaraEnrollApp & Asistencias\SolaraEnrollApp\bin\Debug\net6.0-windows\runtimes\win-x64\native\WebView2Loader.dll
+C:\Users\aguil\OneDrive\Documentos\SolaraEnrollApp & Asistencias\SolaraEnrollApp\bin\Debug\net6.0-windows\runtimes\win-x86\native\WebView2Loader.dll
+C:\Users\aguil\OneDrive\Documentos\SolaraEnrollApp & Asistencias\SolaraEnrollApp\bin\Debug\net6.0-windows\runtimes\win-x64\native\comerr64.dll
+C:\Users\aguil\OneDrive\Documentos\SolaraEnrollApp & Asistencias\SolaraEnrollApp\bin\Debug\net6.0-windows\runtimes\win-x64\native\gssapi64.dll
+C:\Users\aguil\OneDrive\Documentos\SolaraEnrollApp & Asistencias\SolaraEnrollApp\bin\Debug\net6.0-windows\runtimes\win-x64\native\k5sprt64.dll
+C:\Users\aguil\OneDrive\Documentos\SolaraEnrollApp & Asistencias\SolaraEnrollApp\bin\Debug\net6.0-windows\runtimes\win-x64\native\krb5_64.dll
+C:\Users\aguil\OneDrive\Documentos\SolaraEnrollApp & Asistencias\SolaraEnrollApp\bin\Debug\net6.0-windows\runtimes\win-x64\native\krbcc64.dll
+C:\Users\aguil\OneDrive\Documentos\SolaraEnrollApp & Asistencias\SolaraEnrollApp\bin\Debug\net6.0-windows\runtimes\win\lib\net6.0\System.Runtime.Caching.dll
+C:\Users\aguil\OneDrive\Documentos\SolaraEnrollApp & Asistencias\SolaraEnrollApp\bin\Debug\net6.0-windows\runtimes\browser\lib\net6.0\System.Text.Encodings.Web.dll
+C:\Users\aguil\OneDrive\Documentos\SolaraEnrollApp & Asistencias\SolaraEnrollApp\bin\Debug\net6.0-windows\libzkfpcsharp.dll
+C:\Users\aguil\OneDrive\Documentos\SolaraEnrollApp & Asistencias\SolaraEnrollApp\obj\Debug\net6.0-windows\SolaraEnrollApp.csproj.AssemblyReference.cache
+C:\Users\aguil\OneDrive\Documentos\SolaraEnrollApp & Asistencias\SolaraEnrollApp\obj\Debug\net6.0-windows\SolaraEnrollApp.Form1.resources
+C:\Users\aguil\OneDrive\Documentos\SolaraEnrollApp & Asistencias\SolaraEnrollApp\obj\Debug\net6.0-windows\SolaraEnrollApp.Properties.Resources.resources
+C:\Users\aguil\OneDrive\Documentos\SolaraEnrollApp & Asistencias\SolaraEnrollApp\obj\Debug\net6.0-windows\SolaraEnrollApp.csproj.GenerateResource.cache
+C:\Users\aguil\OneDrive\Documentos\SolaraEnrollApp & Asistencias\SolaraEnrollApp\obj\Debug\net6.0-windows\SolaraEnrollApp.GeneratedMSBuildEditorConfig.editorconfig
+C:\Users\aguil\OneDrive\Documentos\SolaraEnrollApp & Asistencias\SolaraEnrollApp\obj\Debug\net6.0-windows\SolaraEnrollApp.AssemblyInfoInputs.cache
+C:\Users\aguil\OneDrive\Documentos\SolaraEnrollApp & Asistencias\SolaraEnrollApp\obj\Debug\net6.0-windows\SolaraEnrollApp.AssemblyInfo.cs
+C:\Users\aguil\OneDrive\Documentos\SolaraEnrollApp & Asistencias\SolaraEnrollApp\obj\Debug\net6.0-windows\SolaraEnrollApp.csproj.CoreCompileInputs.cache
+C:\Users\aguil\OneDrive\Documentos\SolaraEnrollApp & Asistencias\SolaraEnrollApp\obj\Debug\net6.0-windows\SolaraEnrollApp.csproj.CopyComplete
+C:\Users\aguil\OneDrive\Documentos\SolaraEnrollApp & Asistencias\SolaraEnrollApp\obj\Debug\net6.0-windows\SolaraEnrollApp.dll
+C:\Users\aguil\OneDrive\Documentos\SolaraEnrollApp & Asistencias\SolaraEnrollApp\obj\Debug\net6.0-windows\refint\SolaraEnrollApp.dll
+C:\Users\aguil\OneDrive\Documentos\SolaraEnrollApp & Asistencias\SolaraEnrollApp\obj\Debug\net6.0-windows\SolaraEnrollApp.pdb
+C:\Users\aguil\OneDrive\Documentos\SolaraEnrollApp & Asistencias\SolaraEnrollApp\obj\Debug\net6.0-windows\SolaraEnrollApp.genruntimeconfig.cache
+C:\Users\aguil\OneDrive\Documentos\SolaraEnrollApp & Asistencias\SolaraEnrollApp\obj\Debug\net6.0-windows\ref\SolaraEnrollApp.dll
+D:\Descargas\SolaraEnrollApp & Asistencias\SolaraEnrollApp\bin\Debug\net6.0-windows\SolaraEnrollApp.exe
+D:\Descargas\SolaraEnrollApp & Asistencias\SolaraEnrollApp\bin\Debug\net6.0-windows\SolaraEnrollApp.deps.json
+D:\Descargas\SolaraEnrollApp & Asistencias\SolaraEnrollApp\bin\Debug\net6.0-windows\SolaraEnrollApp.runtimeconfig.json
+D:\Descargas\SolaraEnrollApp & Asistencias\SolaraEnrollApp\bin\Debug\net6.0-windows\SolaraEnrollApp.runtimeconfig.dev.json
+D:\Descargas\SolaraEnrollApp & Asistencias\SolaraEnrollApp\bin\Debug\net6.0-windows\SolaraEnrollApp.dll
+D:\Descargas\SolaraEnrollApp & Asistencias\SolaraEnrollApp\bin\Debug\net6.0-windows\SolaraEnrollApp.pdb
+D:\Descargas\SolaraEnrollApp & Asistencias\SolaraEnrollApp\bin\Debug\net6.0-windows\Azure.Core.dll
+D:\Descargas\SolaraEnrollApp & Asistencias\SolaraEnrollApp\bin\Debug\net6.0-windows\Azure.Identity.dll
+D:\Descargas\SolaraEnrollApp & Asistencias\SolaraEnrollApp\bin\Debug\net6.0-windows\BouncyCastle.Cryptography.dll
+D:\Descargas\SolaraEnrollApp & Asistencias\SolaraEnrollApp\bin\Debug\net6.0-windows\Google.Protobuf.dll
+D:\Descargas\SolaraEnrollApp & Asistencias\SolaraEnrollApp\bin\Debug\net6.0-windows\K4os.Compression.LZ4.dll
+D:\Descargas\SolaraEnrollApp & Asistencias\SolaraEnrollApp\bin\Debug\net6.0-windows\K4os.Compression.LZ4.Streams.dll
+D:\Descargas\SolaraEnrollApp & Asistencias\SolaraEnrollApp\bin\Debug\net6.0-windows\K4os.Hash.xxHash.dll
+D:\Descargas\SolaraEnrollApp & Asistencias\SolaraEnrollApp\bin\Debug\net6.0-windows\Microsoft.Bcl.AsyncInterfaces.dll
+D:\Descargas\SolaraEnrollApp & Asistencias\SolaraEnrollApp\bin\Debug\net6.0-windows\Microsoft.Data.SqlClient.dll
+D:\Descargas\SolaraEnrollApp & Asistencias\SolaraEnrollApp\bin\Debug\net6.0-windows\Microsoft.Identity.Client.dll
+D:\Descargas\SolaraEnrollApp & Asistencias\SolaraEnrollApp\bin\Debug\net6.0-windows\Microsoft.Identity.Client.Extensions.Msal.dll
+D:\Descargas\SolaraEnrollApp & Asistencias\SolaraEnrollApp\bin\Debug\net6.0-windows\Microsoft.Identity.Client.NativeInterop.dll
+D:\Descargas\SolaraEnrollApp & Asistencias\SolaraEnrollApp\bin\Debug\net6.0-windows\Microsoft.IdentityModel.Abstractions.dll
+D:\Descargas\SolaraEnrollApp & Asistencias\SolaraEnrollApp\bin\Debug\net6.0-windows\Microsoft.IdentityModel.JsonWebTokens.dll
+D:\Descargas\SolaraEnrollApp & Asistencias\SolaraEnrollApp\bin\Debug\net6.0-windows\Microsoft.IdentityModel.Logging.dll
+D:\Descargas\SolaraEnrollApp & Asistencias\SolaraEnrollApp\bin\Debug\net6.0-windows\Microsoft.IdentityModel.Protocols.dll
+D:\Descargas\SolaraEnrollApp & Asistencias\SolaraEnrollApp\bin\Debug\net6.0-windows\Microsoft.IdentityModel.Protocols.OpenIdConnect.dll
+D:\Descargas\SolaraEnrollApp & Asistencias\SolaraEnrollApp\bin\Debug\net6.0-windows\Microsoft.IdentityModel.Tokens.dll
+D:\Descargas\SolaraEnrollApp & Asistencias\SolaraEnrollApp\bin\Debug\net6.0-windows\Microsoft.SqlServer.Server.dll
+D:\Descargas\SolaraEnrollApp & Asistencias\SolaraEnrollApp\bin\Debug\net6.0-windows\Microsoft.Web.WebView2.Core.dll
+D:\Descargas\SolaraEnrollApp & Asistencias\SolaraEnrollApp\bin\Debug\net6.0-windows\Microsoft.Web.WebView2.WinForms.dll
+D:\Descargas\SolaraEnrollApp & Asistencias\SolaraEnrollApp\bin\Debug\net6.0-windows\Microsoft.Web.WebView2.Wpf.dll
+D:\Descargas\SolaraEnrollApp & Asistencias\SolaraEnrollApp\bin\Debug\net6.0-windows\MySql.Data.dll
+D:\Descargas\SolaraEnrollApp & Asistencias\SolaraEnrollApp\bin\Debug\net6.0-windows\System.Configuration.ConfigurationManager.dll
+D:\Descargas\SolaraEnrollApp & Asistencias\SolaraEnrollApp\bin\Debug\net6.0-windows\System.Diagnostics.DiagnosticSource.dll
+D:\Descargas\SolaraEnrollApp & Asistencias\SolaraEnrollApp\bin\Debug\net6.0-windows\System.IdentityModel.Tokens.Jwt.dll
+D:\Descargas\SolaraEnrollApp & Asistencias\SolaraEnrollApp\bin\Debug\net6.0-windows\System.IO.Pipelines.dll
+D:\Descargas\SolaraEnrollApp & Asistencias\SolaraEnrollApp\bin\Debug\net6.0-windows\System.Memory.Data.dll
+D:\Descargas\SolaraEnrollApp & Asistencias\SolaraEnrollApp\bin\Debug\net6.0-windows\System.Runtime.Caching.dll
+D:\Descargas\SolaraEnrollApp & Asistencias\SolaraEnrollApp\bin\Debug\net6.0-windows\System.Text.Encodings.Web.dll
+D:\Descargas\SolaraEnrollApp & Asistencias\SolaraEnrollApp\bin\Debug\net6.0-windows\System.Text.Json.dll
+D:\Descargas\SolaraEnrollApp & Asistencias\SolaraEnrollApp\bin\Debug\net6.0-windows\ZstdSharp.dll
+D:\Descargas\SolaraEnrollApp & Asistencias\SolaraEnrollApp\bin\Debug\net6.0-windows\de\Microsoft.Data.SqlClient.resources.dll
+D:\Descargas\SolaraEnrollApp & Asistencias\SolaraEnrollApp\bin\Debug\net6.0-windows\es\Microsoft.Data.SqlClient.resources.dll
+D:\Descargas\SolaraEnrollApp & Asistencias\SolaraEnrollApp\bin\Debug\net6.0-windows\fr\Microsoft.Data.SqlClient.resources.dll
+D:\Descargas\SolaraEnrollApp & Asistencias\SolaraEnrollApp\bin\Debug\net6.0-windows\it\Microsoft.Data.SqlClient.resources.dll
+D:\Descargas\SolaraEnrollApp & Asistencias\SolaraEnrollApp\bin\Debug\net6.0-windows\ja\Microsoft.Data.SqlClient.resources.dll
+D:\Descargas\SolaraEnrollApp & Asistencias\SolaraEnrollApp\bin\Debug\net6.0-windows\ko\Microsoft.Data.SqlClient.resources.dll
+D:\Descargas\SolaraEnrollApp & Asistencias\SolaraEnrollApp\bin\Debug\net6.0-windows\pt-BR\Microsoft.Data.SqlClient.resources.dll
+D:\Descargas\SolaraEnrollApp & Asistencias\SolaraEnrollApp\bin\Debug\net6.0-windows\ru\Microsoft.Data.SqlClient.resources.dll
+D:\Descargas\SolaraEnrollApp & Asistencias\SolaraEnrollApp\bin\Debug\net6.0-windows\zh-Hans\Microsoft.Data.SqlClient.resources.dll
+D:\Descargas\SolaraEnrollApp & Asistencias\SolaraEnrollApp\bin\Debug\net6.0-windows\zh-Hant\Microsoft.Data.SqlClient.resources.dll
+D:\Descargas\SolaraEnrollApp & Asistencias\SolaraEnrollApp\bin\Debug\net6.0-windows\runtimes\unix\lib\net6.0\Microsoft.Data.SqlClient.dll
+D:\Descargas\SolaraEnrollApp & Asistencias\SolaraEnrollApp\bin\Debug\net6.0-windows\runtimes\win\lib\net6.0\Microsoft.Data.SqlClient.dll
+D:\Descargas\SolaraEnrollApp & Asistencias\SolaraEnrollApp\bin\Debug\net6.0-windows\runtimes\win-arm\native\Microsoft.Data.SqlClient.SNI.dll
+D:\Descargas\SolaraEnrollApp & Asistencias\SolaraEnrollApp\bin\Debug\net6.0-windows\runtimes\win-arm64\native\Microsoft.Data.SqlClient.SNI.dll
+D:\Descargas\SolaraEnrollApp & Asistencias\SolaraEnrollApp\bin\Debug\net6.0-windows\runtimes\win-x64\native\Microsoft.Data.SqlClient.SNI.dll
+D:\Descargas\SolaraEnrollApp & Asistencias\SolaraEnrollApp\bin\Debug\net6.0-windows\runtimes\win-x86\native\Microsoft.Data.SqlClient.SNI.dll
+D:\Descargas\SolaraEnrollApp & Asistencias\SolaraEnrollApp\bin\Debug\net6.0-windows\runtimes\win-arm64\native\msalruntime_arm64.dll
+D:\Descargas\SolaraEnrollApp & Asistencias\SolaraEnrollApp\bin\Debug\net6.0-windows\runtimes\win-x64\native\msalruntime.dll
+D:\Descargas\SolaraEnrollApp & Asistencias\SolaraEnrollApp\bin\Debug\net6.0-windows\runtimes\win-x86\native\msalruntime_x86.dll
+D:\Descargas\SolaraEnrollApp & Asistencias\SolaraEnrollApp\bin\Debug\net6.0-windows\runtimes\win-arm64\native\WebView2Loader.dll
+D:\Descargas\SolaraEnrollApp & Asistencias\SolaraEnrollApp\bin\Debug\net6.0-windows\runtimes\win-x64\native\WebView2Loader.dll
+D:\Descargas\SolaraEnrollApp & Asistencias\SolaraEnrollApp\bin\Debug\net6.0-windows\runtimes\win-x86\native\WebView2Loader.dll
+D:\Descargas\SolaraEnrollApp & Asistencias\SolaraEnrollApp\bin\Debug\net6.0-windows\runtimes\win-x64\native\comerr64.dll
+D:\Descargas\SolaraEnrollApp & Asistencias\SolaraEnrollApp\bin\Debug\net6.0-windows\runtimes\win-x64\native\gssapi64.dll
+D:\Descargas\SolaraEnrollApp & Asistencias\SolaraEnrollApp\bin\Debug\net6.0-windows\runtimes\win-x64\native\k5sprt64.dll
+D:\Descargas\SolaraEnrollApp & Asistencias\SolaraEnrollApp\bin\Debug\net6.0-windows\runtimes\win-x64\native\krb5_64.dll
+D:\Descargas\SolaraEnrollApp & Asistencias\SolaraEnrollApp\bin\Debug\net6.0-windows\runtimes\win-x64\native\krbcc64.dll
+D:\Descargas\SolaraEnrollApp & Asistencias\SolaraEnrollApp\bin\Debug\net6.0-windows\runtimes\win\lib\net6.0\System.Runtime.Caching.dll
+D:\Descargas\SolaraEnrollApp & Asistencias\SolaraEnrollApp\bin\Debug\net6.0-windows\runtimes\browser\lib\net6.0\System.Text.Encodings.Web.dll
+D:\Descargas\SolaraEnrollApp & Asistencias\SolaraEnrollApp\bin\Debug\net6.0-windows\libzkfpcsharp.dll
+D:\Descargas\SolaraEnrollApp & Asistencias\SolaraEnrollApp\obj\Debug\net6.0-windows\SolaraEnrollApp.csproj.AssemblyReference.cache
+D:\Descargas\SolaraEnrollApp & Asistencias\SolaraEnrollApp\obj\Debug\net6.0-windows\SolaraEnrollApp.Form1.resources
+D:\Descargas\SolaraEnrollApp & Asistencias\SolaraEnrollApp\obj\Debug\net6.0-windows\SolaraEnrollApp.Properties.Resources.resources
+D:\Descargas\SolaraEnrollApp & Asistencias\SolaraEnrollApp\obj\Debug\net6.0-windows\SolaraEnrollApp.csproj.GenerateResource.cache
+D:\Descargas\SolaraEnrollApp & Asistencias\SolaraEnrollApp\obj\Debug\net6.0-windows\SolaraEnrollApp.GeneratedMSBuildEditorConfig.editorconfig
+D:\Descargas\SolaraEnrollApp & Asistencias\SolaraEnrollApp\obj\Debug\net6.0-windows\SolaraEnrollApp.AssemblyInfoInputs.cache
+D:\Descargas\SolaraEnrollApp & Asistencias\SolaraEnrollApp\obj\Debug\net6.0-windows\SolaraEnrollApp.AssemblyInfo.cs
+D:\Descargas\SolaraEnrollApp & Asistencias\SolaraEnrollApp\obj\Debug\net6.0-windows\SolaraEnrollApp.csproj.CoreCompileInputs.cache
+D:\Descargas\SolaraEnrollApp & Asistencias\SolaraEnrollApp\obj\Debug\net6.0-windows\SolaraEn.C370340D.Up2Date
+D:\Descargas\SolaraEnrollApp & Asistencias\SolaraEnrollApp\obj\Debug\net6.0-windows\SolaraEnrollApp.dll
+D:\Descargas\SolaraEnrollApp & Asistencias\SolaraEnrollApp\obj\Debug\net6.0-windows\refint\SolaraEnrollApp.dll
+D:\Descargas\SolaraEnrollApp & Asistencias\SolaraEnrollApp\obj\Debug\net6.0-windows\SolaraEnrollApp.pdb
+D:\Descargas\SolaraEnrollApp & Asistencias\SolaraEnrollApp\obj\Debug\net6.0-windows\SolaraEnrollApp.genruntimeconfig.cache
+D:\Descargas\SolaraEnrollApp & Asistencias\SolaraEnrollApp\obj\Debug\net6.0-windows\ref\SolaraEnrollApp.dll
+c:\xampp\htdocs\SolaraEnrollApp\bin\Debug\net6.0-windows\SolaraEnrollApp.exe
+c:\xampp\htdocs\SolaraEnrollApp\bin\Debug\net6.0-windows\SolaraEnrollApp.deps.json
+c:\xampp\htdocs\SolaraEnrollApp\bin\Debug\net6.0-windows\SolaraEnrollApp.runtimeconfig.json
+c:\xampp\htdocs\SolaraEnrollApp\bin\Debug\net6.0-windows\SolaraEnrollApp.runtimeconfig.dev.json
+c:\xampp\htdocs\SolaraEnrollApp\bin\Debug\net6.0-windows\SolaraEnrollApp.dll
+c:\xampp\htdocs\SolaraEnrollApp\bin\Debug\net6.0-windows\SolaraEnrollApp.pdb
+c:\xampp\htdocs\SolaraEnrollApp\bin\Debug\net6.0-windows\Azure.Core.dll
+c:\xampp\htdocs\SolaraEnrollApp\bin\Debug\net6.0-windows\Azure.Identity.dll
+c:\xampp\htdocs\SolaraEnrollApp\bin\Debug\net6.0-windows\BouncyCastle.Cryptography.dll
+c:\xampp\htdocs\SolaraEnrollApp\bin\Debug\net6.0-windows\Google.Protobuf.dll
+c:\xampp\htdocs\SolaraEnrollApp\bin\Debug\net6.0-windows\K4os.Compression.LZ4.dll
+c:\xampp\htdocs\SolaraEnrollApp\bin\Debug\net6.0-windows\K4os.Compression.LZ4.Streams.dll
+c:\xampp\htdocs\SolaraEnrollApp\bin\Debug\net6.0-windows\K4os.Hash.xxHash.dll
+c:\xampp\htdocs\SolaraEnrollApp\bin\Debug\net6.0-windows\Microsoft.Bcl.AsyncInterfaces.dll
+c:\xampp\htdocs\SolaraEnrollApp\bin\Debug\net6.0-windows\Microsoft.Data.SqlClient.dll
+c:\xampp\htdocs\SolaraEnrollApp\bin\Debug\net6.0-windows\Microsoft.Identity.Client.dll
+c:\xampp\htdocs\SolaraEnrollApp\bin\Debug\net6.0-windows\Microsoft.Identity.Client.Extensions.Msal.dll
+c:\xampp\htdocs\SolaraEnrollApp\bin\Debug\net6.0-windows\Microsoft.Identity.Client.NativeInterop.dll
+c:\xampp\htdocs\SolaraEnrollApp\bin\Debug\net6.0-windows\Microsoft.IdentityModel.Abstractions.dll
+c:\xampp\htdocs\SolaraEnrollApp\bin\Debug\net6.0-windows\Microsoft.IdentityModel.JsonWebTokens.dll
+c:\xampp\htdocs\SolaraEnrollApp\bin\Debug\net6.0-windows\Microsoft.IdentityModel.Logging.dll
+c:\xampp\htdocs\SolaraEnrollApp\bin\Debug\net6.0-windows\Microsoft.IdentityModel.Protocols.dll
+c:\xampp\htdocs\SolaraEnrollApp\bin\Debug\net6.0-windows\Microsoft.IdentityModel.Protocols.OpenIdConnect.dll
+c:\xampp\htdocs\SolaraEnrollApp\bin\Debug\net6.0-windows\Microsoft.IdentityModel.Tokens.dll
+c:\xampp\htdocs\SolaraEnrollApp\bin\Debug\net6.0-windows\Microsoft.SqlServer.Server.dll
+c:\xampp\htdocs\SolaraEnrollApp\bin\Debug\net6.0-windows\Microsoft.Web.WebView2.Core.dll
+c:\xampp\htdocs\SolaraEnrollApp\bin\Debug\net6.0-windows\Microsoft.Web.WebView2.WinForms.dll
+c:\xampp\htdocs\SolaraEnrollApp\bin\Debug\net6.0-windows\Microsoft.Web.WebView2.Wpf.dll
+c:\xampp\htdocs\SolaraEnrollApp\bin\Debug\net6.0-windows\MySql.Data.dll
+c:\xampp\htdocs\SolaraEnrollApp\bin\Debug\net6.0-windows\System.Configuration.ConfigurationManager.dll
+c:\xampp\htdocs\SolaraEnrollApp\bin\Debug\net6.0-windows\System.Diagnostics.DiagnosticSource.dll
+c:\xampp\htdocs\SolaraEnrollApp\bin\Debug\net6.0-windows\System.IdentityModel.Tokens.Jwt.dll
+c:\xampp\htdocs\SolaraEnrollApp\bin\Debug\net6.0-windows\System.IO.Pipelines.dll
+c:\xampp\htdocs\SolaraEnrollApp\bin\Debug\net6.0-windows\System.Memory.Data.dll
+c:\xampp\htdocs\SolaraEnrollApp\bin\Debug\net6.0-windows\System.Runtime.Caching.dll
+c:\xampp\htdocs\SolaraEnrollApp\bin\Debug\net6.0-windows\System.Text.Encodings.Web.dll
+c:\xampp\htdocs\SolaraEnrollApp\bin\Debug\net6.0-windows\System.Text.Json.dll
+c:\xampp\htdocs\SolaraEnrollApp\bin\Debug\net6.0-windows\ZstdSharp.dll
+c:\xampp\htdocs\SolaraEnrollApp\bin\Debug\net6.0-windows\de\Microsoft.Data.SqlClient.resources.dll
+c:\xampp\htdocs\SolaraEnrollApp\bin\Debug\net6.0-windows\es\Microsoft.Data.SqlClient.resources.dll
+c:\xampp\htdocs\SolaraEnrollApp\bin\Debug\net6.0-windows\fr\Microsoft.Data.SqlClient.resources.dll
+c:\xampp\htdocs\SolaraEnrollApp\bin\Debug\net6.0-windows\it\Microsoft.Data.SqlClient.resources.dll
+c:\xampp\htdocs\SolaraEnrollApp\bin\Debug\net6.0-windows\ja\Microsoft.Data.SqlClient.resources.dll
+c:\xampp\htdocs\SolaraEnrollApp\bin\Debug\net6.0-windows\ko\Microsoft.Data.SqlClient.resources.dll
+c:\xampp\htdocs\SolaraEnrollApp\bin\Debug\net6.0-windows\pt-BR\Microsoft.Data.SqlClient.resources.dll
+c:\xampp\htdocs\SolaraEnrollApp\bin\Debug\net6.0-windows\ru\Microsoft.Data.SqlClient.resources.dll
+c:\xampp\htdocs\SolaraEnrollApp\bin\Debug\net6.0-windows\zh-Hans\Microsoft.Data.SqlClient.resources.dll
+c:\xampp\htdocs\SolaraEnrollApp\bin\Debug\net6.0-windows\zh-Hant\Microsoft.Data.SqlClient.resources.dll
+c:\xampp\htdocs\SolaraEnrollApp\bin\Debug\net6.0-windows\runtimes\unix\lib\net6.0\Microsoft.Data.SqlClient.dll
+c:\xampp\htdocs\SolaraEnrollApp\bin\Debug\net6.0-windows\runtimes\win\lib\net6.0\Microsoft.Data.SqlClient.dll
+c:\xampp\htdocs\SolaraEnrollApp\bin\Debug\net6.0-windows\runtimes\win-arm\native\Microsoft.Data.SqlClient.SNI.dll
+c:\xampp\htdocs\SolaraEnrollApp\bin\Debug\net6.0-windows\runtimes\win-arm64\native\Microsoft.Data.SqlClient.SNI.dll
+c:\xampp\htdocs\SolaraEnrollApp\bin\Debug\net6.0-windows\runtimes\win-x64\native\Microsoft.Data.SqlClient.SNI.dll
+c:\xampp\htdocs\SolaraEnrollApp\bin\Debug\net6.0-windows\runtimes\win-x86\native\Microsoft.Data.SqlClient.SNI.dll
+c:\xampp\htdocs\SolaraEnrollApp\bin\Debug\net6.0-windows\runtimes\win-arm64\native\msalruntime_arm64.dll
+c:\xampp\htdocs\SolaraEnrollApp\bin\Debug\net6.0-windows\runtimes\win-x64\native\msalruntime.dll
+c:\xampp\htdocs\SolaraEnrollApp\bin\Debug\net6.0-windows\runtimes\win-x86\native\msalruntime_x86.dll
+c:\xampp\htdocs\SolaraEnrollApp\bin\Debug\net6.0-windows\runtimes\win-arm64\native\WebView2Loader.dll
+c:\xampp\htdocs\SolaraEnrollApp\bin\Debug\net6.0-windows\runtimes\win-x64\native\WebView2Loader.dll
+c:\xampp\htdocs\SolaraEnrollApp\bin\Debug\net6.0-windows\runtimes\win-x86\native\WebView2Loader.dll
+c:\xampp\htdocs\SolaraEnrollApp\bin\Debug\net6.0-windows\runtimes\win-x64\native\comerr64.dll
+c:\xampp\htdocs\SolaraEnrollApp\bin\Debug\net6.0-windows\runtimes\win-x64\native\gssapi64.dll
+c:\xampp\htdocs\SolaraEnrollApp\bin\Debug\net6.0-windows\runtimes\win-x64\native\k5sprt64.dll
+c:\xampp\htdocs\SolaraEnrollApp\bin\Debug\net6.0-windows\runtimes\win-x64\native\krb5_64.dll
+c:\xampp\htdocs\SolaraEnrollApp\bin\Debug\net6.0-windows\runtimes\win-x64\native\krbcc64.dll
+c:\xampp\htdocs\SolaraEnrollApp\bin\Debug\net6.0-windows\runtimes\win\lib\net6.0\System.Runtime.Caching.dll
+c:\xampp\htdocs\SolaraEnrollApp\bin\Debug\net6.0-windows\runtimes\browser\lib\net6.0\System.Text.Encodings.Web.dll
+c:\xampp\htdocs\SolaraEnrollApp\bin\Debug\net6.0-windows\libzkfpcsharp.dll
+c:\xampp\htdocs\SolaraEnrollApp\obj\Debug\net6.0-windows\SolaraEnrollApp.csproj.AssemblyReference.cache
+c:\xampp\htdocs\SolaraEnrollApp\obj\Debug\net6.0-windows\SolaraEnrollApp.Form1.resources
+c:\xampp\htdocs\SolaraEnrollApp\obj\Debug\net6.0-windows\SolaraEnrollApp.Properties.Resources.resources
+c:\xampp\htdocs\SolaraEnrollApp\obj\Debug\net6.0-windows\SolaraEnrollApp.csproj.GenerateResource.cache
+c:\xampp\htdocs\SolaraEnrollApp\obj\Debug\net6.0-windows\SolaraEnrollApp.GeneratedMSBuildEditorConfig.editorconfig
+c:\xampp\htdocs\SolaraEnrollApp\obj\Debug\net6.0-windows\SolaraEnrollApp.AssemblyInfoInputs.cache
+c:\xampp\htdocs\SolaraEnrollApp\obj\Debug\net6.0-windows\SolaraEnrollApp.AssemblyInfo.cs
+c:\xampp\htdocs\SolaraEnrollApp\obj\Debug\net6.0-windows\SolaraEnrollApp.csproj.CoreCompileInputs.cache
+c:\xampp\htdocs\SolaraEnrollApp\obj\Debug\net6.0-windows\SolaraEn.C370340D.Up2Date
+c:\xampp\htdocs\SolaraEnrollApp\obj\Debug\net6.0-windows\SolaraEnrollApp.dll
+c:\xampp\htdocs\SolaraEnrollApp\obj\Debug\net6.0-windows\refint\SolaraEnrollApp.dll
+c:\xampp\htdocs\SolaraEnrollApp\obj\Debug\net6.0-windows\SolaraEnrollApp.pdb
+c:\xampp\htdocs\SolaraEnrollApp\obj\Debug\net6.0-windows\SolaraEnrollApp.genruntimeconfig.cache
+c:\xampp\htdocs\SolaraEnrollApp\obj\Debug\net6.0-windows\ref\SolaraEnrollApp.dll
+c:\xampp\htdocs\SolaraEnrollApp\bin\Debug\net6.0-windows\assets\ics.ico
